@@ -1,0 +1,128 @@
+@font-face {
+    font-family: LinuxBiolinumORegular, sans-serif;
+    src: url(fonts/LinBiolinum_R.woff);
+    src: url(fonts/LinBiolinum_RB.woff);
+    src: url(fonts/LinBiolinum_RI.woff);
+}
+
+/* Universal Styles */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #F8F8F8; /* Light neutral background */
+    font-family: LinuxBiolinumORegular, Arial, Helvetica, sans-serif;
+}
+
+/* Sidebar */
+.sidenav {
+    width: 220px; /* Sidebar width */
+    position: fixed;
+    height: 100%;
+    top: 0;
+    left: 0;
+    background-color: #FAF3DD; /* Light-touch gold */
+    padding-top: 100px;
+    color: #2F4F4F; /* Dark green for text */
+    font-size: 1em;
+}
+
+.sidenav a {
+    padding: 10px;
+    text-decoration: none;
+    color: #2F4F4F; /* Dark green */
+    display: block;
+    font-size: 1.1em;
+}
+
+.sidenav a:hover {
+    background-color: #DAA520; /* Gold background on hover */
+    color: #4B0082; /* Purple text on hover */
+}
+
+/* Header */
+.header {
+    background-color: #2F4F4F; /* Dark green */
+    padding: 15px;
+    margin-left: 220px; /* Align with sidebar */
+    color: #ffffff;
+    text-align: center;
+}
+
+.header img {
+    max-width: 600px; /* Larger logo size */
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
+/* Main Content */
+.main {
+    margin-left: 240px; /* Offset from sidebar */
+    max-width: auto;
+    padding: 20px;
+    font-size: 1em;
+    color: #2F4F4F; /* Dark green for main text */
+}
+
+h1 {
+    font-size: 26px;
+    color: #2F4F4F;
+}
+
+h2 {
+    font-size: 20px;
+    padding-top: 10px;
+    color: #2F4F4F;
+}
+
+h3 {
+    font-size: 18px;
+    color: #2F4F4F;
+}
+
+/* Links */
+a:link, a:visited {
+    color: #4B0082; /* Purple */
+}
+
+a:hover {
+    color: #2F4F4F; /* Dark green on hover */
+}
+
+/* Available Files List */
+ul {
+    list-style: square;
+    font-size: 1em;
+    color: #2F4F4F;
+}
+
+ul li a {
+    color: #4B0082; /* Purple */
+}
+
+ul li a:hover {
+    color: #2F4F4F; /* Dark green on hover */
+}
+
+/* Responsive Adjustments */
+@media only screen and (max-width: 800px) {
+    .sidenav {
+        width: 180px;
+        padding-top: 80px;
+    }
+
+    .header {
+        margin-left: 180px;
+    }
+
+    .main {
+        margin-left: 200px;
+        padding: 15px;
+    }
+
+    h1, h2, h3 {
+        font-size: 1.2em;
+    }
+}
