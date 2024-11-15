@@ -3,7 +3,9 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 RUN groupadd appgroup && \
-    useradd -r -M -G appgroup sanskrit
+    useradd -r -M -G appgroup sanskrit && \
+    mkdir -p /app && \
+    chown -R sanskrit:appgroup /app
 COPY --chown=sanskrit:appgroup templates /app/templates
 COPY --chown=sanskrit:appgroup ./*.py /app/
 COPY --chown=sanskrit:appgroup ./*.txt /app/
