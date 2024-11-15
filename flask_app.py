@@ -1,3 +1,4 @@
+import csv
 import os
 import time
 import json
@@ -85,19 +86,30 @@ def log_download(filename, ip, country, region, city, file_size, processing_time
         logging.error(f"Error logging download: {e}")
 
 
-STATIC_FILES_URL = "https://tylergneill.github.io/muktabodha-v2-poc-data/combined/"
+STATIC_FILES_URL = "https://tylergneill.github.io/muktabodha-v2-poc-data/combined"
 
-def load_file_list(file_path="file_list.txt"):
-    with open(file_path, "r") as f:
-        return [line.strip() for line in f if line.strip()]  # Strips whitespace and skips empty lines
+def load_file_metadata(file_path="metadata.csv"):
+    file_data = []
+    with open(file_path, newline='', encoding='utf-8') as csvfile:
+        reader = csv.DictReader(csvfile)
+        for row in reader:
+            file_data.append({
+                'filename': row['filename'],
+                'title': row['title'],
+                'author': row['author'],
+                'catalog_number': row['catalog_number']
+            })
+    return file_data
 
-TEXT_FILES = load_file_list()
+FILE_METADATA = load_file_metadata()
 
 @app.route("/")
 def home():
-    # Generate full URLs for each file
-    file_links = {filename: f"{STATIC_FILES_URL}{filename}" for filename in TEXT_FILES}
-    return render_template("home.html", file_links=file_links)
+    return render_template(
+        "home.html",
+        static_files_url=STATIC_FILES_URL,
+        file_data=FILE_METADATA,
+    )
 
 if __name__ == "__main__":
     # Enable debug mode for local development

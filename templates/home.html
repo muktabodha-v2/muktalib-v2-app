@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Muktabodha - E-Texts</title>
-    <link href="../static/web/style.css" rel="stylesheet" type="text/css">
+    <link href="{{ url_for('static', filename='web/style.css') }}" rel="stylesheet" type="text/css">
 </head>
 <body>
 <div id="content">
@@ -16,7 +16,7 @@
     </div>
 
     <div id="top" class="header">
-        <img src="../static/web/logo.png" alt="Muktabodha Logo">
+        <img src="{{ url_for('static', filename='web/logo.png') }}" alt="Muktabodha Logo">
     </div>
 
     <div class="main">
@@ -32,9 +32,9 @@
         <div id="e-texts">
             <h2>E-Texts</h2>
             <ul>
-                {% for filename, url in file_links.items() %}
+                {% for file in file_data %}
                     <li>
-                        <a href="{{ url }}" target="_blank">{{ filename }}</a>
+                        <a href="{{ static_files_url }}/{{ file.filename }}" target="_blank">{{ file.title }} - {{ file.author }} - {{ file.catalog_number }}</a>
                     </li>
                 {% endfor %}
             </ul>
