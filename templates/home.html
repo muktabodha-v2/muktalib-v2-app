@@ -3,16 +3,57 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Static Files</title>
+    <title>Muktabodha - E-Texts</title>
+    <link href="../static/web/style2.css" rel="stylesheet" type="text/css">
 </head>
 <body>
-    <h1>Available Files</h1>
-    <ul>
-        {% for filename, url in file_links.items() %}
-            <li>
-                <a href="{{ url }}" target="_blank">{{ filename }}</a>
-            </li>
-        {% endfor %}
-    </ul>
+<div id="content">
+    <div class="sidenav">
+        <a href="#introduction">Introduction</a>
+        <a href="#e-texts">E-Texts</a>
+        <a href="#license">License</a>
+        <a href="#contact">Contact</a>
+    </div>
+
+    <div id="top" class="header">
+        <img src="../static/web/logo2.png" alt="GRETIL Logo">
+    </div>
+
+    <div class="main">
+        <h1>Muktabodha E-Text Library</h1>
+
+        <div id="introduction">
+            <h2>Introduction</h2>
+            <p>
+                This collection includes works of Śaiva literature from Kashmir and beyond, as well as texts of the Vīraśaiva, Pāñcarātra, Śrīvidyā, Śākta, and Nātha traditions. It also includes a growing selection of texts on Yoga.
+            </p>
+        </div>
+
+        <div id="e-texts">
+            <h2>E-Texts</h2>
+            <ul>
+                {% for filename, url in file_links.items() %}
+                    <li>
+                        <a href="{{ url }}" target="_blank">{{ filename }}</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div id="license">
+            <h2>License</h2>
+            <p>
+                Use of this material (e-texts) is covered by Creative Commons license BY-NC 4.0. For the full text of the license see https://creativecommons.org/licenses/by-nc/4.0/. The work may be shared and adapted. The work may not be used for commercial purposes and you may not apply legal terms or technical measures that legally prevent others from doing anything this licence permits. You must give appropriate credit to Muktabodha Indological Research Institute in any reasonable manner, but not in any way that suggests the licensor endorses you or your use. Any use of the material not covered by this Creative Commons license must be authorized by Muktabodha Indological Research Institute in writing."
+            </p>
+        </div>
+
+        <div id="contact">
+            <h2>Contact</h2>
+            <p>
+                For inquiries or contributions, please <a href="mailto:info@muktabodha.org">email us</a>.
+            </p>
+        </div>
+    </div>
+</div>
 </body>
 </html>
