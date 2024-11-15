@@ -11,6 +11,7 @@
     <div class="sidenav">
         <a href="#introduction">Introduction</a>
         <a href="#e-texts">E-Texts</a>
+        <a href="#cumulative-download">Cumulative Download</a>
         <a href="#license">License</a>
         <a href="#contact">Contact</a>
     </div>
@@ -34,10 +35,15 @@
             <ul>
                 {% for file in file_data %}
                     <li>
-                        <a href="{{ static_files_url }}/{{ file.filename }}" target="_blank">{{ file.title }} - {{ file.author }} - {{ file.catalog_number }}</a>
+                        <a href="{{ static_files_url }}/combined/{{ file.filename }}" target="_blank">{{ file.title }} - {{ file.author }} - {{ file.catalog_number }}</a>
                     </li>
                 {% endfor %}
             </ul>
+        </div>
+
+        <div id="cumulative-download">
+            <h2>Cumulative Download</h2>
+            <p><a href="{{ static_files_url }}/cumulative_IAST.zip">All e-texts in IAST</a></p>
         </div>
 
         <div id="license">

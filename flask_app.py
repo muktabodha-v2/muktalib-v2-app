@@ -86,7 +86,7 @@ def log_download(filename, ip, country, region, city, file_size, processing_time
         logging.error(f"Error logging download: {e}")
 
 
-STATIC_FILES_URL = "https://tylergneill.github.io/muktabodha-v2-poc-data/combined"
+STATIC_FILES_URL = "https://tylergneill.github.io/muktabodha-v2-poc-data"
 
 def load_file_metadata(file_path="metadata.csv"):
     file_data = []
