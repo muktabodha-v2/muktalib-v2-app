@@ -89,6 +89,28 @@ def log_download(filename, ip, country, region, city, file_size, processing_time
 # STATIC_FILES_URL = "https://tylergneill.github.io/muktabodha-v2-poc-data"  # GH Pages
 STATIC_FILES_URL = "https://github.com/tylergneill/muktabodha-v2-poc-data/tree/main"
 
+sanskrit_alphabet = [
+    'a', 'ā', 'i', 'ī', 'u', 'ū', 'ṛ', 'ṝ', 'ḷ', 'ḹ', 'e', 'ai', 'o', 'au',
+    'k', 'kh', 'g', 'gh', 'ṅ',
+    'c', 'ch', 'j', 'jh', 'ñ',
+    'ṭ', 'ṭh', 'ḍ', 'ḍh', 'ṇ',
+    't', 'th', 'd', 'dh', 'n',
+    'p', 'ph', 'b', 'bh', 'm',
+    'y', 'r', 'l', 'v',
+    'ś', 'ṣ', 's',
+    'h',
+    'ṃ', 'ḥ'
+]
+
+# Create a mapping of each symbol to its position
+custom_order = {char: idx for idx, char in enumerate(sanskrit_alphabet)}
+
+# Custom sort function
+def custom_sort_key(word):
+    word = word.lower()  # Normalize case to lowercase
+    return [custom_order.get(word[i:i+2], custom_order.get(word[i], len(sanskrit_alphabet)))
+            for i in range(len(word))]
+
 def load_file_metadata(file_path="metadata.csv"):
     file_data = []
     with open(file_path, newline='', encoding='utf-8') as csvfile:
@@ -100,7 +122,8 @@ def load_file_metadata(file_path="metadata.csv"):
                 'author': row['author'],
                 'catalog_number': row['catalog_number']
             })
-    return file_data
+    sorted_file_data = sorted(file_data, key=lambda x: custom_sort_key(x['title']))
+    return sorted_file_data
 
 FILE_METADATA = load_file_metadata()
 
