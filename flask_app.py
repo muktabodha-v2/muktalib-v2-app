@@ -28,34 +28,33 @@ if not os.path.exists(DOWNLOAD_LOG_FILE):
     with open(DOWNLOAD_LOG_FILE, 'w') as f:
         json.dump([], f)
 
-FILES_DIR = "combined"
-@app.route(f'/{FILES_DIR}/<filename>')
+@app.route(f'/{STATIC_FILES_URL}/combined/<filename>')
+@app.route(f'/{STATIC_FILES_URL}/<filename>')
 def serve_file(filename):
+    """
+    Watches for requests from {STATIC_FILES_URL} and logs download details.
+
+    :param filename: either a .htm or .zip filename
+    :return: appropriate send_file (render .htm in-browser, download .zip)
+    """
     start_time = time.time()
     client_ip = request.remote_addr
-    file_path = get_file_path(filename)
+    filepath_infix = "combined/" if filename.endswith(".htm") else ""
+    file_path = f"{STATIC_FILES_URL}/{filepath_infix}{filename}"
 
-    if not file_exists(file_path):
+    if not os.path.exists(file_path):
         logging.error(f"File not found: {filename}")
         return "File not found", 404
 
-    file_size = get_file_size(file_path)
+    file_size = os.path.getsize(file_path)
     country, region, city = get_geolocation(client_ip)
     processing_time = time.time() - start_time
 
     log_download(filename, client_ip, country, region, city, file_size, processing_time)
     logging.info(f"Served {filename} to {client_ip} in {processing_time:.2f} seconds")
 
-    return send_file(file_path, as_attachment=True)
-
-def get_file_path(filename):
-    return f'files/{filename}'
-
-def file_exists(file_path):
-    return os.path.exists(file_path)
-
-def get_file_size(file_path):
-    return os.path.getsize(file_path)
+    as_attachment_flag = True if filename.endswith(".zip") else False
+    return send_file(file_path, as_attachment=as_attachment_flag)
 
 def get_geolocation(ip_address):
     try:
