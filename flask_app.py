@@ -128,9 +128,9 @@ def load_file_metadata(file_path="metadata.csv"):
 FILE_METADATA = load_file_metadata()
 
 @app.route("/")
-def home():
+def index():
     return render_template(
-        "home.html",
+        "index.html",
         static_files_url=STATIC_FILES_URL,
         file_data=FILE_METADATA,
     )
