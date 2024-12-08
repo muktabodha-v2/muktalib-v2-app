@@ -114,7 +114,7 @@ def custom_sort_key(word):
     return [custom_order.get(word[i:i+2], custom_order.get(word[i], len(sanskrit_alphabet)))
             for i in range(len(word))]
 
-def load_file_metadata(file_path="static/data/text_data/metadata.json") -> Dict:
+def load_metadata(file_path="static/data/text_data/metadata.json") -> Dict:
     with open(file_path, "r", encoding="utf-8") as f:
         metadata = json.load(f)
     ordered_metadata = collections.OrderedDict(sorted(metadata.items()))
@@ -128,36 +128,36 @@ def get_author(record):
     else:
         return "anonymous"
 
-def massage_file_metadata(full_metadata: Dict[str, Dict]) -> List[Dict]:
+def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
     """
     :param full_metadata: mapping with unique id (mostly = catalog num) to full record (~18 fields)
     :return: flattened list of dicts with 4 fields
     """
-    massaged_metadata = []
+    metadata_subset = []
     for (key, record) in full_metadata.items():
         title = record['Uniform title']
         author = get_author(record)
         cat_num = record['Catalog number']
         title_HK = T.transliterate(title)
         filename = f"{title_HK} - {cat_num}.htm"
-        massaged_metadata.append({
+        metadata_subset.append({
             'filename': filename,
             'title': title,
             'author': author,
             'catalog_number': cat_num,
         })
-    sorted_metadata = sorted(massaged_metadata, key=lambda x: custom_sort_key(x['title']))
-    return sorted_metadata
+    sorted_metadata_subset = sorted(metadata_subset, key=lambda x: custom_sort_key(x['title']))
+    return sorted_metadata_subset
 
-FULL_FILE_METADATA: Dict = load_file_metadata()
-PARTIAL_FILE_MEDATA = massage_file_metadata(FULL_FILE_METADATA)
+FULL_METADATA: Dict = load_metadata()
+CUSTOM_METADATA = get_custom_metadata_subset(FULL_METADATA)
 
 @app.route("/")
 def index():
     return render_template(
         "index.html",
         static_files_url=STATIC_FILES_URL,
-        file_data=PARTIAL_FILE_MEDATA,
+        file_data=CUSTOM_METADATA,
     )
 
 if __name__ == "__main__":
