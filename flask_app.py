@@ -1,10 +1,17 @@
-import csv
-import os
-import time
+import collections
 import json
 import logging
+import os
 import requests
+import time
+from typing import Dict, List
+
 from flask import Flask, request, send_file, render_template
+from skrutable.transliteration import Transliterator
+
+T = Transliterator(from_scheme='IAST', to_scheme='HK')
+
+STATIC_FILES_URL = 'static/data/text_data'
 
 app = Flask(__name__)
 
@@ -85,10 +92,6 @@ def log_download(filename, ip, country, region, city, file_size, processing_time
     except Exception as e:
         logging.error(f"Error logging download: {e}")
 
-
-# STATIC_FILES_URL = "https://tylergneill.github.io/muktabodha-v2-poc-data"  # GH Pages
-STATIC_FILES_URL = "https://github.com/tylergneill/muktabodha-v2-poc-data/tree/main"
-
 sanskrit_alphabet = [
     'a', 'ā', 'i', 'ī', 'u', 'ū', 'ṛ', 'ṝ', 'ḷ', 'ḹ', 'e', 'ai', 'o', 'au',
     'k', 'kh', 'g', 'gh', 'ṅ',
@@ -111,28 +114,50 @@ def custom_sort_key(word):
     return [custom_order.get(word[i:i+2], custom_order.get(word[i], len(sanskrit_alphabet)))
             for i in range(len(word))]
 
-def load_file_metadata(file_path="metadata.csv"):
-    file_data = []
-    with open(file_path, newline='', encoding='utf-8') as csvfile:
-        reader = csv.DictReader(csvfile)
-        for row in reader:
-            file_data.append({
-                'filename': row['filename'],
-                'title': row['title'],
-                'author': row['author'],
-                'catalog_number': row['catalog_number']
-            })
-    sorted_file_data = sorted(file_data, key=lambda x: custom_sort_key(x['title']))
-    return sorted_file_data
+def load_file_metadata(file_path="static/data/text_data/metadata.json") -> Dict:
+    with open(file_path, "r", encoding="utf-8") as f:
+        metadata = json.load(f)
+    ordered_metadata = collections.OrderedDict(sorted(metadata.items()))
+    return ordered_metadata
 
-FILE_METADATA = load_file_metadata()
+def get_author(record):
+    if 'Author' in record:
+        return record['Author']
+    elif 'Commentator' in record:
+        return record['Commentator']
+    else:
+        return "anonymous"
+
+def massage_file_metadata(full_metadata: Dict[str, Dict]) -> List[Dict]:
+    """
+    :param full_metadata: mapping with unique id (mostly = catalog num) to full record (~18 fields)
+    :return: flattened list of dicts with 4 fields
+    """
+    massaged_metadata = []
+    for (key, record) in full_metadata.items():
+        title = record['Uniform title']
+        author = get_author(record)
+        cat_num = record['Catalog number']
+        title_HK = T.transliterate(title)
+        filename = f"{title_HK} - {cat_num}.htm"
+        massaged_metadata.append({
+            'filename': filename,
+            'title': title,
+            'author': author,
+            'catalog_number': cat_num,
+        })
+    sorted_metadata = sorted(massaged_metadata, key=lambda x: custom_sort_key(x['title']))
+    return sorted_metadata
+
+FULL_FILE_METADATA: Dict = load_file_metadata()
+PARTIAL_FILE_MEDATA = massage_file_metadata(FULL_FILE_METADATA)
 
 @app.route("/")
 def index():
     return render_template(
         "index.html",
         static_files_url=STATIC_FILES_URL,
-        file_data=FILE_METADATA,
+        file_data=PARTIAL_FILE_MEDATA,
     )
 
 if __name__ == "__main__":
