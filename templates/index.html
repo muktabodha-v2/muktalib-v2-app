@@ -38,6 +38,20 @@
                     <li>
                         <a href="{{ static_files_url }}/combined/IAST/{{ file.filename }}" target="_blank">{{ file.title }} - {{ file.author }} - {{ file.catalog_number }}</a>
                     </li>
+
+                    {% if file.ksts_vols %}
+                    <li>
+                        <strong>KSTS Volumes:</strong>
+                        {% for vol in file.ksts_vols %}
+                            <a href="https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/TEXTS/KSTS/KSTS{{ '%03d'|format(vol) }}/PDF/PDF.pdf" target="_blank">
+                            <!-- <a href="PDF/KSTS{{ '%03d'|format(vol) }}.pdf" target="_blank">-->
+                                {{ vol }}
+                            </a>
+                            {% if not loop.last %}, {% endif %}
+                        {% endfor %}
+                    </li>
+                    {% endif %}
+
                 {% endfor %}
             </ul>
         </div>
