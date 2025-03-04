@@ -35,16 +35,49 @@
             <h2>E-Texts</h2>
             <ul>
                 {% for file in file_data %}
-                    <li>
-                        <a href="{{ static_files_url }}/combined/IAST/{{ file.filename }}" target="_blank">{{ file.title }} - {{ file.author }} - {{ file.catalog_number }}</a>
-                    </li>
+                <li class="file-item">
+                    <div class="link-and-caret">
+                        <a href="{{ static_files_url }}/combined/IAST/{{ file.filename }}" class="main-link">
+                            {{ file.title }} - {{ file.author }} - {{ file.catalog_number }}
+                        </a>
+                        <details class="caret-details">
+                            <summary class="toggle-caret"></summary>
+                        </details>
+                    </div>
+                    <ul class="extra-links">
+                        <li>
+                            View in:
+                            <a href="{{ static_files_url }}/combined/alternate/{{ file.filename }}" target="_blank">Devanāgarī</a>
+                            <a href="{{ static_files_url }}/combined/alternate/{{ file.filename }}" target="_blank">HK</a>
+                            <a href="{{ static_files_url }}/combined/alternate/{{ file.filename }}" target="_blank">VH</a>
+                        </li>
+                    </ul>
+                </li>
                 {% endfor %}
             </ul>
         </div>
 
         <div id="cumulative-download">
             <h2>Cumulative Download</h2>
-            <p><a href="{{ static_files_url }}/cumulative_IAST.zip">All e-texts in IAST</a></p>
+            <ul>
+                <li class="file-item">
+                    <div class="link-and-caret">
+                        <a href="{{ static_files_url }}/cumulative_IAST.zip">All e-texts in IAST</a>
+                        <details class="caret-details">
+                            <summary class="toggle-caret"></summary>
+                        </details>
+                    </div>
+                    <ul class="extra-links">
+                        <li>
+                            All e-texts in:
+                            <a href="{{ static_files_url }}/cumulative_DEV.zip" target="_blank">Devanāgarī</a>
+                            <a href="{{ static_files_url }}/cumulative_HK.zip" target="_blank">HK</a>
+                            <a href="{{ static_files_url }}/cumulative_VH.zip" target="_blank">VH</a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+            <p>Note: This download currently excludes items from the recent collaboration with IFP (2023–present), whose catalog numbers start with the letter "I".</p>
         </div>
 
         <div id="license">
@@ -66,7 +99,19 @@
                 For inquiries or contributions, please <a href="mailto:info@muktabodha.org">email us</a>.
             </p>
         </div>
+
     </div>
 </div>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        document.querySelectorAll(".toggle-caret").forEach(caret => {
+            caret.addEventListener("click", function(event) {
+                event.preventDefault(); // Prevent default summary behavior
+                let li = this.closest(".file-item"); // Find the parent <li>
+                li.classList.toggle("open"); // Toggle the 'open' class
+            });
+        });
+    });
+</script>
 </body>
 </html>
