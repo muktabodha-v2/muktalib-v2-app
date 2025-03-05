@@ -9,6 +9,8 @@ from typing import Dict, List
 from flask import Flask, request, send_file, render_template
 from skrutable.transliteration import Transliterator
 
+from utils import custom_sort_key
+
 T = Transliterator(from_scheme='IAST', to_scheme='HK')
 
 STATIC_FILES_URL = 'static/data/text_data'
@@ -51,7 +53,7 @@ def serve_file(filename):
     processing_time = time.time() - start_time
 
     log_download(filename, client_ip, country, region, city, file_size, processing_time)
-    logging.info(f"Served {filename} to {client_ip} in {processing_time:.2f} seconds")
+    logging.info(f"Served {filename} (size {file_size}) to {client_ip} in {processing_time:.2f} seconds")
 
     as_attachment_flag = True if filename.endswith(".zip") else False
     return send_file(file_path, as_attachment=as_attachment_flag)
@@ -90,28 +92,6 @@ def log_download(filename, ip, country, region, city, file_size, processing_time
             json.dump(data, f, indent=4)
     except Exception as e:
         logging.error(f"Error logging download: {e}")
-
-sanskrit_alphabet = [
-    'a', 'ā', 'i', 'ī', 'u', 'ū', 'ṛ', 'ṝ', 'ḷ', 'ḹ', 'e', 'ai', 'o', 'au',
-    'k', 'kh', 'g', 'gh', 'ṅ',
-    'c', 'ch', 'j', 'jh', 'ñ',
-    'ṭ', 'ṭh', 'ḍ', 'ḍh', 'ṇ',
-    't', 'th', 'd', 'dh', 'n',
-    'p', 'ph', 'b', 'bh', 'm',
-    'y', 'r', 'l', 'v',
-    'ś', 'ṣ', 's',
-    'h',
-    'ṃ', 'ḥ'
-]
-
-# Create a mapping of each symbol to its position
-custom_order = {char: idx for idx, char in enumerate(sanskrit_alphabet)}
-
-# Custom sort function
-def custom_sort_key(word):
-    word = word.lower()  # Normalize case to lowercase
-    return [custom_order.get(word[i:i+2], custom_order.get(word[i], len(sanskrit_alphabet)))
-            for i in range(len(word))]
 
 def load_metadata(file_path="static/data/text_data/metadata.json") -> Dict:
     with open(file_path, "r", encoding="utf-8") as f:
