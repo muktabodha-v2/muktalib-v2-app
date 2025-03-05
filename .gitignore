@@ -56,3 +56,5 @@ venv*/
 
 # repo integration
 static/data/text_data
+static/data/text_data_bk/
+static/data/muktabodha-v2-poc-data

@@ -6,7 +6,7 @@ from typing import Dict
 from flask import Flask, request, send_file, render_template
 
 from utils import (
-    find_app_version,
+    find_app_version, find_data_version,
     get_geolocation, log_download,
     load_metadata, get_custom_metadata_subset,
 )
@@ -15,6 +15,7 @@ STATIC_FILES_URL = 'static/data/text_data'
 FULL_METADATA: Dict = load_metadata()
 CUSTOM_METADATA = get_custom_metadata_subset(FULL_METADATA)
 APP_VERSION = find_app_version()
+DATA_VERSION = find_data_version()
 
 app = Flask(__name__)
 
@@ -61,6 +62,7 @@ def index():
         static_files_url=STATIC_FILES_URL,
         file_data=CUSTOM_METADATA,
         app_version=APP_VERSION,
+        data_version=DATA_VERSION,
     )
 
 
