@@ -19,3 +19,9 @@ def custom_sort_key(word):
     word = word.lower()  # Normalize case to lowercase
     return [custom_order.get(word[i:i+2], custom_order.get(word[i], len(sanskrit_alphabet)))
             for i in range(len(word))]
+
+def find_app_version():
+    app_version_filepath = './VERSION'
+    with open(app_version_filepath, 'r', encoding='utf8') as file:
+        # Assuming the __app_version__ line is the first line
+        return file.readline().strip().split('=')[1].strip().replace("'", "").replace('"', '')

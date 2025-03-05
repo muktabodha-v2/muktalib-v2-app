@@ -9,7 +9,7 @@ from typing import Dict, List
 from flask import Flask, request, send_file, render_template
 from skrutable.transliteration import Transliterator
 
-from utils import custom_sort_key
+from utils import custom_sort_key, find_app_version
 
 T = Transliterator(from_scheme='IAST', to_scheme='HK')
 
@@ -131,12 +131,15 @@ def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
 FULL_METADATA: Dict = load_metadata()
 CUSTOM_METADATA = get_custom_metadata_subset(FULL_METADATA)
 
+APP_VERSION = find_app_version()
+
 @app.route("/")
 def index():
     return render_template(
         "index.html",
         static_files_url=STATIC_FILES_URL,
         file_data=CUSTOM_METADATA,
+        app_version=APP_VERSION,
     )
 
 if __name__ == "__main__":
