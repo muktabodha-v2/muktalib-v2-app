@@ -1,3 +1,105 @@
+import collections
+import json
+import logging
+import os
+import time
+from typing import Dict, List
+
+import requests
+from skrutable.transliteration import Transliterator
+
+T = Transliterator(from_scheme='IAST', to_scheme='HK')
+
+
+def find_app_version():
+    app_version_filepath = './VERSION'
+    with open(app_version_filepath, 'r', encoding='utf8') as file:
+        # Assuming the __app_version__ line is the first line
+        return file.readline().strip().split('=')[1].strip().replace("'", "").replace('"', '')
+
+
+# JSON log file for downloads
+DOWNLOAD_LOG_FILE = "downloads.json"
+if not os.path.exists(DOWNLOAD_LOG_FILE):
+    with open(DOWNLOAD_LOG_FILE, 'w') as f:
+        json.dump([], f)
+
+
+def get_geolocation(ip_address):
+    try:
+        response = requests.get(f"https://ipinfo.io/{ip_address}/json")
+        if response.status_code == 200:
+            data = response.json()
+            country = data.get("country", "Unknown")
+            region = data.get("region", "Unknown")
+            city = data.get("city", "Unknown")
+        else:
+            country, region, city = "Unknown", "Unknown", "Unknown"
+    except Exception as e:
+        logging.error(f"Geolocation error for IP {ip_address}: {e}")
+        country, region, city = "Unknown", "Unknown", "Unknown"
+    return country, region, city
+
+
+def log_download(filename, ip, country, region, city, file_size, processing_time):
+    log_entry = {
+        "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "filename": filename,
+        "ip_address": ip,
+        "country": country,
+        "region": region,
+        "city": city,
+        "file_size": file_size,
+        "processing_time": processing_time
+    }
+    try:
+        with open(DOWNLOAD_LOG_FILE, 'r+') as f:
+            data = json.load(f)
+            data.append(log_entry)
+            f.seek(0)
+            json.dump(data, f, indent=4)
+    except Exception as e:
+        logging.error(f"Error logging download: {e}")
+
+
+def load_metadata(file_path="static/data/text_data/metadata.json") -> Dict:
+    with open(file_path, "r", encoding="utf-8") as f:
+        metadata = json.load(f)
+    ordered_metadata = collections.OrderedDict(sorted(metadata.items()))
+    return ordered_metadata
+
+
+def get_author(record):
+    if 'Author' in record:
+        return record['Author']
+    elif 'Commentator' in record:
+        return record['Commentator']
+    else:
+        return "anonymous"
+
+
+def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
+    """
+    :param full_metadata: mapping with unique id (mostly = catalog num) to full record (~18 fields)
+    :return: flattened list of dicts with 4 fields
+    """
+    metadata_subset = []
+    for (key, record) in full_metadata.items():
+        title = record['Uniform title']
+        author = get_author(record)
+        cat_num = record['Catalog number']
+        title_hk = T.transliterate(title)
+        filename = f"{title_hk} - {cat_num}.htm"
+        metadata_subset.append({
+            'filename': filename,
+            'title': title,
+            'author': author,
+            'catalog_number': cat_num,
+        })
+    sorted_metadata_subset = sorted(metadata_subset, key=lambda x: custom_sort_key(x['title']))
+    return sorted_metadata_subset
+
+
 sanskrit_alphabet = [
     'a', 'ā', 'i', 'ī', 'u', 'ū', 'ṛ', 'ṝ', 'ḷ', 'ḹ', 'e', 'ai', 'o', 'au',
     'k', 'kh', 'g', 'gh', 'ṅ',
@@ -11,17 +113,13 @@ sanskrit_alphabet = [
     'ṃ', 'ḥ'
 ]
 
+
 # Create a mapping of each symbol to its position
 custom_order = {char: idx for idx, char in enumerate(sanskrit_alphabet)}
+
 
 # Custom sort function
 def custom_sort_key(word):
     word = word.lower()  # Normalize case to lowercase
     return [custom_order.get(word[i:i+2], custom_order.get(word[i], len(sanskrit_alphabet)))
             for i in range(len(word))]
-
-def find_app_version():
-    app_version_filepath = './VERSION'
-    with open(app_version_filepath, 'r', encoding='utf8') as file:
-        # Assuming the __app_version__ line is the first line
-        return file.readline().strip().split('=')[1].strip().replace("'", "").replace('"', '')
