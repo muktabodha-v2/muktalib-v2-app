@@ -101,6 +101,7 @@ def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
             'title': title,
             'author': author,
             'catalog_number': cat_num,
+            'ksts_vols': record['KSTS vols'] if 'KSTS vols' in record else None,
         })
     sorted_metadata_subset = sorted(metadata_subset, key=lambda x: custom_sort_key(x['title']))
     return sorted_metadata_subset
