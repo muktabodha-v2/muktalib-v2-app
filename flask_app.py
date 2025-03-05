@@ -1,10 +1,21 @@
-import csv
+import logging
 import os
 import time
-import json
-import logging
-import requests
+from typing import Dict
+
 from flask import Flask, request, send_file, render_template
+
+from utils import (
+    find_app_version, find_data_version,
+    get_geolocation, log_download,
+    load_metadata, get_custom_metadata_subset,
+)
+
+STATIC_FILES_URL = 'static/data/text_data'
+FULL_METADATA: Dict = load_metadata()
+CUSTOM_METADATA = get_custom_metadata_subset(FULL_METADATA)
+APP_VERSION = find_app_version()
+DATA_VERSION = find_data_version()
 
 app = Flask(__name__)
 
@@ -15,125 +26,45 @@ logging.basicConfig(
     format="%(asctime)s - %(levelname)s - %(message)s"
 )
 
-# JSON log file for downloads
-DOWNLOAD_LOG_FILE = "downloads.json"
-if not os.path.exists(DOWNLOAD_LOG_FILE):
-    with open(DOWNLOAD_LOG_FILE, 'w') as f:
-        json.dump([], f)
+@app.route(f'/{STATIC_FILES_URL}/combined/<scheme>/<filename>')
+@app.route(f'/{STATIC_FILES_URL}/<filename>', defaults={'scheme': None})
+def serve_file(filename, scheme):
+    """
+    Watches for requests from {STATIC_FILES_URL} and logs download details.
 
-FILES_DIR = "combined"
-@app.route(f'/{FILES_DIR}/<filename>')
-def serve_file(filename):
+    :param filename: either a .htm or .zip filename
+    :return: appropriate send_file (render .htm in-browser, download .zip)
+    """
     start_time = time.time()
     client_ip = request.remote_addr
-    file_path = get_file_path(filename)
+    filepath_infix = f"combined/{scheme}/" if filename.endswith(".htm") else ""
+    file_path = f"{STATIC_FILES_URL}/{filepath_infix}{filename}"
 
-    if not file_exists(file_path):
+    if not os.path.exists(file_path):
         logging.error(f"File not found: {filename}")
         return "File not found", 404
 
-    file_size = get_file_size(file_path)
+    file_size = os.path.getsize(file_path)
     country, region, city = get_geolocation(client_ip)
     processing_time = time.time() - start_time
 
     log_download(filename, client_ip, country, region, city, file_size, processing_time)
-    logging.info(f"Served {filename} to {client_ip} in {processing_time:.2f} seconds")
+    logging.info(f"Served {filename} (size {file_size}) to {client_ip} in {processing_time:.2f} seconds")
 
-    return send_file(file_path, as_attachment=True)
+    as_attachment_flag = True if filename.endswith(".zip") else False
+    return send_file(file_path, as_attachment=as_attachment_flag)
 
-def get_file_path(filename):
-    return f'files/{filename}'
-
-def file_exists(file_path):
-    return os.path.exists(file_path)
-
-def get_file_size(file_path):
-    return os.path.getsize(file_path)
-
-def get_geolocation(ip_address):
-    try:
-        response = requests.get(f"https://ipinfo.io/{ip_address}/json")
-        if response.status_code == 200:
-            data = response.json()
-            country = data.get("country", "Unknown")
-            region = data.get("region", "Unknown")
-            city = data.get("city", "Unknown")
-        else:
-            country, region, city = "Unknown", "Unknown", "Unknown"
-    except Exception as e:
-        logging.error(f"Geolocation error for IP {ip_address}: {e}")
-        country, region, city = "Unknown", "Unknown", "Unknown"
-    return country, region, city
-
-def log_download(filename, ip, country, region, city, file_size, processing_time):
-    log_entry = {
-        "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
-        "filename": filename,
-        "ip_address": ip,
-        "country": country,
-        "region": region,
-        "city": city,
-        "file_size": file_size,
-        "processing_time": processing_time
-    }
-    try:
-        with open(DOWNLOAD_LOG_FILE, 'r+') as f:
-            data = json.load(f)
-            data.append(log_entry)
-            f.seek(0)
-            json.dump(data, f, indent=4)
-    except Exception as e:
-        logging.error(f"Error logging download: {e}")
-
-
-# STATIC_FILES_URL = "https://tylergneill.github.io/muktabodha-v2-poc-data"  # GH Pages
-STATIC_FILES_URL = "https://github.com/tylergneill/muktabodha-v2-poc-data/tree/main"
-
-sanskrit_alphabet = [
-    'a', 'ā', 'i', 'ī', 'u', 'ū', 'ṛ', 'ṝ', 'ḷ', 'ḹ', 'e', 'ai', 'o', 'au',
-    'k', 'kh', 'g', 'gh', 'ṅ',
-    'c', 'ch', 'j', 'jh', 'ñ',
-    'ṭ', 'ṭh', 'ḍ', 'ḍh', 'ṇ',
-    't', 'th', 'd', 'dh', 'n',
-    'p', 'ph', 'b', 'bh', 'm',
-    'y', 'r', 'l', 'v',
-    'ś', 'ṣ', 's',
-    'h',
-    'ṃ', 'ḥ'
-]
-
-# Create a mapping of each symbol to its position
-custom_order = {char: idx for idx, char in enumerate(sanskrit_alphabet)}
-
-# Custom sort function
-def custom_sort_key(word):
-    word = word.lower()  # Normalize case to lowercase
-    return [custom_order.get(word[i:i+2], custom_order.get(word[i], len(sanskrit_alphabet)))
-            for i in range(len(word))]
-
-def load_file_metadata(file_path="metadata.csv"):
-    file_data = []
-    with open(file_path, newline='', encoding='utf-8') as csvfile:
-        reader = csv.DictReader(csvfile)
-        for row in reader:
-            file_data.append({
-                'filename': row['filename'],
-                'title': row['title'],
-                'author': row['author'],
-                'catalog_number': row['catalog_number']
-            })
-    sorted_file_data = sorted(file_data, key=lambda x: custom_sort_key(x['title']))
-    return sorted_file_data
-
-FILE_METADATA = load_file_metadata()
 
 @app.route("/")
-def home():
+def index():
     return render_template(
-        "home.html",
+        "index.html",
         static_files_url=STATIC_FILES_URL,
-        file_data=FILE_METADATA,
+        file_data=CUSTOM_METADATA,
+        app_version=APP_VERSION,
+        data_version=DATA_VERSION,
     )
+
 
 if __name__ == "__main__":
     # Enable debug mode for local development

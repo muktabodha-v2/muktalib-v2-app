@@ -1,0 +1,26 @@
+{
+  "M00001": {
+    "Catalog number": "M00001",
+    "Uniform title": "śivāgama",
+    "Author": "someone",
+    "Subjects": [
+      "tantric / āgamic literature",
+      "tantra / āgama"
+    ],
+    "Manuscript": "Shri 84000",
+    "Notes": "Not real",
+    "file_size": 1.0
+  },
+  "M00002": {
+    "Catalog number": "M00002",
+    "Uniform title": "śivāgamāntara",
+    "Author": "someone else",
+    "Subjects": [
+      "tantric / āgamic literature",
+      "śaiva"
+    ],
+    "Manuscript": "Laxmi 1000",
+    "Notes": "Not real either",
+    "file_size": 2.0
+  }
+}
