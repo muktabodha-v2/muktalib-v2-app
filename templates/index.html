@@ -40,6 +40,9 @@
                         <a href="{{ static_files_url }}/combined/IAST/{{ file.filename }}" class="main-link" target="_blank">
                             {{ file.title }} - {{ file.author }} - {{ file.catalog_number }}
                         </a>
+                        {% if file.ksts_vols %}
+                        (KSTS)
+                        {% endif %}
                         <details class="caret-details">
                             <summary class="toggle-caret"></summary>
                         </details>
@@ -54,7 +57,7 @@
 
                         {% if file.ksts_vols %}
                         <li>
-                            KSTS Volumes:
+                            KSTS PDFs:
                             {% for vol in file.ksts_vols %}
                             <a href="https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/TEXTS/KSTS/KSTS{{ '%03d'|format(vol) }}/PDF/PDF.pdf" target="_blank">
                             <!-- <a href="PDF/KSTS{{ '%03d'|format(vol) }}.pdf" target="_blank">-->
