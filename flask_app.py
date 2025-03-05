@@ -26,9 +26,9 @@ logging.basicConfig(
     format="%(asctime)s - %(levelname)s - %(message)s"
 )
 
-@app.route(f'/{STATIC_FILES_URL}/combined/<filename>')
-@app.route(f'/{STATIC_FILES_URL}/<filename>')
-def serve_file(filename):
+@app.route(f'/{STATIC_FILES_URL}/combined/<scheme>/<filename>')
+@app.route(f'/{STATIC_FILES_URL}/<filename>', defaults={'scheme': None})
+def serve_file(filename, scheme):
     """
     Watches for requests from {STATIC_FILES_URL} and logs download details.
 
@@ -37,7 +37,7 @@ def serve_file(filename):
     """
     start_time = time.time()
     client_ip = request.remote_addr
-    filepath_infix = "combined/" if filename.endswith(".htm") else ""
+    filepath_infix = f"combined/{scheme}/" if filename.endswith(".htm") else ""
     file_path = f"{STATIC_FILES_URL}/{filepath_infix}{filename}"
 
     if not os.path.exists(file_path):
