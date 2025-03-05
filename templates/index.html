@@ -37,7 +37,7 @@
                 {% for file in file_data %}
                 <li class="file-item">
                     <div class="link-and-caret">
-                        <a href="{{ static_files_url }}/combined/IAST/{{ file.filename }}" class="main-link">
+                        <a href="{{ static_files_url }}/combined/IAST/{{ file.filename }}" class="main-link" target="_blank">
                             {{ file.title }} - {{ file.author }} - {{ file.catalog_number }}
                         </a>
                         <details class="caret-details">
@@ -47,9 +47,9 @@
                     <ul class="extra-links">
                         <li>
                             View in:
-                            <a href="{{ static_files_url }}/combined/alternate/{{ file.filename }}" target="_blank">Devanāgarī</a>
-                            <a href="{{ static_files_url }}/combined/alternate/{{ file.filename }}" target="_blank">HK</a>
-                            <a href="{{ static_files_url }}/combined/alternate/{{ file.filename }}" target="_blank">VH</a>
+                            <a href="{{ static_files_url }}/combined/DEV/{{ file.filename }}" target="_blank">Devanāgarī</a>
+                            <a href="{{ static_files_url }}/combined/HK/{{ file.filename }}" target="_blank">HK</a>
+                            <a href="{{ static_files_url }}/combined/VH/{{ file.filename }}" target="_blank">VH</a>
                         </li>
                     </ul>
                 </li>
@@ -77,7 +77,6 @@
                     </ul>
                 </li>
             </ul>
-            <p>Note: This download currently excludes items from the recent collaboration with IFP (2023–present), whose catalog numbers start with the letter "I".</p>
         </div>
 
         <div id="license">
@@ -91,6 +90,8 @@
             <h2>Technical</h2>
             <p>Web app: v{{ app_version }}</p>
             <p>Data: v{{ data_version }}</p>
+            <p>Note: The data on this site currently excludes items from the recent collaboration with IFP (2023–present), whose Muktabodha catalog numbers start with the letter "I".</p>
+
         </div>
 
         <div id="contact">
