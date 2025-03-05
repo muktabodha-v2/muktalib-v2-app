@@ -95,8 +95,7 @@ def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
         title = record['Uniform title']
         author = get_author(record)
         cat_num = record['Catalog number']
-        title_hk = T.transliterate(title)
-        filename = f"{title_hk} - {cat_num}.htm"
+        filename = record['content_filename']
         metadata_subset.append({
             'filename': filename,
             'title': title,
