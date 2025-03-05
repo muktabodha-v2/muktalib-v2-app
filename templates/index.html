@@ -51,6 +51,20 @@
                             <a href="{{ static_files_url }}/combined/HK/{{ file.filename }}" target="_blank">HK</a>
                             <a href="{{ static_files_url }}/combined/VH/{{ file.filename }}" target="_blank">VH</a>
                         </li>
+
+                        {% if file.ksts_vols %}
+                        <li>
+                            KSTS Volumes:
+                            {% for vol in file.ksts_vols %}
+                            <a href="https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/TEXTS/KSTS/KSTS{{ '%03d'|format(vol) }}/PDF/PDF.pdf" target="_blank">
+                            <!-- <a href="PDF/KSTS{{ '%03d'|format(vol) }}.pdf" target="_blank">-->
+                                {{ vol }}
+                            </a>
+                            {% if not loop.last %}, {% endif %}
+                            {% endfor %}
+                        </li>
+                        {% endif %}
+
                     </ul>
                 </li>
                 {% endfor %}
