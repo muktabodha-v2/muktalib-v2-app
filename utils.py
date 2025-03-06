@@ -4,6 +4,8 @@ import logging
 import os
 import time
 from typing import Dict, List
+import unicodedata
+from urllib.parse import quote
 
 import requests
 from skrutable.transliteration import Transliterator
@@ -96,11 +98,14 @@ def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
         author = get_author(record)
         cat_num = record['Catalog number']
         filename = record['content_filename']
+        normalized_filename = unicodedata.normalize('NFD', filename)
+        url_ready_filename = quote(normalized_filename)
         metadata_subset.append({
-            'filename': filename,
+            'filename': url_ready_filename,
             'title': title,
             'author': author,
             'catalog_number': cat_num,
+            'ksts_vols': record['KSTS vols'] if 'KSTS vols' in record else None,
         })
     sorted_metadata_subset = sorted(metadata_subset, key=lambda x: custom_sort_key(x['title']))
     return sorted_metadata_subset
@@ -129,3 +134,7 @@ def custom_sort_key(word):
     word = word.lower()  # Normalize case to lowercase
     return [custom_order.get(word[i:i+2], custom_order.get(word[i], len(sanskrit_alphabet)))
             for i in range(len(word))]
+
+
+def get_normalized_filename(filename, form='NFD'):
+    return unicodedata.normalize(form, filename)

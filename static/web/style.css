@@ -1,28 +1,28 @@
-/* Sidebar adjustments */
+/* Sidebar */
 .sidenav {
-    width: 220px; /* Default sidebar width for larger screens */
+    width: 220px;
     position: fixed;
     height: 100%;
     top: 0;
     left: 0;
-    background-color: #FAF3DD; /* Light gold background */
+    background-color: #FAF3DD;
     padding-top: 100px;
-    color: #2F4F4F; /* Dark green text */
+    color: #2F4F4F;
     font-size: 1em;
-    overflow-y: auto; /* Allow scrolling for long sidebars */
+    overflow-y: auto;
 }
 
 /* Header and logo */
 .header {
-    background-color: #2F4F4F; /* Dark green */
+    background-color: #2F4F4F;
     padding: 15px;
-    margin-left: 220px; /* Align with sidebar */
+    margin-left: 220px;
     color: #ffffff;
     text-align: center;
 }
 
 .header img {
-    max-width: 100%; /* Make logo responsive */
+    max-width: 100%;
     height: auto;
     display: block;
     margin: 0 auto;
@@ -30,34 +30,34 @@
 
 /* Main content */
 .main {
-    margin-left: 240px; /* Offset for desktop */
+    margin-left: 240px;
     padding: 20px;
     font-size: 1em;
-    color: #2F4F4F; /* Dark green */
+    color: #2F4F4F;
 }
 
 /* Links */
 ul {
-    list-style: none; /* Remove bullets */
-    padding-left: 0; /* Remove default padding */
+    list-style: none;
+    padding-left: 0;
     font-size: 1em;
-    color: #2F4F4F; /* Dark green text */
+    color: #2F4F4F;
 }
 
 ul li a {
-    color: #4B0082; /* Purple links */
+    color: #4B0082;
     text-decoration: none;
     display: block;
-    padding: 5px 0; /* Add spacing between list items */
+    padding: 5px 0;
 }
 
 ul li a:hover {
-    color: #2F4F4F; /* Dark green on hover */
+    color: #2F4F4F;
 }
 
 .sidenav a,
 ul li a {
-    color: #4B0082; /* Purple links */
+    color: #4B0082;
     text-decoration: none;
     display: block;
     padding: 10px;
@@ -65,39 +65,129 @@ ul li a {
 
 .sidenav a:hover,
 ul li a:hover {
-    color: #2F4F4F; /* Dark green on hover */
-    background-color: #DAA520; /* Gold hover background */
+    color: #2F4F4F;
+    background-color: #DAA520;
+}
+
+/* Disclosure triangles */
+.file-item {
+    margin-bottom: 1rem;
+}
+
+.link-and-caret {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.main-link {
+    display: inline-block;
+    vertical-align: middle;
+    text-decoration: none;
+    padding: 5px 0;
+    color: #4B0082;
+    white-space: nowrap;
+}
+
+.main-link:hover {
+    color: #2F4F4F;
+    background-color: #DAA520;
+}
+
+.caret-details {
+    display: inline-block;
+    margin: 0;
+    padding: 0;
+}
+
+summary {
+    list-style: none;
+}
+
+.caret-details summary::-webkit-details-marker {
+    display: none;
+}
+
+.toggle-caret {
+    align-self: center;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.toggle-caret::after {
+    content: "\276F"; /* ❯ */
+    display: inline-block;
+    transition: transform 0.2s ease;
+    color: #4B0082;
+}
+
+.caret-details[open] .toggle-caret::after,
+.file-item.open .toggle-caret::after {
+    transform: rotate(90deg);
+}
+
+.extra-links {
+    display: none;
+    margin-top: 0.5rem;
+    padding-left: 1.5rem;
+    list-style: none;
+}
+
+.file-item.open .extra-links {
+    display: block !important;
+}
+
+.extra-links li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.extra-links li a {
+    display: inline-flex;
+    align-items: center;
+    max-width: fit-content;
+    padding: 2px 6px;
+    white-space: nowrap;
+    color: #4B0082;
+    text-decoration: none;
+}
+
+.extra-links li a:hover {
+    color: #2F4F4F;
+    background-color: #DAA520;
 }
 
 /* Responsive Design */
 @media only screen and (max-width: 800px) {
     .sidenav {
-        width: 100%; /* Full width on smaller screens */
-        height: auto; /* Adjust height dynamically */
-        position: static; /* Inline positioning */
+        width: 100%;
+        height: auto;
+        position: static;
         padding: 10px;
     }
 
     .header {
-        margin-left: 0; /* Remove sidebar offset */
+        margin-left: 0;
     }
 
     .main {
-        margin-left: 0; /* Remove sidebar offset */
-        padding: 10px; /* Reduce padding */
+        margin-left: 0;
+        padding: 10px;
     }
 
     .header img {
-        max-width: 80%; /* Reduce logo size */
+        max-width: 80%;
     }
 
     .sidenav a {
-        font-size: 0.9em; /* Reduce font size */
+        font-size: 0.9em;
         padding: 8px;
-        text-align: center; /* Center-align links */
+        text-align: center;
     }
 
     ul {
-        padding-left: 20px; /* Adjust list padding */
+        padding-left: 20px;
     }
 }

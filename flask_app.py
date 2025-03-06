@@ -8,7 +8,7 @@ from flask import Flask, request, send_file, render_template
 from utils import (
     find_app_version, find_data_version,
     get_geolocation, log_download,
-    load_metadata, get_custom_metadata_subset,
+    load_metadata, get_custom_metadata_subset, get_normalized_filename,
 )
 
 STATIC_FILES_URL = 'static/data/text_data'
@@ -38,20 +38,21 @@ def serve_file(filename, scheme):
     start_time = time.time()
     client_ip = request.remote_addr
     filepath_infix = f"combined/{scheme}/" if filename.endswith(".htm") else ""
-    file_path = f"{STATIC_FILES_URL}/{filepath_infix}{filename}"
+    normalized_filename = get_normalized_filename(filename)
+    file_path = f"{STATIC_FILES_URL}/{filepath_infix}{normalized_filename}"
 
     if not os.path.exists(file_path):
-        logging.error(f"File not found: {filename}")
+        logging.error(f"File not found: {normalized_filename}")
         return "File not found", 404
 
     file_size = os.path.getsize(file_path)
     country, region, city = get_geolocation(client_ip)
     processing_time = time.time() - start_time
 
-    log_download(filename, client_ip, country, region, city, file_size, processing_time)
-    logging.info(f"Served {filename} (size {file_size}) to {client_ip} in {processing_time:.2f} seconds")
+    log_download(normalized_filename, client_ip, country, region, city, file_size, processing_time)
+    logging.info(f"Served {normalized_filename} (size {file_size}) to {client_ip} in {processing_time:.2f} seconds")
 
-    as_attachment_flag = True if filename.endswith(".zip") else False
+    as_attachment_flag = True if normalized_filename.endswith(".zip") else False
     return send_file(file_path, as_attachment=as_attachment_flag)
 
 

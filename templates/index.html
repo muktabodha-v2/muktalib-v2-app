@@ -35,16 +35,65 @@
             <h2>E-Texts</h2>
             <ul>
                 {% for file in file_data %}
-                    <li>
-                        <a href="{{ static_files_url }}/combined/IAST/{{ file.filename }}" target="_blank">{{ file.title }} - {{ file.author }} - {{ file.catalog_number }}</a>
-                    </li>
+                <li class="file-item">
+                    <div class="link-and-caret">
+                        <a href="{{ static_files_url }}/combined/IAST/{{ file.filename }}" class="main-link" target="_blank">
+                            {{ file.title }} - {{ file.author }} - {{ file.catalog_number }}
+                        </a>
+                        {% if file.ksts_vols %}
+                        (KSTS)
+                        {% endif %}
+                        <details class="caret-details">
+                            <summary class="toggle-caret"></summary>
+                        </details>
+                    </div>
+                    <ul class="extra-links">
+                        <li>
+                            View in:
+                            <a href="{{ static_files_url }}/combined/DEV/{{ file.filename }}" target="_blank">Devanāgarī</a>
+                            <a href="{{ static_files_url }}/combined/HK/{{ file.filename }}" target="_blank">Harvard-Kyoto</a>
+                            <a href="{{ static_files_url }}/combined/VH/{{ file.filename }}" target="_blank">Velthuis</a>
+                        </li>
+
+                        {% if file.ksts_vols %}
+                        <li>
+                            KSTS PDFs:
+                            {% for vol in file.ksts_vols %}
+                            <a href="https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/TEXTS/KSTS/KSTS{{ '%03d'|format(vol) }}/PDF/PDF.pdf" target="_blank">
+                            <!-- <a href="PDF/KSTS{{ '%03d'|format(vol) }}.pdf" target="_blank">-->
+                                {{ vol }}
+                            </a>
+                            {% if not loop.last %}, {% endif %}
+                            {% endfor %}
+                        </li>
+                        {% endif %}
+
+                    </ul>
+                </li>
                 {% endfor %}
             </ul>
         </div>
 
         <div id="cumulative-download">
             <h2>Cumulative Download</h2>
-            <p><a href="{{ static_files_url }}/cumulative_IAST.zip">All e-texts in IAST</a></p>
+            <ul>
+                <li class="file-item">
+                    <div class="link-and-caret">
+                        <a href="{{ static_files_url }}/cumulative_IAST.zip">All e-texts in IAST</a>
+                        <details class="caret-details">
+                            <summary class="toggle-caret"></summary>
+                        </details>
+                    </div>
+                    <ul class="extra-links">
+                        <li>
+                            All e-texts in:
+                            <a href="{{ static_files_url }}/cumulative_DEV.zip" target="_blank">Devanāgarī</a>
+                            <a href="{{ static_files_url }}/cumulative_HK.zip" target="_blank">HK</a>
+                            <a href="{{ static_files_url }}/cumulative_VH.zip" target="_blank">VH</a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
         </div>
 
         <div id="license">
@@ -58,6 +107,8 @@
             <h2>Technical</h2>
             <p>Web app: v{{ app_version }}</p>
             <p>Data: v{{ data_version }}</p>
+            <p>Note: The data on this site currently excludes items from the recent collaboration with IFP (2023–present), whose Muktabodha catalog numbers start with the letter "I".</p>
+
         </div>
 
         <div id="contact">
@@ -66,7 +117,19 @@
                 For inquiries or contributions, please <a href="mailto:info@muktabodha.org">email us</a>.
             </p>
         </div>
+
     </div>
 </div>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        document.querySelectorAll(".toggle-caret").forEach(caret => {
+            caret.addEventListener("click", function(event) {
+                event.preventDefault(); // Prevent default summary behavior
+                let li = this.closest(".file-item"); // Find the parent <li>
+                li.classList.toggle("open"); // Toggle the 'open' class
+            });
+        });
+    });
+</script>
 </body>
 </html>
