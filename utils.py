@@ -94,9 +94,11 @@ def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
     """
     metadata_subset = []
     for (key, record) in full_metadata.items():
+        cat_num = record['Catalog number']
+        if cat_num[0] == 'I':
+            continue
         title = record['Uniform title']
         author = get_author(record)
-        cat_num = record['Catalog number']
         filename = record['content_filename']
         normalized_filename = unicodedata.normalize('NFD', filename)
         url_ready_filename = quote(normalized_filename)
