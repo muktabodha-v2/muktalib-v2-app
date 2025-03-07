@@ -37,7 +37,7 @@
                 {% for file in file_data %}
                 <li class="file-item">
                     <div class="link-and-caret">
-                        <a href="{{ static_files_url }}/combined/IAST/{{ file.filename }}" class="main-link" target="_blank">
+                        <a href="{{ static_files_path }}/text_data/combined/IAST/{{ file.filename }}" class="main-link" target="_blank">
                             {{ file.title }} - {{ file.author }} - {{ file.catalog_number }}
                         </a>
                         {% if file.ksts_vols %}
@@ -50,17 +50,16 @@
                     <ul class="extra-links">
                         <li>
                             View in:
-                            <a href="{{ static_files_url }}/combined/DEV/{{ file.filename }}" target="_blank">Devanāgarī</a>
-                            <a href="{{ static_files_url }}/combined/HK/{{ file.filename }}" target="_blank">Harvard-Kyoto</a>
-                            <a href="{{ static_files_url }}/combined/VH/{{ file.filename }}" target="_blank">Velthuis</a>
+                            <a href="{{ static_files_path }}/text_data/combined/DEV/{{ file.filename }}" target="_blank">Devanāgarī</a>
+                            <a href="{{ static_files_path }}/text_data/combined/HK/{{ file.filename }}" target="_blank">Harvard-Kyoto</a>
+                            <a href="{{ static_files_path }}/text_data/combined/VH/{{ file.filename }}" target="_blank">Velthuis</a>
                         </li>
 
                         {% if file.ksts_vols %}
                         <li>
                             KSTS PDFs:
                             {% for vol in file.ksts_vols %}
-                            <a href="https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/TEXTS/KSTS/KSTS{{ '%03d'|format(vol) }}/PDF/PDF.pdf" target="_blank">
-                            <!-- <a href="PDF/KSTS{{ '%03d'|format(vol) }}.pdf" target="_blank">-->
+                            <a href="{{ static_files_path }}/PDFs/KSTS/KSTS{{ '%03d'|format(vol) }}.pdf" target="_blank">
                                 {{ vol }}
                             </a>
                             {% if not loop.last %}, {% endif %}
@@ -79,7 +78,7 @@
             <ul>
                 <li class="file-item">
                     <div class="link-and-caret">
-                        <a href="{{ static_files_url }}/cumulative_IAST.zip">All e-texts in IAST</a>
+                        <a href="{{ static_files_path }}/text_data/cumulative_IAST.zip">All e-texts in IAST</a>
                         <details class="caret-details">
                             <summary class="toggle-caret"></summary>
                         </details>
@@ -87,9 +86,9 @@
                     <ul class="extra-links">
                         <li>
                             All e-texts in:
-                            <a href="{{ static_files_url }}/cumulative_DEV.zip" target="_blank">Devanāgarī</a>
-                            <a href="{{ static_files_url }}/cumulative_HK.zip" target="_blank">HK</a>
-                            <a href="{{ static_files_url }}/cumulative_VH.zip" target="_blank">VH</a>
+                            <a href="{{ static_files_path }}/text_data/cumulative_DEV.zip" target="_blank">Devanāgarī</a>
+                            <a href="{{ static_files_path }}/text_data/cumulative_HK.zip" target="_blank">HK</a>
+                            <a href="{{ static_files_path }}/text_data/cumulative_VH.zip" target="_blank">VH</a>
                         </li>
                     </ul>
                 </li>
@@ -106,7 +105,7 @@
         <div id="technical">
             <h2>Technical</h2>
             <p>Web app: v{{ app_version }}</p>
-            <p>Data: v{{ data_version }}</p>
+            <p>Data updated: {{ data_version }}</p>
             <p>Note: The data on this site currently excludes items from the recent collaboration with IFP (2023–present), whose Muktabodha catalog numbers start with the letter "I".</p>
 
         </div>
