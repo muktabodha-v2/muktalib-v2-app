@@ -128,6 +128,37 @@
                 li.classList.toggle("open"); // Toggle the 'open' class
             });
         });
+
+        const fileItems = document.querySelectorAll('#e-texts .file-item');
+
+        document.querySelectorAll('.category-link').forEach(link => {
+            link.addEventListener('click', function(event) {
+                event.preventDefault();
+                const selectedCategory = this.dataset.category;
+
+                fileItems.forEach(item => {
+                    const categoryElement = Array.from(item.querySelectorAll('li')).find(li => li.textContent.includes('Categories:'));
+                    if (categoryElement) {
+                        const categoriesText = categoryElement.textContent;
+                        const categories = categoriesText.replace('Categories: ', '').trim().split(', ');
+                        if (categories.includes(selectedCategory)) {
+                            item.style.display = 'list-item';
+                        } else {
+                            item.style.display = 'none';
+                        }
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        document.getElementById('show-all-categories').addEventListener('click', function(event) {
+            event.preventDefault();
+            fileItems.forEach(item => {
+                item.style.display = 'list-item';
+            });
+        });
     });
 </script>
 </body>

@@ -1,6 +1,22 @@
 <div class="sidenav">
     <a href="#introduction">Introduction</a>
     <a href="#e-texts">E-Texts</a>
+    <div class="file-item">
+        <div class="link-and-caret">
+            <a href="#categories" class="main-link">Categories</a>
+            <details class="caret-details">
+                <summary class="toggle-caret"></summary>
+            </details>
+        </div>
+        <ul class="extra-links">
+            <li><a href="#" id="show-all-categories">Show All</a></li>
+            {% for category, count in category_counts.items() %}
+            <li>
+                <a href="#" class="category-link" data-category="{{ category }}">{{ category }} ({{ count }})</a>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
     <a href="#cumulative-download">Cumulative Download</a>
     <a href="#license">License</a>
     <a href="#technical">Technical</a>

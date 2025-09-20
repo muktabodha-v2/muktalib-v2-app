@@ -2,6 +2,7 @@ import logging
 import os
 import time
 from typing import Dict
+import collections
 
 from flask import Flask, request, send_file, render_template, abort
 
@@ -64,14 +65,24 @@ def serve_file(filename):
     return send_file(file_path, as_attachment=as_attachment_flag)
 
 
+def get_category_counts(custom_metadata):
+    category_counts = collections.Counter()
+    for item in custom_metadata:
+        if item['subjects2']:
+            category_counts.update(item['subjects2'])
+    return dict(category_counts)
+
+
 @app.route("/")
 def index():
+    category_counts = get_category_counts(CUSTOM_METADATA)
     return render_template(
         "index.html",
         static_files_path=STATIC_FILES_PATH,
         file_data=CUSTOM_METADATA,
         app_version=APP_VERSION,
         data_version=DATA_VERSION,
+        category_counts=category_counts,
     )
 
 
