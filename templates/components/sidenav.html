@@ -1,7 +1,7 @@
 <div class="sidenav">
     <a href="#introduction">Introduction</a>
     <a href="#e-texts">E-Texts</a>
-    <div class="file-item">
+    <div class="file-item no-bottom-margin">
         <div class="link-and-caret">
             <a href="#categories" class="main-link">Categories</a>
             <details class="caret-details">
@@ -9,12 +9,28 @@
             </details>
         </div>
         <ul class="extra-links">
-            <li><a href="#" id="show-all-categories">Show All</a></li>
-            {% for category, count in category_counts.items() %}
+            <li><a href="#" id="show-all-categories" data-count="{{ total_items }}">Show All ({{ total_items }})</a></li>
+            {% for category, count in top_categories %}
             <li>
-                <a href="#" class="category-link" data-category="{{ category }}">{{ category }} ({{ count }})</a>
-            </li>
+                                        <a href="#" class="category-link" data-category="{{ category }}" data-count="{{ count }}">{{ category }} ({{ count }})</a>            </li>
             {% endfor %}
+            {% if more_categories %}
+            <li class="file-item no-bottom-margin">
+                <div class="link-and-caret">
+                    <a href="#" class="main-link">More...</a>
+                    <details class="caret-details">
+                        <summary class="toggle-caret"></summary>
+                    </details>
+                </div>
+                <ul class="extra-links no-indent">
+                    {% for category, count in more_categories %}
+                    <li>
+                <a href="#" class="category-link" data-category="{{ category }}" data-count="{{ count }}">{{ category }} ({{ count }})</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </li>
+            {% endif %}
         </ul>
     </div>
     <a href="#cumulative-download">Cumulative Download</a>

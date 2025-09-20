@@ -74,6 +74,10 @@ ul li a:hover {
     margin-bottom: 1rem;
 }
 
+.file-item.no-bottom-margin {
+    margin-bottom: 0;
+}
+
 .link-and-caret {
     display: flex;
     align-items: center;
@@ -133,8 +137,12 @@ summary {
     list-style: none;
 }
 
-.file-item.open .extra-links {
+.file-item.open > .extra-links {
     display: block !important;
+}
+
+.extra-links.no-indent {
+    padding-left: 0;
 }
 
 .extra-links li {
