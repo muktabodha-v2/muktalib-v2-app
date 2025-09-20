@@ -42,6 +42,12 @@
                         </details>
                     </div>
                     <ul class="extra-links">
+                        {% if file.subjects2 %}
+                        <li>
+                            Categories: {{ file.subjects2 | join(', ') }}
+                        </li>
+                        {% endif %}
+
                         <li>
                             View in:
                             <a href="{{ static_files_path }}/text_data/combined/DEV/{{ file.filename }}" target="_blank">Devanāgarī</a>
