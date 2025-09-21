@@ -1,6 +1,6 @@
 /* Sidebar */
 .sidenav {
-    width: 220px;
+    width: 280px;
     position: fixed;
     height: 100%;
     top: 0;
@@ -14,9 +14,10 @@
 
 /* Header and logo */
 .header {
+    max-width: 1000px;
     background-color: #2F4F4F;
     padding: 15px;
-    margin-left: 220px;
+    margin-left: 280px;
     color: #ffffff;
     text-align: center;
 }
@@ -30,9 +31,10 @@
 
 /* Main content */
 .main {
-    margin-left: 240px;
-    padding: 20px;
-    font-size: 1em;
+    max-width: 800px;
+    margin-left: 300px;
+    padding: 40px;
+    font-size: 1.2em;
     color: #2F4F4F;
 }
 
