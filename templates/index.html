@@ -29,9 +29,10 @@
 
         <div id="e-texts">
             <h2>E-Texts</h2>
+            <p>Click arrows beside items for more info.</p>
             <ul>
                 {% for file in file_data %}
-                <li class="file-item">
+                <li class="file-item expandable">
                     <div class="link-and-caret">
                         <a href="{{ static_files_path }}/text_data/combined/IAST/{{ file.filename }}" class="main-link" target="_blank">
                             {{ file.title }} - {{ file.author }} - {{ file.catalog_number }}
@@ -39,9 +40,7 @@
                         {% if file.ksts_vols %}
                         (KSTS)
                         {% endif %}
-                        <details class="caret-details">
-                            <summary class="toggle-caret"></summary>
-                        </details>
+                        <span class="toggle-caret"></span>
                     </div>
                     <ul class="extra-links">
                         {% if file.subjects2 %}
@@ -78,19 +77,17 @@
         <div id="cumulative-download">
             <h2>Cumulative Download</h2>
             <ul>
-                <li class="file-item">
+                <li class="file-item expandable">
                     <div class="link-and-caret">
                         <a href="{{ static_files_path }}/text_data/cumulative_IAST.zip">All e-texts in IAST</a>
-                        <details class="caret-details">
-                            <summary class="toggle-caret"></summary>
-                        </details>
+                        <span class="toggle-caret"></span>
                     </div>
                     <ul class="extra-links">
                         <li>
                             All e-texts in:
                             <a href="{{ static_files_path }}/text_data/cumulative_DEV.zip" target="_blank">Devanāgarī</a>
-                            <a href="{{ static_files_path }}/text_data/cumulative_HK.zip" target="_blank">HK</a>
-                            <a href="{{ static_files_path }}/text_data/cumulative_VH.zip" target="_blank">VH</a>
+                            <a href="{{ static_files_path }}/text_data/cumulative_HK.zip" target="_blank">Harvard-Kyoto</a>
+                            <a href="{{ static_files_path }}/text_data/cumulative_VH.zip" target="_blank">Velthuis</a>
                         </li>
                     </ul>
                 </li>
@@ -133,7 +130,7 @@
         document.querySelectorAll(".toggle-caret").forEach(caret => {
             caret.addEventListener("click", function(event) {
                 event.preventDefault(); // Prevent default summary behavior
-                let li = this.closest(".file-item"); // Find the parent <li>
+                let li = this.closest(".expandable"); // Find the parent .expandable
                 li.classList.toggle("open"); // Toggle the 'open' class
             });
         });

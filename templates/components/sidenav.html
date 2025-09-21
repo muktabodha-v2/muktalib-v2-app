@@ -1,31 +1,22 @@
 <div class="sidenav">
     <a href="#introduction">Introduction</a>
     <a href="#e-texts">E-Texts</a>
-    <div class="file-item no-bottom-margin">
-        <div class="link-and-caret">
-            <a href="#categories" class="main-link">Categories</a>
-            <details class="caret-details">
-                <summary class="toggle-caret"></summary>
-            </details>
-        </div>
+    <div class="sidenav-item expandable no-bottom-margin">
+        <a href="#" class="main-link toggle-caret">Categories</a>
         <ul class="extra-links">
             <li><a href="#" id="show-all-categories" data-count="{{ total_items }}">Show All ({{ total_items }})</a></li>
             {% for category, count in top_categories %}
             <li>
-                                        <a href="#" class="category-link" data-category="{{ category }}" data-count="{{ count }}">{{ category }} ({{ count }})</a>            </li>
+                <a href="#" class="category-link" data-category="{{ category }}" data-count="{{ count }}">{{ category }} ({{ count }})</a>
+            </li>
             {% endfor %}
             {% if more_categories %}
-            <li class="file-item no-bottom-margin">
-                <div class="link-and-caret">
-                    <a href="#" class="main-link">More...</a>
-                    <details class="caret-details">
-                        <summary class="toggle-caret"></summary>
-                    </details>
-                </div>
+            <li class="sidenav-item expandable no-bottom-margin">
+                <a href="#" class="main-link toggle-caret">More...</a>
                 <ul class="extra-links no-indent">
                     {% for category, count in more_categories %}
                     <li>
-                <a href="#" class="category-link" data-category="{{ category }}" data-count="{{ count }}">{{ category }} ({{ count }})</a>
+                        <a href="#" class="category-link" data-category="{{ category }}" data-count="{{ count }}">{{ category }} ({{ count }})</a>
                     </li>
                     {% endfor %}
                 </ul>

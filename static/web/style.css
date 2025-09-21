@@ -3,10 +3,11 @@
     width: 280px;
     position: fixed;
     height: 100%;
+    box-sizing: border-box;
     top: 0;
     left: 0;
     background-color: #FAF3DD;
-    padding-top: 100px;
+    padding-top: 200px;
     color: #2F4F4F;
     font-size: 1em;
     overflow-y: auto;
@@ -17,7 +18,7 @@
     max-width: 1000px;
     background-color: #2F4F4F;
     padding: 15px;
-    margin-left: 280px;
+    margin-left: 300px;
     color: #ffffff;
     text-align: center;
 }
@@ -34,7 +35,7 @@
     max-width: 800px;
     margin-left: 300px;
     padding: 40px;
-    font-size: 1.2em;
+    font-size: 1.1em;
     color: #2F4F4F;
 }
 
@@ -59,6 +60,7 @@ ul li a:hover {
 
 .sidenav a,
 ul li a {
+    font-size: 1.1em;
     color: #4B0082;
     text-decoration: none;
     display: block;
@@ -78,6 +80,34 @@ ul li a:hover {
 
 .file-item.no-bottom-margin {
     margin-bottom: 0;
+}
+
+/* Sidenav expandable items */
+.sidenav-item.no-bottom-margin {
+    margin-bottom: 0;
+}
+
+
+.sidenav-item > .toggle-caret::after {
+    content: "\276F"; /* ❯ */
+    display: inline-block;
+    transition: transform 0.2s ease;
+    color: #4B0082;
+    padding-left: 1.0em;
+}
+
+.sidenav-item.open > .toggle-caret::after {
+    transform: rotate(90deg);
+}
+
+.sidenav-item > .extra-links {
+    display: none;
+    list-style: none;
+    padding-left: 1.5rem; /* Or as needed */
+}
+
+.sidenav-item.open > .extra-links {
+    display: block;
 }
 
 .link-and-caret {
@@ -100,19 +130,6 @@ ul li a:hover {
     background-color: #DAA520;
 }
 
-.caret-details {
-    display: inline-block;
-    margin: 0;
-    padding: 0;
-}
-
-summary {
-    list-style: none;
-}
-
-.caret-details summary::-webkit-details-marker {
-    display: none;
-}
 
 .toggle-caret {
     align-self: center;
@@ -125,9 +142,9 @@ summary {
     display: inline-block;
     transition: transform 0.2s ease;
     color: #4B0082;
+    padding-left: 0.5em;
 }
 
-.caret-details[open] .toggle-caret::after,
 .file-item.open .toggle-caret::after {
     transform: rotate(90deg);
 }
@@ -168,6 +185,22 @@ summary {
 .extra-links li a:hover {
     color: #2F4F4F;
     background-color: #DAA520;
+}
+
+/* Reset display for li elements in sidenav extra-links */
+.sidenav .sidenav-item .extra-links li {
+    display: block;
+    margin-top: 0;
+    gap: 0; /* Reset gap */
+    flex-wrap: normal; /* Reset flex-wrap */
+}
+
+/* Style for the links inside */
+.sidenav .sidenav-item .extra-links li a {
+    display: block;
+    padding: 5px 10px; /* Adjust padding */
+    max-width: none;
+    white-space: normal;
 }
 
 /* Responsive Design */
