@@ -12,7 +12,9 @@
     {% include 'components/sidenav.html' %}
 
     <div id="top" class="header">
-        <img src="{{ url_for('static', filename='web/logo.png') }}" alt="Muktabodha Logo">
+        <a href="/">
+            <img src="{{ url_for('static', filename='web/logo.png') }}" alt="Muktabodha Logo">
+        </a>
     </div>
 
     <div class="main">
@@ -114,6 +116,13 @@
             <h2>Contact</h2>
             <p>
                 For inquiries or contributions, please <a href="mailto:info@muktabodha.org">email us</a>.
+            </p>
+        </div>
+
+        <div id="main-page">
+            <h2>Main page</h2>
+            <p>
+                <a href="https://muktabodha.org">muktabodha.org</a>
             </p>
         </div>
 
