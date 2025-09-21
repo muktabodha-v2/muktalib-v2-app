@@ -9,7 +9,7 @@ from flask import Flask, request, send_file, render_template, abort
 from utils import (
     find_app_version, find_data_version,
     get_geolocation, log_download,
-    load_metadata, get_custom_metadata_subset, get_normalized_filename, load_priority_categories,
+    load_metadata, get_custom_metadata_subset, get_normalized_filename, load_priority_subjects,
 )
 
 STATIC_FILES_PATH = './static/data'
@@ -17,7 +17,7 @@ FULL_METADATA: Dict = load_metadata()
 CUSTOM_METADATA = get_custom_metadata_subset(FULL_METADATA)
 APP_VERSION = find_app_version()
 DATA_VERSION = find_data_version()
-PRIORITY_CATEGORIES = load_priority_categories()
+PRIORITY_CATEGORIES = load_priority_subjects()
 
 app = Flask(__name__)
 
@@ -66,26 +66,26 @@ def serve_file(filename):
     return send_file(file_path, as_attachment=as_attachment_flag)
 
 
-def get_category_counts(custom_metadata):
-    category_counts = collections.Counter()
+def get_subject_counts(custom_metadata):
+    subject_counts = collections.Counter()
     for item in custom_metadata:
         if item['subjects2']:
-            category_counts.update(item['subjects2'])
+            subject_counts.update(item['subjects2'])
     # Sort by count descending
-    sorted_counts = sorted(category_counts.items(), key=lambda item: item[1], reverse=True)
+    sorted_counts = sorted(subject_counts.items(), key=lambda item: item[1], reverse=True)
     return sorted_counts
 
 
 @app.route("/")
 def index():
-    category_counts = get_category_counts(CUSTOM_METADATA)
+    subject_counts = get_subject_counts(CUSTOM_METADATA)
     total_items = len(CUSTOM_METADATA)
-    top_categories = [
-        item for item in category_counts
+    top_subjects = [
+        item for item in subject_counts
         if item[1] >= 30 or item[0] in PRIORITY_CATEGORIES
     ]
-    more_categories = [
-        item for item in category_counts
+    more_subjects = [
+        item for item in subject_counts
         if item[1] < 30 and item[0] not in PRIORITY_CATEGORIES
     ]
     return render_template(
@@ -94,8 +94,8 @@ def index():
         file_data=CUSTOM_METADATA,
         app_version=APP_VERSION,
         data_version=DATA_VERSION,
-        top_categories=top_categories,
-        more_categories=more_categories,
+        top_subjects=top_subjects,
+        more_subjects=more_subjects,
         total_items=total_items,
     )
 

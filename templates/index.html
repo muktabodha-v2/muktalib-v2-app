@@ -45,7 +45,7 @@
                     <ul class="extra-links">
                         {% if file.subjects2 %}
                         <li>
-                            Categories: {{ file.subjects2 | join(', ') }}
+                            Subjects: {{ file.subjects2 | join(', ') }}
                         </li>
                         {% endif %}
 
@@ -138,19 +138,19 @@
         const fileItems = document.querySelectorAll('#e-texts .file-item');
         const eTextsHeader = document.querySelector('#e-texts h2');
 
-        document.querySelectorAll('.category-link').forEach(link => {
+        document.querySelectorAll('.subject-link').forEach(link => {
             link.addEventListener('click', function(event) {
                 event.preventDefault();
-                const selectedCategory = this.dataset.category;
-                const categoryCount = this.dataset.count;
-                eTextsHeader.textContent = `E-Texts (${selectedCategory}: ${categoryCount})`;
+                const selectedSubject = this.dataset.subject;
+                const subjectCount = this.dataset.count;
+                eTextsHeader.textContent = `E-Texts (${selectedSubject}: ${subjectCount})`;
 
                 fileItems.forEach(item => {
-                    const categoryElement = Array.from(item.querySelectorAll('li')).find(li => li.textContent.includes('Categories:'));
-                    if (categoryElement) {
-                        const categoriesText = categoryElement.textContent;
-                        const categories = categoriesText.replace('Categories: ', '').trim().split(', ');
-                        if (categories.includes(selectedCategory)) {
+                    const subjectElement = Array.from(item.querySelectorAll('li')).find(li => li.textContent.includes('Subjects:'));
+                    if (subjectElement) {
+                        const subjectsText = subjectElement.textContent;
+                        const subjects = subjectsText.replace('Subjects: ', '').trim().split(', ');
+                        if (subjects.includes(selectedSubject)) {
                             item.style.display = 'list-item';
                         } else {
                             item.style.display = 'none';
@@ -162,7 +162,7 @@
             });
         });
 
-        document.getElementById('show-all-categories').addEventListener('click', function(event) {
+        document.getElementById('show-all-subjects').addEventListener('click', function(event) {
             event.preventDefault();
             const totalCount = this.dataset.count;
             eTextsHeader.textContent = `E-Texts (${totalCount})`;

@@ -143,7 +143,7 @@ def get_normalized_filename(filename, form='NFD'):
     return unicodedata.normalize(form, filename)
 
 
-def load_priority_categories(file_path="static/data/text_data/priority_categories.txt") -> List[str]:
+def load_priority_subjects(file_path="static/data/text_data/priority_subjects.txt") -> List[str]:
     if not os.path.exists(file_path):
         return []
     with open(file_path, "r", encoding="utf-8") as f:
