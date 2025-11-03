@@ -1,0 +1,64 @@
+{
+    "M00004": {
+        "Author": "ādyanātha",
+        "Catalog number": "M00004",
+        "Description": "The anuttaraprakāśapañcāśikā  by ādyanātha from the KSTS series vol. 14 where it follows bhāvopahāra and bodhapañcadaśikā",
+        "E-text DEV URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_dev_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FanuttaraprakasapancasikaHK.txt&miri_catalog_number=M00004",
+        "E-text HK URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_hk_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FanuttaraprakasapancasikaHK.txt&miri_catalog_number=M00004",
+        "E-text IAST URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_utf8_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FanuttaraprakasapancasikaHK.txt&miri_catalog_number=M00004",
+        "E-text VH URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_velthuis_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FanuttaraprakasapancasikaHK.txt&miri_catalog_number=M00004",
+        "Editor": "śāstri, mukundarāma",
+        "KSTS vols": [
+            14
+        ],
+        "Main title": "anuttaraprakāśapañcāśikā  by ādyanātha from the KSTS series vol. 14 -- The bhāvopahāra of cakrapāṇinātha with commentary by ramyadevabhaṭṭa -- where it follows bhāvopahāra and bodhapañcadaśikā",
+        "Notes": "This e-text was data-entered by the staff of Muktabodha under the supervision of Mark Dyczkowski. .   Revision 0: October 18, 2007",
+        "Publication city": "Bombay",
+        "Publication country": "India",
+        "Publication year": "1918",
+        "Publisher": "Research Deaprtment Jammu and Kashmir State",
+        "Subjects": [
+            "tantric / āgamic literature",
+            "śaiva",
+            "non-dual  śaivism of Kashmir"
+        ],
+        "Subjects2": [
+            "Kaula General"
+        ],
+        "Uniform title": "anuttaraprakāśapañcāśikā",
+        "content_filename": "M00004 - ādyanātha - anuttaraprakāśapañcāśikā.htm",
+        "file_size": 8.9,
+        "metadata_filename": "M00004.htm"
+    },
+    "M00007": {
+        "Author": "rāmakaṇṭha",
+        "Catalog number": "M00007",
+        "Commentator": "aghoraśiva",
+        "Description": "E-text of the nādakārikā from the ratnatraya bhogakārikā nādakārikā mokṣakārikā paramokṣanirasakārikāḥ in the devakottai series.",
+        "E-text DEV URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_dev_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FnadakarikaHK.txt&miri_catalog_number=M00007",
+        "E-text HK URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_hk_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FnadakarikaHK.txt&miri_catalog_number=M00007",
+        "E-text IAST URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_utf8_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FnadakarikaHK.txt&miri_catalog_number=M00007",
+        "E-text VH URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_velthuis_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FnadakarikaHK.txt&miri_catalog_number=M00007",
+        "Editor": "kṛṣṇa śāstrī",
+        "Main title": "āṣṭaprakaraṇam nādakārikā",
+        "Notes": "Data-entered by the staff of Muktabodha under the supervision of Mark Dyczkowski.    Revision 0: December 12, 2007 .",
+        "Publication city": "devakottai",
+        "Publication country": "India",
+        "Publication year": "1925",
+        "Publisher": "śivāgama siddhānta paripalana saṅgham",
+        "Secondary title": "ratnatraya bhogakārikā nādakārikā mokṣakārikā paramokṣanirasakārikāḥ",
+        "Subjects": [
+            "tantric / āgamic literature",
+            "śaiva",
+            "śaiva-siddhānta",
+            "śaiva-siddhānta post  1100 AD"
+        ],
+        "Subjects2": [
+            "Śaiva Siddhānta"
+        ],
+        "Uniform title": "āṣṭaprakaraṇa nādakārikā",
+        "content_filename": "M00007 - rāmakaṇṭha - āṣṭaprakaraṇa nādakārikā.htm",
+        "file_size": 16.8,
+        "metadata_filename": "M00007.htm"
+    }
+}
