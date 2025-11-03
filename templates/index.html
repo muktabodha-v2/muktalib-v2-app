@@ -37,7 +37,7 @@
                 {% for file in file_data %}
                 <li class="file-item">
                     <div class="link-and-caret">
-                        <a href="{{ url_for('view_text', scheme='IAST', catalog_number=file.catalog_number) }}" class="main-link" target="_blank">
+                        <a href="{{ url_for('view_text', scheme='IAST', catalog_number=file.catalog_number) }}" class="main-link">
                             {{ file.title }} - {{ file.author }} - {{ file.catalog_number }}
                         </a>
                         {% if file.ksts_vols %}
@@ -50,16 +50,16 @@
                     <ul class="extra-links">
                         <li>
                             View in:
-                            <a href="{{ url_for('view_text', scheme='DEV', catalog_number=file.catalog_number) }}" target="_blank">Devanāgarī</a>
-                            <a href="{{ url_for('view_text', scheme='HK', catalog_number=file.catalog_number) }}" target="_blank">Harvard-Kyoto</a>
-                            <a href="{{ url_for('view_text', scheme='VH', catalog_number=file.catalog_number) }}" target="_blank">Velthuis</a>
+                            <a href="{{ url_for('view_text', scheme='DEV', catalog_number=file.catalog_number) }}">Devanāgarī</a>
+                            <a href="{{ url_for('view_text', scheme='HK', catalog_number=file.catalog_number) }}">Harvard-Kyoto</a>
+                            <a href="{{ url_for('view_text', scheme='VH', catalog_number=file.catalog_number) }}">Velthuis</a>
                         </li>
 
                         {% if file.ksts_vols %}
                         <li>
                             KSTS PDFs:
                             {% for vol in file.ksts_vols %}
-                            <a href="{{ static_files_path }}/PDFs/KSTS/KSTS{{ '%03d'|format(vol) }}.pdf" target="_blank">
+                            <a href="{{ static_files_path }}/PDFs/KSTS/KSTS{{ '%03d'|format(vol) }}.pdf">
                                 {{ vol }}
                             </a>
                             {% if not loop.last %}, {% endif %}
