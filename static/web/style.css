@@ -87,13 +87,17 @@ ul li a:hover {
     margin-bottom: 0;
 }
 
+.sidenav-item > .toggle-caret {
+    display: inline-flex;
+    align-items: center;
+}
 
 .sidenav-item > .toggle-caret::after {
     content: "\276F"; /* ❯ */
     display: inline-block;
     transition: transform 0.2s ease;
     color: #4B0082;
-    padding-left: 1.0em;
+    margin-left: 1.0em;
 }
 
 .sidenav-item.open > .toggle-caret::after {
@@ -113,7 +117,6 @@ ul li a:hover {
 .link-and-caret {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
 }
 
 .main-link {
@@ -123,6 +126,7 @@ ul li a:hover {
     padding: 5px 0;
     color: #4B0082;
     white-space: nowrap;
+    margin-right: 0.5rem;
 }
 
 .main-link:hover {
@@ -130,11 +134,13 @@ ul li a:hover {
     background-color: #DAA520;
 }
 
-
 .toggle-caret {
     align-self: center;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     vertical-align: middle;
+    cursor: pointer;
 }
 
 .toggle-caret::after {
@@ -142,7 +148,8 @@ ul li a:hover {
     display: inline-block;
     transition: transform 0.2s ease;
     color: #4B0082;
-    padding-left: 0.5em;
+    padding-left: 0.3em;
+    margin-left: 0.8em;
 }
 
 .file-item.open .toggle-caret::after {
