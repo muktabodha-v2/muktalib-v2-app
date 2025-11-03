@@ -37,7 +37,7 @@
                 {% for file in file_data %}
                 <li class="file-item">
                     <div class="link-and-caret">
-                        <a href="{{ static_files_path }}/text_data/combined/IAST/{{ file.filename }}" class="main-link" target="_blank">
+                        <a href="{{ url_for('view_text', scheme='IAST', catalog_number=file.catalog_number) }}" class="main-link">
                             {{ file.title }} - {{ file.author }} - {{ file.catalog_number }}
                         </a>
                         {% if file.ksts_vols %}
@@ -50,16 +50,16 @@
                     <ul class="extra-links">
                         <li>
                             View in:
-                            <a href="{{ static_files_path }}/text_data/combined/DEV/{{ file.filename }}" target="_blank">Devanāgarī</a>
-                            <a href="{{ static_files_path }}/text_data/combined/HK/{{ file.filename }}" target="_blank">Harvard-Kyoto</a>
-                            <a href="{{ static_files_path }}/text_data/combined/VH/{{ file.filename }}" target="_blank">Velthuis</a>
+                            <a href="{{ url_for('view_text', scheme='DEV', catalog_number=file.catalog_number) }}">Devanāgarī</a>
+                            <a href="{{ url_for('view_text', scheme='HK', catalog_number=file.catalog_number) }}">Harvard-Kyoto</a>
+                            <a href="{{ url_for('view_text', scheme='VH', catalog_number=file.catalog_number) }}">Velthuis</a>
                         </li>
 
                         {% if file.ksts_vols %}
                         <li>
                             KSTS PDFs:
                             {% for vol in file.ksts_vols %}
-                            <a href="{{ static_files_path }}/PDFs/KSTS/KSTS{{ '%03d'|format(vol) }}.pdf" target="_blank">
+                            <a href="{{ static_files_path }}/PDFs/KSTS/KSTS{{ '%03d'|format(vol) }}.pdf">
                                 {{ vol }}
                             </a>
                             {% if not loop.last %}, {% endif %}
@@ -78,7 +78,7 @@
             <ul>
                 <li class="file-item">
                     <div class="link-and-caret">
-                        <a href="{{ static_files_path }}/text_data/cumulative_IAST.zip">All e-texts in IAST</a>
+                        <a href="#" onclick="downloadBundle('IAST'); return false;">All e-texts in IAST</a>
                         <details class="caret-details">
                             <summary class="toggle-caret"></summary>
                         </details>
@@ -86,9 +86,9 @@
                     <ul class="extra-links">
                         <li>
                             All e-texts in:
-                            <a href="{{ static_files_path }}/text_data/cumulative_DEV.zip" target="_blank">Devanāgarī</a>
-                            <a href="{{ static_files_path }}/text_data/cumulative_HK.zip" target="_blank">HK</a>
-                            <a href="{{ static_files_path }}/text_data/cumulative_VH.zip" target="_blank">VH</a>
+                            <a href="#" onclick="downloadBundle('DEV'); return false;">Devanāgarī</a>
+                            <a href="#" onclick="downloadBundle('HK'); return false;">HK</a>
+                            <a href="#" onclick="downloadBundle('VH'); return false;">VH</a>
                         </li>
                     </ul>
                 </li>
@@ -120,6 +120,23 @@
     </div>
 </div>
 <script>
+    function downloadBundle(scheme) {
+        const form = document.createElement('form');
+        form.method = 'post';
+        form.action = "{{ url_for('download_bundle') }}";
+        form.style.display = 'none';
+
+        const schemeInput = document.createElement('input');
+        schemeInput.type = 'hidden';
+        schemeInput.name = 'scheme';
+        schemeInput.value = scheme;
+        form.appendChild(schemeInput);
+
+        document.body.appendChild(form);
+        form.submit();
+        document.body.removeChild(form);
+    }
+
     document.addEventListener("DOMContentLoaded", function() {
         document.querySelectorAll(".toggle-caret").forEach(caret => {
             caret.addEventListener("click", function(event) {

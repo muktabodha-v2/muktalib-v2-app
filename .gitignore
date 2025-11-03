@@ -53,6 +53,3 @@ venv*/
 
 # macOS
 .DS_Store
-
-# data integration
-static/data/text_data

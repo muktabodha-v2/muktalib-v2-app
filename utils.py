@@ -3,12 +3,18 @@ import json
 import logging
 import os
 import time
+from pathlib import Path
 from typing import Dict, List
 import unicodedata
 from urllib.parse import quote
 
 import requests
 from skrutable.transliteration import Transliterator
+
+TEXT_DATA_PATH = Path('static/data/text_data')
+METADATA_JSON_PATH = TEXT_DATA_PATH / 'metadata.json'
+METADATA_DIR = TEXT_DATA_PATH / "metadata"
+CONTENT_DIR = TEXT_DATA_PATH / "content"
 
 T = Transliterator(from_scheme='IAST', to_scheme='HK')
 
@@ -140,3 +146,23 @@ def custom_sort_key(word):
 
 def get_normalized_filename(filename, form='NFD'):
     return unicodedata.normalize(form, filename)
+
+
+def combine(record, scheme):
+    """
+    :param record: metadata json blob loaded with records = json.load(json_file)
+    :param scheme: one of DEV, HK, IAST, VH
+    :return: combined text string
+    """
+    filename = record['content_filename']
+
+    metadata_path = os.path.join(METADATA_DIR, filename)
+    with open(metadata_path, 'r', encoding='utf-8') as meta_file:
+        metadata_str = meta_file.read().strip()
+
+    content_path = os.path.join(CONTENT_DIR, scheme, filename)
+    with open(content_path, 'r', encoding='utf-8') as content_file:
+        content_str = content_file.read().strip()
+
+    combined_str = f"{metadata_str}\n\n\n{content_str}"
+    return combined_str
