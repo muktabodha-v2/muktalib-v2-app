@@ -34,10 +34,16 @@ def find_data_version():
 
 
 # JSON log file for downloads
-DOWNLOAD_LOG_FILE = "downloads.json"
+DOWNLOAD_LOG_DIR = "logging"
+DOWNLOAD_LOG_FILE = os.path.join(DOWNLOAD_LOG_DIR, "downloads.json")
+
+# Ensure the logging directory exists
+os.makedirs(DOWNLOAD_LOG_DIR, exist_ok=True)
+
+# Create the log file if it doesn't exist
 if not os.path.exists(DOWNLOAD_LOG_FILE):
-    with open(DOWNLOAD_LOG_FILE, 'w') as f:
-        json.dump([], f)
+    with open(DOWNLOAD_LOG_FILE, 'w', encoding='utf-8') as f:
+        json.dump([], f, ensure_ascii=False)
 
 
 def get_geolocation(ip_address):
@@ -68,11 +74,11 @@ def log_download(filename, ip, country, region, city, file_size, processing_time
         "processing_time": processing_time
     }
     try:
-        with open(DOWNLOAD_LOG_FILE, 'r+') as f:
+        with open(DOWNLOAD_LOG_FILE, 'r+', encoding='utf-8') as f:
             data = json.load(f)
             data.append(log_entry)
             f.seek(0)
-            json.dump(data, f, indent=4)
+            json.dump(data, f, indent=4, ensure_ascii=False)
     except Exception as e:
         logging.error(f"Error logging download: {e}")
 

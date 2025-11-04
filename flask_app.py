@@ -1,15 +1,19 @@
 import logging
 import os
+import sys
 import time
 from typing import Dict
 import io
 import zipfile
+from functools import wraps
 
 from flask import Flask, request, send_file, render_template, abort
+from werkzeug.exceptions import HTTPException
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from utils import (
     find_app_version, find_data_version,
-    get_geolocation, log_download,
+    log_download, get_geolocation,
     load_metadata, get_custom_metadata_subset, get_normalized_filename,
     combine,
     get_subject_counts, load_priority_subjects, load_category_descriptions,
@@ -37,46 +41,67 @@ MORE_SUBJECTS = [
 ]
 
 app = Flask(__name__)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 app.cache = {}  # In-memory cache for generated zip files
 
 # Configure logging
 logging.basicConfig(
-    filename="app.log",
     level=logging.INFO,
-    format="%(asctime)s - %(levelname)s - %(message)s"
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    handlers=[
+        logging.FileHandler("logging/app.log", encoding='utf-8'),
+        logging.StreamHandler(sys.stdout)
+    ]
 )
+logger = logging.getLogger(__name__)
+
+def log_request(logger):
+    def decorator(f):
+        @wraps(f)
+        def decorated_function(*args, **kwargs):
+            start_time = time.time()
+            client_ip = request.remote_addr
+            country, region, city = get_geolocation(client_ip)
+            
+            # Pass details to the view function
+            kwargs['client_ip'] = client_ip
+            kwargs['country'] = country
+            kwargs['region'] = region
+            kwargs['city'] = city
+            kwargs['start_time'] = start_time
+            
+            return f(*args, **kwargs)
+        return decorated_function
+    return decorator
 
 @app.route(f"/{STATIC_FILES_PATH}/<path:filename>")
-def serve_file(filename):
+@log_request(logger)
+def serve_file(filename, **kwargs):
     """
     Serve ANY file under the /static/data/... URL, including subdirectories.
     Logs the download details as needed.
     """
-    start_time = time.time()
-    client_ip  = request.remote_addr
-
     normalized_filename = get_normalized_filename(filename)
     file_path = os.path.join(STATIC_FILES_PATH, normalized_filename)
 
     if not os.path.isfile(file_path):
-        logging.error(f"File not found: {file_path}")
+        logger.error(f"File not found: {file_path}")
         abort(404, description="File not found")
 
     file_size = os.path.getsize(file_path)
-    country, region, city = get_geolocation(client_ip)
-    processing_time = time.time() - start_time
+    processing_time = time.time() - kwargs['start_time']
     log_download(
         normalized_filename,
-        client_ip,
-        country,
-        region,
-        city,
+        kwargs['client_ip'],
+        kwargs['country'],
+        kwargs['region'],
+        kwargs['city'],
         file_size,
         processing_time
     )
-    logging.info(
+    logger.info(
         f"Served {normalized_filename} (size {file_size}) "
-        f"to {client_ip} in {processing_time:.2f} seconds"
+        f"to {kwargs['client_ip']} in {processing_time:.2f} seconds"
     )
 
     as_attachment_flag = normalized_filename.lower().endswith(".zip")
@@ -85,57 +110,75 @@ def serve_file(filename):
 
 
 @app.route("/download", methods=['POST'])
-def download_bundle():
+@log_request(logger)
+def download_bundle(**kwargs):
     """
     Dynamically creates and serves a zip file of texts for a given scheme.
     Caches the generated zip file in memory.
     """
+    client_ip = kwargs['client_ip']
     if 'scheme' not in request.form:
+        logger.warning(f"Download request from {client_ip} failed: 'scheme' parameter missing.")
         abort(400, "Invalid request, 'scheme' required in form data.")
 
     scheme = request.form.get('scheme')
     if not isinstance(scheme, str):
+        logger.warning(f"Download request from {client_ip} failed: 'scheme' parameter was not a string.")
         abort(400, "Invalid request, 'scheme' must be a string.")
 
     scheme = scheme.upper()
     # Basic validation for scheme from docstring of combine function.
     if scheme not in ['DEV', 'HK', 'IAST', 'VH']:
+        logger.warning(f"Download request from {client_ip} failed: Invalid scheme '{scheme}'.")
         abort(400, "Invalid scheme specified. Must be one of DEV, HK, IAST, VH.")
 
     # --- Caching ---
     cache_key = f"muktalib_bundle_{scheme}_{DATA_VERSION}.zip"
     user_facing_filename = f"muktalib_{scheme}_download_{DATA_VERSION}.zip"
 
+    log_message_suffix = ""
     if cache_key in app.cache:
-        logging.info(f"Serving cached file: {cache_key} as {user_facing_filename}")
+        log_message_suffix = "(cache hit)"
         file_to_send = io.BytesIO(app.cache[cache_key])
-        return send_file(
-            file_to_send,
-            as_attachment=True,
-            download_name=user_facing_filename,
-            mimetype='application/zip'
-        )
+    else:
+        log_message_suffix = "(cache miss, generating)"
+        # --- Zip file creation ---
+        memory_file = io.BytesIO()
+        with zipfile.ZipFile(memory_file, 'w', zipfile.ZIP_DEFLATED) as zf:
+            for record in FULL_METADATA.values():
+                try:
+                    html_content = combine(record, scheme)
+                    filename = record['content_filename']
+                    zf.writestr(filename, html_content)
+                except FileNotFoundError:
+                    # Some files might not exist for all schemes, log and continue
+                    logger.warning(f"File not found for record {record.get('Catalog number', 'Unknown')} and scheme {scheme}. Skipping.")
+                    continue
 
-    logging.info(f"Cache miss for {cache_key}. Generating new zip file.")
+        app.cache[cache_key] = memory_file.getvalue()
+        memory_file.seek(0)
+        file_to_send = memory_file
 
-    # --- Zip file creation ---
-    memory_file = io.BytesIO()
-    with zipfile.ZipFile(memory_file, 'w', zipfile.ZIP_DEFLATED) as zf:
-        for record in FULL_METADATA.values():
-            try:
-                html_content = combine(record, scheme)
-                filename = record['content_filename']
-                zf.writestr(filename, html_content)
-            except FileNotFoundError:
-                # Some files might not exist for all schemes, log and continue
-                logging.warning(f"File not found for record {record.get('Catalog number', 'Unknown')} and scheme {scheme}. Skipping.")
-                continue
+    processing_time = time.time() - kwargs['start_time']
 
-    app.cache[cache_key] = memory_file.getvalue()
-    memory_file.seek(0)
+    file_size = len(file_to_send.getbuffer())
+    log_download(
+        user_facing_filename,
+        client_ip,
+        kwargs['country'],
+        kwargs['region'],
+        kwargs['city'],
+        file_size,
+        processing_time
+    )
+
+    logger.info(
+        f"Served bundle '{user_facing_filename}' to {client_ip} from {kwargs['city']}, {kwargs['region']}, {kwargs['country']} "
+        f"in {processing_time:.2f} seconds {log_message_suffix}"
+    )
 
     return send_file(
-        memory_file,
+        file_to_send,
         as_attachment=True,
         download_name=user_facing_filename,
         mimetype='application/zip'
@@ -143,7 +186,8 @@ def download_bundle():
 
 
 @app.route("/texts/<scheme>/<catalog_number>")
-def view_text(scheme, catalog_number):
+@log_request(logger)
+def view_text(scheme, catalog_number, **kwargs):
     """
     Generates and serves a combined HTML text on-the-fly for a given catalog number and scheme.
     """
@@ -162,11 +206,59 @@ def view_text(scheme, catalog_number):
     except FileNotFoundError:
         abort(404, description="Text content not found for the specified scheme.")
 
+    client_ip = kwargs['client_ip']
+    country = kwargs['country']
+    region = kwargs['region']
+    city = kwargs['city']
+    processing_time = time.time() - kwargs['start_time']
+
+    filename = record['content_filename']
+    file_size = len(html_content.encode('utf-8'))
+    log_download(
+        filename,
+        client_ip,
+        country,
+        region,
+        city,
+        file_size,
+        processing_time
+    )
+
+    logger.info(
+        f"Viewed text {catalog_number} (scheme {upper_scheme}) "
+        f"by {client_ip} from {city}, {region}, {country} "
+        f"in {processing_time:.2f} seconds"
+    )
+
     return html_content
 
 
+@app.errorhandler(Exception)
+def handle_exception(e):
+    """
+    Log unhandled exceptions and return a generic error response.
+    """
+    # Pass through HTTP errors
+    if isinstance(e, HTTPException):
+        return e
+
+    # Handle and log non-HTTP exceptions
+    logger.error(
+        "Unhandled Exception: %s", str(e),
+        extra={
+            "request_method": request.method,
+            "request_url": request.url,
+            "request_headers": dict(request.headers),
+        },
+        exc_info=True
+    )
+    return "Internal Server Error", 500
+
+
 @app.route("/")
-def index():
+@log_request(logger)
+def index(**kwargs):
+    logger.info(f"Index page viewed by {kwargs['client_ip']} from {kwargs['city']}, {kwargs['region']}, {kwargs['country']}")
     return render_template(
         "index.html",
         static_files_path=STATIC_FILES_PATH,
