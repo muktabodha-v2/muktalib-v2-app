@@ -47,7 +47,7 @@
             <p>Click arrows beside items for more info.</p>
             <ul>
                 {% for file in file_data %}
-                <li class="file-item expandable">
+                <li class="file-item expandable" data-genre="{{ file.genre }}">
                     <div class="link-and-caret">
                         <a href="{{ url_for('view_text', scheme='IAST', catalog_number=file.catalog_number) }}" class="main-link">
                             {{ file.title }} - {{ file.author }} - {{ file.catalog_number }}
@@ -181,21 +181,54 @@
         const originalIntroduction = document.getElementById('original-introduction').innerHTML;
         const totalItems = document.getElementById('show-all-subjects').dataset.count;
 
+        let currentSubject = 'All';
+        let currentGenre = 'All';
+
+        function applyFilters() {
+            let visibleCount = 0;
+            fileItems.forEach(item => {
+                const subjectElement = Array.from(item.querySelectorAll('li')).find(li => li.textContent.includes('Subjects:'));
+                const subjects = subjectElement ? subjectElement.textContent.replace('Subjects: ', '').trim().split(', ') : [];
+                const genre = item.dataset.genre;
+
+                const subjectMatch = currentSubject === 'All' || subjects.includes(currentSubject);
+                const genreMatch = currentGenre === 'All' || genre === currentGenre;
+
+                if (subjectMatch && genreMatch) {
+                    item.style.display = 'list-item';
+                    visibleCount++;
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            let headerText = 'E-Texts';
+            if (currentSubject !== 'All' && currentGenre !== 'All') {
+                headerText += ` (${currentSubject}, ${currentGenre}: ${visibleCount})`;
+            } else if (currentSubject !== 'All') {
+                headerText += ` (${currentSubject}: ${visibleCount})`;
+            } else if (currentGenre !== 'All') {
+                headerText += ` (${currentGenre}: ${visibleCount})`;
+            } else {
+                headerText += ` (All: ${totalItems})`;
+            }
+            eTextsHeader.textContent = headerText;
+        }
+
         // Set initial E-Texts header count
         eTextsHeader.textContent = `E-Texts (All: ${totalItems})`
 
         document.querySelectorAll('.subject-link').forEach(link => {
             link.addEventListener('click', function(event) {
                 event.preventDefault();
-                const selectedSubject = this.dataset.subject;
-                const subjectCount = this.dataset.count;
-                eTextsHeader.textContent = `E-Texts (${selectedSubject}: ${subjectCount})`;
+                currentSubject = this.dataset.subject;
+                applyFilters();
 
                 // Update introduction section
-                const fullDescription = categoryDescriptions[selectedSubject];
+                const fullDescription = categoryDescriptions[currentSubject];
                 introductionContent.dataset.fullDescription = fullDescription;
 
-                introductionHeader.textContent = selectedSubject + ' Category Description';
+                introductionHeader.textContent = currentSubject + ' Category Description';
                 introductionDiv.classList.remove('open'); // Reset to collapsed state
 
                 if (fullDescription && fullDescription.length > 350) { // Truncation length
@@ -211,29 +244,13 @@
                     descriptionToggle.style.display = 'none';
                 }
                 introductionContent.classList.add('description-collapsed');
-
-
-                fileItems.forEach(item => {
-                    const subjectElement = Array.from(item.querySelectorAll('li')).find(li => li.textContent.includes('Subjects:'));
-                    if (subjectElement) {
-                        const subjectsText = subjectElement.textContent;
-                        const subjects = subjectsText.replace('Subjects: ', '').trim().split(', ');
-                        if (subjects.includes(selectedSubject)) {
-                            item.style.display = 'list-item';
-                        } else {
-                            item.style.display = 'none';
-                        }
-                    } else {
-                        item.style.display = 'none';
-                    }
-                });
             });
         });
 
         document.getElementById('show-all-subjects').addEventListener('click', function(event) {
             event.preventDefault();
-            const totalCount = this.dataset.count;
-            eTextsHeader.textContent = `E-Texts (All: ${totalCount})`;
+            currentSubject = 'All';
+            applyFilters();
 
             // Restore introduction section
             introductionHeader.textContent = 'Introduction';
@@ -241,10 +258,20 @@
             introductionContent.classList.remove('description-collapsed');
             introductionDiv.classList.remove('open');
             descriptionToggle.style.display = 'none';
+        });
 
-            fileItems.forEach(item => {
-                item.style.display = 'list-item';
+        document.querySelectorAll('.genre-link').forEach(link => {
+            link.addEventListener('click', function(event) {
+                event.preventDefault();
+                currentGenre = this.dataset.genre;
+                applyFilters();
             });
+        });
+
+        document.getElementById('show-all-genres').addEventListener('click', function(event) {
+            event.preventDefault();
+            currentGenre = 'All';
+            applyFilters();
         });
 
         descriptionToggle.addEventListener('click', function() {

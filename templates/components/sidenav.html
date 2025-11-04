@@ -2,7 +2,7 @@
     <a href="#introduction">Introduction</a>
     <a href="#e-texts">E-Texts</a>
     <div class="sidenav-item expandable no-bottom-margin">
-        <a href="#" class="main-link toggle-caret">Subjects</a>
+        <a href="#" class="main-link toggle-caret">By Subject</a>
         <ul class="extra-links">
             <li><a href="#" id="show-all-subjects" data-count="{{ total_items }}">Show All ({{ total_items }})</a></li>
             {% for subject, count in top_subjects %}
@@ -22,6 +22,17 @@
                 </ul>
             </li>
             {% endif %}
+        </ul>
+    </div>
+    <div class="sidenav-item expandable no-bottom-margin">
+        <a href="#" class="main-link toggle-caret">By Genre</a>
+        <ul class="extra-links">
+            <li><a href="#" id="show-all-genres" data-count="{{ total_items }}">Show All ({{ total_items }})</a></li>
+            {% for genre, count in genre_counts %}
+            <li>
+                <a href="#" class="genre-link" data-genre="{{ genre }}" data-count="{{ count }}">{{ genre }} ({{ count }})</a>
+            </li>
+            {% endfor %}
         </ul>
     </div>
     <a href="#cumulative-download">Cumulative Download</a>

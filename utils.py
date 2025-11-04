@@ -115,6 +115,7 @@ def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
             'catalog_number': cat_num,
             'ksts_vols': record['KSTS vols'] if 'KSTS vols' in record else None,
             'subjects2': record['Subjects2'] if 'Subjects2' in record else None,
+            'genre': record['Genre'] if 'Genre' in record else None,
         })
     sorted_metadata_subset = sorted(metadata_subset, key=lambda x: custom_sort_key(x['title']))
     return sorted_metadata_subset
@@ -169,6 +170,16 @@ def combine(record, scheme):
     return combined_str
 
 
+def get_subject_counts(custom_metadata):
+    subject_counts = collections.Counter()
+    for item in custom_metadata:
+        if item['subjects2']:
+            subject_counts.update(item['subjects2'])
+    # Sort by count descending
+    sorted_counts = sorted(subject_counts.items(), key=lambda item: item[1], reverse=True)
+    return sorted_counts
+
+
 def load_priority_subjects(file_path="static/data/text_data/priority_subjects.txt") -> List[str]:
     if not os.path.exists(file_path):
         return []
@@ -181,3 +192,19 @@ def load_category_descriptions(file_path="static/data/text_data/category_descrip
         return {}
     with open(file_path, "r", encoding="utf-8") as f:
         return json.load(f)
+
+def get_genres(custom_metadata):
+    genres = set()
+    for item in custom_metadata:
+        if item['genre']:
+            genres.add(item['genre'])
+    return sorted(list(genres))
+
+def get_genre_counts(custom_metadata):
+    genre_counts = collections.Counter()
+    for item in custom_metadata:
+        if item['genre']:
+            genre_counts.update([item['genre']])
+    # Sort by count descending
+    sorted_counts = sorted(genre_counts.items(), key=lambda item: item[1], reverse=True)
+    return sorted_counts
