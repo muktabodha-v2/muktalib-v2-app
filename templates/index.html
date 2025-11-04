@@ -232,7 +232,7 @@
                 const subjects = JSON.parse(item.dataset.subjects2 || '[]');
                 const genre = item.dataset.genre;
 
-                const subjectMatch = currentSubject === 'All' || subjects.includes(currentSubject);
+                const subjectMatch = currentSubject === 'All' || (subjects && subjects.includes(currentSubject));
                 const genreMatch = currentGenre === 'All' || genre === currentGenre;
 
                 if (subjectMatch && genreMatch) {
@@ -261,47 +261,48 @@
         function updateExpandedViews() {
             document.querySelectorAll('.file-item.expandable.open').forEach(expandable => {
                 const extraLinksUl = expandable.querySelector('.extra-links');
-                const itemSubjects = JSON.parse(expandable.dataset.subjects2 || '[]');
-                const itemGenre = expandable.dataset.genre;
-
                 const dynamicSubjectsLi = extraLinksUl.querySelector('.dynamic-subjects');
                 const dynamicGenreLi = extraLinksUl.querySelector('.dynamic-genre');
 
-                // Only proceed if this is an e-text item (which has dynamic-subjects and dynamic-genre)
-                if (dynamicSubjectsLi && dynamicGenreLi) {
-                    // Always clear the content first
-                    dynamicSubjectsLi.textContent = '';
-                    dynamicSubjectsLi.style.display = 'none';
-                    dynamicGenreLi.textContent = '';
-                    dynamicGenreLi.style.display = 'none';
+                if (!dynamicSubjectsLi || !dynamicGenreLi) {
+                    return;
+                }
 
-                    // Handle Subjects
-                    if (itemSubjects.length > 0) {
-                        if (currentSubject === 'All') {
-                            dynamicSubjectsLi.textContent = `Subjects: ${itemSubjects.join(', ')}`;
+                const itemSubjects = JSON.parse(expandable.dataset.subjects2 || '[]');
+                const itemGenre = expandable.dataset.genre;
+
+                // Always clear the content first
+                dynamicSubjectsLi.textContent = '';
+                dynamicSubjectsLi.style.display = 'none';
+                dynamicGenreLi.textContent = '';
+                dynamicGenreLi.style.display = 'none';
+
+                // Handle Subjects
+                if (itemSubjects.length > 0) {
+                    if (currentSubject === 'All') {
+                        dynamicSubjectsLi.textContent = `Subjects: ${itemSubjects.join(', ')}`;
+                        dynamicSubjectsLi.style.display = 'list-item';
+                    } else {
+                        const additionalSubjects = itemSubjects.filter(s => s !== currentSubject);
+                        if (additionalSubjects.length > 0) {
+                            dynamicSubjectsLi.textContent = `Additional Subjects: ${additionalSubjects.join(', ')}`;
                             dynamicSubjectsLi.style.display = 'list-item';
                         } else {
-                            const additionalSubjects = itemSubjects.filter(s => s !== currentSubject);
-                            if (additionalSubjects.length > 0) {
-                                dynamicSubjectsLi.textContent = `Additional Subjects: ${additionalSubjects.join(', ')}`;
-                                dynamicSubjectsLi.style.display = 'list-item';
-                            } else {
-                                dynamicSubjectsLi.style.display = 'none';
-                            }
+                            dynamicSubjectsLi.style.display = 'none';
                         }
                     }
+                }
 
-                    // Handle Genre
-                    if (itemGenre && itemGenre !== 'None') {
-                        if (currentGenre === 'All') {
-                            dynamicGenreLi.textContent = `Genre: ${itemGenre}`;
-                            dynamicGenreLi.style.display = 'list-item';
-                        } else {
-                            dynamicGenreLi.style.display = 'none'; // Hide if a specific genre is filtered
-                        }
+                // Handle Genre
+                if (itemGenre && itemGenre !== 'None') {
+                    if (currentGenre === 'All') {
+                        dynamicGenreLi.textContent = `Genre: ${itemGenre}`;
+                        dynamicGenreLi.style.display = 'list-item';
                     } else {
-                        dynamicGenreLi.style.display = 'none'; // Hide if no genre or genre is "None"
+                        dynamicGenreLi.style.display = 'none'; // Hide if a specific genre is filtered
                     }
+                } else {
+                    dynamicGenreLi.style.display = 'none'; // Hide if no genre or genre is "None"
                 }
             });
         }
