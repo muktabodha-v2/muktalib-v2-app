@@ -87,11 +87,6 @@ ul li a:hover {
     margin-bottom: 0;
 }
 
-.sidenav-item > .toggle-caret {
-    display: inline-flex;
-    align-items: center;
-}
-
 .sidenav-item > .toggle-caret::after {
     content: "\276F"; /* ❯ */
     display: inline-block;
@@ -212,7 +207,13 @@ ul li a:hover {
 
 /* Responsive Design */
 @media only screen and (max-width: 800px) {
+    #content {
+        display: flex;
+        flex-direction: column;
+    }
+
     .sidenav {
+        order: 2;
         width: 100%;
         height: auto;
         position: static;
@@ -220,10 +221,12 @@ ul li a:hover {
     }
 
     .header {
+        order: 1;
         margin-left: 0;
     }
 
     .main {
+        order: 3;
         margin-left: 0;
         padding: 10px;
     }
