@@ -12,7 +12,7 @@ from utils import (
     find_app_version, find_data_version,
     get_geolocation, log_download,
     load_metadata, get_custom_metadata_subset, get_normalized_filename,
-    combine, load_priority_subjects
+    combine, load_priority_subjects, load_category_descriptions
 )
 
 STATIC_FILES_PATH = './static/data'
@@ -21,6 +21,7 @@ CUSTOM_METADATA = get_custom_metadata_subset(FULL_METADATA)
 APP_VERSION = find_app_version()
 DATA_VERSION = find_data_version()
 PRIORITY_CATEGORIES = load_priority_subjects()
+CATEGORY_DESCRIPTIONS = load_category_descriptions()
 
 app = Flask(__name__)
 app.cache = {}  # In-memory cache for generated zip files
@@ -182,6 +183,7 @@ def index():
         top_subjects=top_subjects,
         more_subjects=more_subjects,
         total_items=total_items,
+        category_descriptions=CATEGORY_DESCRIPTIONS,
     )
 
 

@@ -9,6 +9,16 @@
 <body>
 <div id="content">
 
+    <script>
+        const categoryDescriptions = {{ category_descriptions | tojson }};
+    </script>
+
+    <div id="original-introduction" style="display: none;">
+        <p>
+            This collection includes works of Śaiva literature from Kashmir and beyond, as well as texts of the Vīraśaiva, Pāñcarātra, Śrīvidyā, Śākta, and Nātha traditions. It also includes a growing selection of texts on Yoga.
+        </p>
+    </div>
+
     {% include 'components/sidenav.html' %}
 
     <div id="top" class="header">
@@ -20,11 +30,16 @@
     <div class="main">
         <h1>Muktabodha E-Text Library</h1>
 
-        <div id="introduction">
-            <h2>Introduction</h2>
-            <p>
-                This collection includes works of Śaiva literature from Kashmir and beyond, as well as texts of the Vīraśaiva, Pāñcarātra, Śrīvidyā, Śākta, and Nātha traditions. It also includes a growing selection of texts on Yoga.
-            </p>
+        <div id="introduction" class="expandable">
+            <h2 id="introduction-header">Introduction</h2>
+            <div id="description-toggle" class="description-toggle" style="display: none;">
+                <span>Show full description</span>
+            </div>
+            <div id="introduction-content">
+                <p>
+                    This collection includes works of Śaiva literature from Kashmir and beyond, as well as texts of the Vīraśaiva, Pāñcarātra, Śrīvidyā, Śākta, and Nātha traditions. It also includes a growing selection of texts on Yoga.
+                </p>
+            </div>
         </div>
 
         <div id="e-texts">
@@ -146,16 +161,28 @@
     }
 
     document.addEventListener("DOMContentLoaded", function() {
-        document.querySelectorAll(".toggle-caret").forEach(caret => {
-            caret.addEventListener("click", function(event) {
-                event.preventDefault(); // Prevent default summary behavior
-                let li = this.closest(".expandable"); // Find the parent .expandable
-                li.classList.toggle("open"); // Toggle the 'open' class
-            });
+        document.body.addEventListener("click", function(event) {
+            const toggle = event.target.closest(".toggle-caret, .description-toggle");
+            if (toggle) {
+                event.preventDefault();
+                const expandable = toggle.closest(".expandable");
+                if (expandable) {
+                    expandable.classList.toggle("open");
+                }
+            }
         });
 
         const fileItems = document.querySelectorAll('#e-texts .file-item');
         const eTextsHeader = document.querySelector('#e-texts h2');
+        const introductionDiv = document.getElementById('introduction');
+        const introductionHeader = document.getElementById('introduction-header');
+        const introductionContent = document.getElementById('introduction-content');
+        const descriptionToggle = document.getElementById('description-toggle');
+        const originalIntroduction = document.getElementById('original-introduction').innerHTML;
+        const totalItems = document.getElementById('show-all-subjects').dataset.count;
+
+        // Set initial E-Texts header count
+        eTextsHeader.textContent = `E-Texts (All: ${totalItems})`
 
         document.querySelectorAll('.subject-link').forEach(link => {
             link.addEventListener('click', function(event) {
@@ -163,6 +190,28 @@
                 const selectedSubject = this.dataset.subject;
                 const subjectCount = this.dataset.count;
                 eTextsHeader.textContent = `E-Texts (${selectedSubject}: ${subjectCount})`;
+
+                // Update introduction section
+                const fullDescription = categoryDescriptions[selectedSubject];
+                introductionContent.dataset.fullDescription = fullDescription;
+
+                introductionHeader.textContent = selectedSubject + ' Category Description';
+                introductionDiv.classList.remove('open'); // Reset to collapsed state
+
+                if (fullDescription && fullDescription.length > 350) { // Truncation length
+                    const truncatedDescription = fullDescription.substring(0, 350) + "...";
+                    introductionContent.innerHTML = `<p>${truncatedDescription}</p>`;
+                    descriptionToggle.style.display = 'flex';
+                    descriptionToggle.querySelector('span').textContent = 'Show full description';
+                } else if (fullDescription) {
+                    introductionContent.innerHTML = `<p>${fullDescription}</p>`;
+                    descriptionToggle.style.display = 'none';
+                } else {
+                    introductionContent.innerHTML = `<p>No description available.</p>`;
+                    descriptionToggle.style.display = 'none';
+                }
+                introductionContent.classList.add('description-collapsed');
+
 
                 fileItems.forEach(item => {
                     const subjectElement = Array.from(item.querySelectorAll('li')).find(li => li.textContent.includes('Subjects:'));
@@ -184,10 +233,34 @@
         document.getElementById('show-all-subjects').addEventListener('click', function(event) {
             event.preventDefault();
             const totalCount = this.dataset.count;
-            eTextsHeader.textContent = `E-Texts (${totalCount})`;
+            eTextsHeader.textContent = `E-Texts (All: ${totalCount})`;
+
+            // Restore introduction section
+            introductionHeader.textContent = 'Introduction';
+            introductionContent.innerHTML = originalIntroduction;
+            introductionContent.classList.remove('description-collapsed');
+            introductionDiv.classList.remove('open');
+            descriptionToggle.style.display = 'none';
+
             fileItems.forEach(item => {
                 item.style.display = 'list-item';
             });
+        });
+
+        descriptionToggle.addEventListener('click', function() {
+            const isOpening = !introductionDiv.classList.contains('open');
+            const toggleText = descriptionToggle.querySelector('span');
+            if (isOpening) {
+                introductionContent.innerHTML = `<p>${introductionContent.dataset.fullDescription}</p>`;
+                toggleText.textContent = 'Hide full description';
+            } else {
+                const fullDescription = introductionContent.dataset.fullDescription;
+                if (fullDescription.length > 350) {
+                    const truncatedDescription = fullDescription.substring(0, 350) + "...";
+                    introductionContent.innerHTML = `<p>${truncatedDescription}</p>`;
+                }
+                toggleText.textContent = 'Show full description';
+            }
         });
     });
 </script>

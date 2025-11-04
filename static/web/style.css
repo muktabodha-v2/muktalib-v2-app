@@ -129,6 +129,42 @@ ul li a:hover {
     background-color: #DAA520;
 }
 
+.description-collapsed {
+    max-height: 5.6em; /* 4 lines * 1.4 line-height */
+    overflow: hidden;
+    position: relative;
+}
+
+.expandable.open .description-collapsed {
+    max-height: none;
+}
+
+.description-toggle {
+    color: #2F4F4F; /* Match the main text color */
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    font-size: 1em;
+    margin-top: 0.5em;
+}
+
+.description-toggle span {
+    margin-right: 0.5em;
+}
+
+.description-toggle::after {
+    content: "\276F"; /* ❯ */
+    display: inline-block;
+    transition: transform 0.2s ease;
+    color: #2F4F4F; /* Match the text color */
+}
+
+.expandable.open .description-toggle::after {
+    transform: rotate(90deg);
+}
+
+
+
 .toggle-caret {
     align-self: center;
     display: inline-flex;

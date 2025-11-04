@@ -174,3 +174,10 @@ def load_priority_subjects(file_path="static/data/text_data/priority_subjects.tx
         return []
     with open(file_path, "r", encoding="utf-8") as f:
         return [line.strip() for line in f if line.strip()]
+
+
+def load_category_descriptions(file_path="static/data/text_data/category_descriptions.json"):
+    if not os.path.exists(file_path):
+        return {}
+    with open(file_path, "r", encoding="utf-8") as f:
+        return json.load(f)
