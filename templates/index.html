@@ -162,51 +162,59 @@
             if (toggle) {
                 event.preventDefault();
                 const expandable = toggle.closest(".expandable");
-                if (expandable) {
-                    expandable.classList.toggle("open");
 
-                    // If the item is now open, update its extra-links content
-                    if (expandable.classList.contains("open") && expandable.classList.contains("file-item")) {
-                        const extraLinksUl = expandable.querySelector('.extra-links');
-                        const itemSubjects = JSON.parse(expandable.dataset.subjects2 || '[]');
-                        const itemGenre = expandable.dataset.genre;
+                if (toggle.id === 'more-subjects-link') {
+                    if (expandable) {
+                        expandable.classList.add('open');
+                    }
+                    toggle.style.display = 'none';
+                } else {
+                    if (expandable) {
+                        expandable.classList.toggle("open");
 
-                        const dynamicSubjectsLi = extraLinksUl.querySelector('.dynamic-subjects');
-                        const dynamicGenreLi = extraLinksUl.querySelector('.dynamic-genre');
+                        // If the item is now open, update its extra-links content
+                        if (expandable.classList.contains("open") && expandable.classList.contains("file-item")) {
+                            const extraLinksUl = expandable.querySelector('.extra-links');
+                            const itemSubjects = JSON.parse(expandable.dataset.subjects2 || '[]');
+                            const itemGenre = expandable.dataset.genre;
 
-                        if (dynamicSubjectsLi && dynamicGenreLi) {
-                            // Always clear the content first
-                            dynamicSubjectsLi.textContent = '';
-                            dynamicSubjectsLi.style.display = 'none';
-                            dynamicGenreLi.textContent = '';
-                            dynamicGenreLi.style.display = 'none';
+                            const dynamicSubjectsLi = extraLinksUl.querySelector('.dynamic-subjects');
+                            const dynamicGenreLi = extraLinksUl.querySelector('.dynamic-genre');
 
-                            // Handle Subjects
-                            if (itemSubjects.length > 0) {
-                                if (currentSubject === 'All') {
-                                    dynamicSubjectsLi.textContent = `Subjects: ${itemSubjects.join(', ')}`;
-                                    dynamicSubjectsLi.style.display = 'list-item';
-                                } else {
-                                    const additionalSubjects = itemSubjects.filter(s => s !== currentSubject);
-                                    if (additionalSubjects.length > 0) {
-                                        dynamicSubjectsLi.textContent = `Additional Subjects: ${additionalSubjects.join(', ')}`;
+                            if (dynamicSubjectsLi && dynamicGenreLi) {
+                                // Always clear the content first
+                                dynamicSubjectsLi.textContent = '';
+                                dynamicSubjectsLi.style.display = 'none';
+                                dynamicGenreLi.textContent = '';
+                                dynamicGenreLi.style.display = 'none';
+
+                                // Handle Subjects
+                                if (itemSubjects.length > 0) {
+                                    if (currentSubject === 'All') {
+                                        dynamicSubjectsLi.textContent = `Subjects: ${itemSubjects.join(', ')}`;
                                         dynamicSubjectsLi.style.display = 'list-item';
                                     } else {
-                                        dynamicSubjectsLi.style.display = 'none';
+                                        const additionalSubjects = itemSubjects.filter(s => s !== currentSubject);
+                                        if (additionalSubjects.length > 0) {
+                                            dynamicSubjectsLi.textContent = `Additional Subjects: ${additionalSubjects.join(', ')}`;
+                                            dynamicSubjectsLi.style.display = 'list-item';
+                                        } else {
+                                            dynamicSubjectsLi.style.display = 'none';
+                                        }
                                     }
                                 }
-                            }
 
-                            // Handle Genre
-                            if (itemGenre && itemGenre !== 'None') {
-                                if (currentGenre === 'All') {
-                                    dynamicGenreLi.textContent = `Genre: ${itemGenre}`;
-                                    dynamicGenreLi.style.display = 'list-item';
+                                // Handle Genre
+                                if (itemGenre && itemGenre !== 'None') {
+                                    if (currentGenre === 'All') {
+                                        dynamicGenreLi.textContent = `Genre: ${itemGenre}`;
+                                        dynamicGenreLi.style.display = 'list-item';
+                                    } else {
+                                        dynamicGenreLi.style.display = 'none'; // Hide if a specific genre is filtered
+                                    }
                                 } else {
-                                    dynamicGenreLi.style.display = 'none'; // Hide if a specific genre is filtered
+                                    dynamicGenreLi.style.display = 'none'; // Hide if no genre or genre is "None"
                                 }
-                            } else {
-                                dynamicGenreLi.style.display = 'none'; // Hide if no genre or genre is "None"
                             }
                         }
                     }

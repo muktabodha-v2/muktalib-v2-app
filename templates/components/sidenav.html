@@ -10,8 +10,8 @@
             </li>
             {% endfor %}
             {% if more_subjects %}
-            <li class="sidenav-item expandable no-bottom-margin">
-                <a href="#" class="main-link toggle-caret">More Subjects...</a>
+            <li class="sidenav-item expandable no-bottom-margin" id="more-subjects-li">
+                <a href="#" class="main-link toggle-caret" id="more-subjects-link">Show All Subjects...</a>
                 <ul class="extra-links no-indent">
                     {% for subject, count in more_subjects %}
                     <li>
