@@ -76,6 +76,14 @@ def log_request(logger):
         return decorated_function
     return decorator
 
+# also log to stdout
+root_logger = logging.getLogger()
+stdout_handler = logging.StreamHandler(sys.stdout)
+stdout_handler.setLevel(logging.INFO)
+formatter = logging.Formatter("%(asctime)s - %(levelname)s - %(message)s")
+stdout_handler.setFormatter(formatter)
+root_logger.addHandler(stdout_handler)
+
 # prep filtered metadata for download
 process_and_export_metadata()
 
