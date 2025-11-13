@@ -55,3 +55,5 @@ venv*/
 .DS_Store
 
 logging/
+
+static/data/text_data/muktabodha_metadata*
