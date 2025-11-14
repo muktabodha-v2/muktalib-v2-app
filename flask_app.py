@@ -16,7 +16,7 @@ from utils import (
     log_download, get_geolocation,
     load_metadata, get_custom_metadata_subset, get_normalized_filename,
     combine,
-    get_subject_counts, load_priority_subjects, load_category_descriptions,
+    get_tradition_counts, load_priority_traditions, load_tradition_descriptions,
     get_genres, get_genre_counts,
 )
 
@@ -25,19 +25,19 @@ FULL_METADATA: Dict = load_metadata()
 CUSTOM_METADATA = get_custom_metadata_subset(FULL_METADATA)
 APP_VERSION = find_app_version()
 DATA_VERSION = find_data_version()
-PRIORITY_CATEGORIES = load_priority_subjects()
-CATEGORY_DESCRIPTIONS = load_category_descriptions()
-subject_counts = get_subject_counts(CUSTOM_METADATA)
+PRIORITY_TRADITIONS = load_priority_traditions()
+TRADITION_DESCRIPTIONS = load_tradition_descriptions()
+tradition_counts = get_tradition_counts(CUSTOM_METADATA)
 genre_counts = get_genre_counts(CUSTOM_METADATA)
 GENRES = get_genres(CUSTOM_METADATA)
 TOTAL_ITEMS = len(CUSTOM_METADATA)
-TOP_SUBJECTS = [
-    item for item in subject_counts
-    if item[1] >= 30 or item[0] in PRIORITY_CATEGORIES
+TOP_TRADITIONS = [
+    item for item in tradition_counts
+    if item[1] >= 30 or item[0] in PRIORITY_TRADITIONS
 ]
-MORE_SUBJECTS = [
-    item for item in subject_counts
-    if item[1] < 30 and item[0] not in PRIORITY_CATEGORIES
+MORE_TRADITIONS = [
+    item for item in tradition_counts
+    if item[1] < 30 and item[0] not in PRIORITY_TRADITIONS
 ]
 
 app = Flask(__name__)
@@ -265,10 +265,10 @@ def index(**kwargs):
         file_data=CUSTOM_METADATA,
         app_version=APP_VERSION,
         data_version=DATA_VERSION,
-        top_subjects=TOP_SUBJECTS,
-        more_subjects=MORE_SUBJECTS,
+        top_traditions=TOP_TRADITIONS,
+        more_traditions=MORE_TRADITIONS,
         total_items=TOTAL_ITEMS,
-        category_descriptions=CATEGORY_DESCRIPTIONS,
+        tradition_descriptions=TRADITION_DESCRIPTIONS,
         genres=GENRES,
         genre_counts=genre_counts,
     )

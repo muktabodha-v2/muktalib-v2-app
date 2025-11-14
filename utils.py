@@ -120,7 +120,7 @@ def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
             'author': author,
             'catalog_number': cat_num,
             'ksts_vols': record['KSTS vols'] if 'KSTS vols' in record else None,
-            'subjects2': record['Subjects2'] if 'Subjects2' in record else None,
+            'traditions': record['Traditions'] if 'Traditions' in record else None,
             'genre': record['Genre'] if 'Genre' in record else None,
         })
     sorted_metadata_subset = sorted(metadata_subset, key=lambda x: custom_sort_key(x['title']))
@@ -176,24 +176,24 @@ def combine(record, scheme):
     return combined_str
 
 
-def get_subject_counts(custom_metadata):
-    subject_counts = collections.Counter()
+def get_tradition_counts(custom_metadata):
+    tradition_counts = collections.Counter()
     for item in custom_metadata:
-        if item['subjects2']:
-            subject_counts.update(item['subjects2'])
+        if item['traditions']:
+            tradition_counts.update(item['traditions'])
     # Sort by count descending
-    sorted_counts = sorted(subject_counts.items(), key=lambda item: item[1], reverse=True)
+    sorted_counts = sorted(tradition_counts.items(), key=lambda item: item[1], reverse=True)
     return sorted_counts
 
 
-def load_priority_subjects(file_path="static/data/text_data/priority_subjects.txt") -> List[str]:
+def load_priority_traditions(file_path="static/data/text_data/priority_traditions.txt") -> List[str]:
     if not os.path.exists(file_path):
         return []
     with open(file_path, "r", encoding="utf-8") as f:
         return [line.strip() for line in f if line.strip()]
 
 
-def load_category_descriptions(file_path="static/data/text_data/category_descriptions.json"):
+def load_tradition_descriptions(file_path="static/data/text_data/tradition_descriptions.json"):
     if not os.path.exists(file_path):
         return {}
     with open(file_path, "r", encoding="utf-8") as f:

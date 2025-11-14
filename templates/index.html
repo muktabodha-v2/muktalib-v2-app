@@ -10,7 +10,7 @@
 <div id="content">
 
     <script>
-        const categoryDescriptions = {{ category_descriptions | tojson }};
+        const traditionDescriptions = {{ tradition_descriptions | tojson }};
     </script>
 
     <div id="original-introduction" style="display: none;">
@@ -47,7 +47,7 @@
             <p>Click arrows beside items for more info.</p>
             <ul>
                 {% for file in file_data %}
-                <li class="file-item expandable" data-genre="{{ file.genre }}" data-subjects2='{{ file.subjects2 | tojson }}'>
+                <li class="file-item expandable" data-genre="{{ file.genre }}" data-traditions='{{ file.traditions | tojson }}'>
                     <div class="link-and-caret">
                         <a href="{{ url_for('view_text', scheme='IAST', catalog_number=file.catalog_number) }}" class="main-link">
                             {{ file.title }} - {{ file.author }} - {{ file.catalog_number }}
@@ -58,7 +58,7 @@
                         <span class="toggle-caret"></span>
                     </div>
                     <ul class="extra-links">
-                        <li class="dynamic-subjects"></li>
+                        <li class="dynamic-traditions"></li>
                         <li class="dynamic-genre"></li>
                         <li>
                             View in:
@@ -163,7 +163,7 @@
                 event.preventDefault();
                 const expandable = toggle.closest(".expandable");
 
-                if (toggle.id === 'more-subjects-link') {
+                if (toggle.id === 'more-traditions-link') {
                     if (expandable) {
                         expandable.classList.add('open');
                     }
@@ -175,31 +175,31 @@
                         // If the item is now open, update its extra-links content
                         if (expandable.classList.contains("open") && expandable.classList.contains("file-item")) {
                             const extraLinksUl = expandable.querySelector('.extra-links');
-                            const itemSubjects = JSON.parse(expandable.dataset.subjects2 || '[]');
+                            const itemTraditions = JSON.parse(expandable.dataset.traditions || '[]');
                             const itemGenre = expandable.dataset.genre;
 
-                            const dynamicSubjectsLi = extraLinksUl.querySelector('.dynamic-subjects');
+                            const dynamicTraditionsLi = extraLinksUl.querySelector('.dynamic-traditions');
                             const dynamicGenreLi = extraLinksUl.querySelector('.dynamic-genre');
 
-                            if (dynamicSubjectsLi && dynamicGenreLi) {
+                            if (dynamicTraditionsLi && dynamicGenreLi) {
                                 // Always clear the content first
-                                dynamicSubjectsLi.textContent = '';
-                                dynamicSubjectsLi.style.display = 'none';
+                                dynamicTraditionsLi.textContent = '';
+                                dynamicTraditionsLi.style.display = 'none';
                                 dynamicGenreLi.textContent = '';
                                 dynamicGenreLi.style.display = 'none';
 
-                                // Handle Subjects
-                                if (itemSubjects.length > 0) {
-                                    if (currentSubject === 'All') {
-                                        dynamicSubjectsLi.textContent = `Subjects: ${itemSubjects.join(', ')}`;
-                                        dynamicSubjectsLi.style.display = 'list-item';
+                                // Handle Traditions
+                                if (itemTraditions.length > 0) {
+                                    if (currentTradition === 'All') {
+                                        dynamicTraditionsLi.textContent = `Traditions: ${itemTraditions.join(', ')}`;
+                                        dynamicTraditionsLi.style.display = 'list-item';
                                     } else {
-                                        const additionalSubjects = itemSubjects.filter(s => s !== currentSubject);
-                                        if (additionalSubjects.length > 0) {
-                                            dynamicSubjectsLi.textContent = `Additional Subjects: ${additionalSubjects.join(', ')}`;
-                                            dynamicSubjectsLi.style.display = 'list-item';
+                                        const additionalTraditions = itemTraditions.filter(s => s !== currentTradition);
+                                        if (additionalTraditions.length > 0) {
+                                            dynamicTraditionsLi.textContent = `Additional Traditions: ${additionalTraditions.join(', ')}`;
+                                            dynamicTraditionsLi.style.display = 'list-item';
                                         } else {
-                                            dynamicSubjectsLi.style.display = 'none';
+                                            dynamicTraditionsLi.style.display = 'none';
                                         }
                                     }
                                 }
@@ -229,21 +229,21 @@
         const introductionContent = document.getElementById('introduction-content');
         const descriptionToggle = document.getElementById('description-toggle');
         const originalIntroduction = document.getElementById('original-introduction').innerHTML;
-        const totalItems = document.getElementById('show-all-subjects').dataset.count;
+        const totalItems = document.getElementById('show-all-traditions').dataset.count;
 
-        let currentSubject = 'All';
+        let currentTradition = 'All';
         let currentGenre = 'All';
 
         function applyFilters() {
             let visibleCount = 0;
             fileItems.forEach(item => {
-                const subjects = JSON.parse(item.dataset.subjects2 || '[]');
+                const traditions = JSON.parse(item.dataset.traditions || '[]');
                 const genre = item.dataset.genre;
 
-                const subjectMatch = currentSubject === 'All' || (subjects && subjects.includes(currentSubject));
+                const traditionMatch = currentTradition === 'All' || (traditions && traditions.includes(currentTradition));
                 const genreMatch = currentGenre === 'All' || genre === currentGenre;
 
-                if (subjectMatch && genreMatch) {
+                if (traditionMatch && genreMatch) {
                     item.style.display = 'list-item';
                     visibleCount++;
                 } else {
@@ -252,10 +252,10 @@
             });
 
             let headerText = 'E-Texts';
-            if (currentSubject !== 'All' && currentGenre !== 'All') {
-                headerText += ` (${currentSubject}, ${currentGenre}: ${visibleCount})`;
-            } else if (currentSubject !== 'All') {
-                headerText += ` (${currentSubject}: ${visibleCount})`;
+            if (currentTradition !== 'All' && currentGenre !== 'All') {
+                headerText += ` (${currentTradition}, ${currentGenre}: ${visibleCount})`;
+            } else if (currentTradition !== 'All') {
+                headerText += ` (${currentTradition}: ${visibleCount})`;
             } else if (currentGenre !== 'All') {
                 headerText += ` (${currentGenre}: ${visibleCount})`;
             } else {
@@ -269,34 +269,34 @@
         function updateExpandedViews() {
             document.querySelectorAll('.file-item.expandable.open').forEach(expandable => {
                 const extraLinksUl = expandable.querySelector('.extra-links');
-                const dynamicSubjectsLi = extraLinksUl.querySelector('.dynamic-subjects');
+                const dynamicTraditionsLi = extraLinksUl.querySelector('.dynamic-traditions');
                 const dynamicGenreLi = extraLinksUl.querySelector('.dynamic-genre');
 
-                if (!dynamicSubjectsLi || !dynamicGenreLi) {
+                if (!dynamicTraditionsLi || !dynamicGenreLi) {
                     return;
                 }
 
-                const itemSubjects = JSON.parse(expandable.dataset.subjects2 || '[]');
+                const itemTraditions = JSON.parse(expandable.dataset.traditions || '[]');
                 const itemGenre = expandable.dataset.genre;
 
                 // Always clear the content first
-                dynamicSubjectsLi.textContent = '';
-                dynamicSubjectsLi.style.display = 'none';
+                dynamicTraditionsLi.textContent = '';
+                dynamicTraditionsLi.style.display = 'none';
                 dynamicGenreLi.textContent = '';
                 dynamicGenreLi.style.display = 'none';
 
-                // Handle Subjects
-                if (itemSubjects.length > 0) {
-                    if (currentSubject === 'All') {
-                        dynamicSubjectsLi.textContent = `Subjects: ${itemSubjects.join(', ')}`;
-                        dynamicSubjectsLi.style.display = 'list-item';
+                // Handle Traditions
+                if (itemTraditions.length > 0) {
+                    if (currentTradition === 'All') {
+                        dynamicTraditionsLi.textContent = `Traditions: ${itemTraditions.join(', ')}`;
+                        dynamicTraditionsLi.style.display = 'list-item';
                     } else {
-                        const additionalSubjects = itemSubjects.filter(s => s !== currentSubject);
-                        if (additionalSubjects.length > 0) {
-                            dynamicSubjectsLi.textContent = `Additional Subjects: ${additionalSubjects.join(', ')}`;
-                            dynamicSubjectsLi.style.display = 'list-item';
+                        const additionalTraditions = itemTraditions.filter(s => s !== currentTradition);
+                        if (additionalTraditions.length > 0) {
+                            dynamicTraditionsLi.textContent = `Additional Traditions: ${additionalTraditions.join(', ')}`;
+                            dynamicTraditionsLi.style.display = 'list-item';
                         } else {
-                            dynamicSubjectsLi.style.display = 'none';
+                            dynamicTraditionsLi.style.display = 'none';
                         }
                     }
                 }
@@ -318,17 +318,17 @@
         // Set initial E-Texts header count
         eTextsHeader.textContent = `E-Texts (All: ${totalItems})`
 
-        document.querySelectorAll('.subject-link').forEach(link => {
+        document.querySelectorAll('.tradition-link').forEach(link => {
             link.addEventListener('click', function(event) {
                 event.preventDefault();
-                currentSubject = this.dataset.subject;
+                currentTradition = this.dataset.tradition;
                 applyFilters();
 
                 // Update introduction section
-                const fullDescription = categoryDescriptions[currentSubject];
+                const fullDescription = traditionDescriptions[currentTradition];
                 introductionContent.dataset.fullDescription = fullDescription;
 
-                introductionHeader.textContent = currentSubject + ' Category Description';
+                introductionHeader.textContent = 'Tradition Description: ' + currentTradition;
                 introductionDiv.classList.remove('open'); // Reset to collapsed state
 
                 if (fullDescription && fullDescription.length > 350) { // Truncation length
@@ -347,9 +347,9 @@
             });
         });
 
-        document.getElementById('show-all-subjects').addEventListener('click', function(event) {
+        document.getElementById('show-all-traditions').addEventListener('click', function(event) {
             event.preventDefault();
-            currentSubject = 'All';
+            currentTradition = 'All';
             applyFilters();
 
             // Restore introduction section
