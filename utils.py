@@ -109,18 +109,23 @@ def get_author(record):
         return "anonymous"
 
 
-def get_panditya_url(record):
+def get_panditya_str_and_url(record):
     pandit_work = record.get('Pandit Work ID', '')
     pandit_author = record.get('Pandit Author ID', '')
-    if not(pandit_author or pandit_work):
-        return ''
+
+    panditya_str = "Work and Author" if pandit_author else "Work"
+
+    if not (pandit_author or pandit_work):
+        return '', '' # Return empty string for both if neither exists
 
     params = {'hops': '1'}
     if pandit_author:
         params['authors'] = pandit_author
     if pandit_work:
         params['works'] = pandit_work
-    return 'https://panditya.info/view?' + urlencode(params)
+
+    panditya_url = 'https://panditya.info/view?' + urlencode(params)
+    return panditya_str, panditya_url
 
 
 def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
@@ -136,7 +141,7 @@ def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
         filename = record['filename']
         normalized_filename = unicodedata.normalize('NFD', filename)
         url_ready_filename = quote(normalized_filename)
-        panditya_url = get_panditya_url(record)
+        panditya_str, panditya_url = get_panditya_str_and_url(record)
         metadata_subset.append({
             'filename': url_ready_filename,
             'title': title,
@@ -145,6 +150,7 @@ def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
             'ksts_vols': record['KSTS vols'] if 'KSTS vols' in record else None,
             'traditions': record['Traditions'] if 'Traditions' in record else None,
             'genre': record['Genre'] if 'Genre' in record else None,
+            'panditya_str': panditya_str,
             'panditya_url': panditya_url,
         })
     sorted_metadata_subset = sorted(metadata_subset, key=lambda x: custom_sort_key(x['title']))
