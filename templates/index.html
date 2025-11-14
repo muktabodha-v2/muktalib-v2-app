@@ -79,6 +79,13 @@
                         </li>
                         {% endif %}
 
+                        {% if file.panditya_url %}
+                        <li>
+                            View Network on Pāṇḍitya:
+                            <a href="{{ file.panditya_url }}" target="_blank" class="icon-link">{{ file.panditya_str }}</a>
+                        </li>
+                        {% endif %}
+
                     </ul>
                 </li>
                 {% endfor %}
