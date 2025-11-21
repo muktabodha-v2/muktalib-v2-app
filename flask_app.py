@@ -17,7 +17,7 @@ from utils import (
     load_metadata, get_custom_metadata_subset, get_normalized_filename,
     combine,
     get_tradition_counts, load_priority_traditions, load_tradition_descriptions,
-    get_genres, get_genre_counts,
+    load_genre_descriptions, get_genres, get_genre_counts,
 )
 
 STATIC_FILES_PATH = './static/data'
@@ -27,6 +27,7 @@ APP_VERSION = find_app_version()
 DATA_VERSION = find_data_version()
 PRIORITY_TRADITIONS = load_priority_traditions()
 TRADITION_DESCRIPTIONS = load_tradition_descriptions()
+GENRE_DESCRIPTIONS = load_genre_descriptions()
 tradition_counts = get_tradition_counts(CUSTOM_METADATA)
 genre_counts = get_genre_counts(CUSTOM_METADATA)
 GENRES = get_genres(CUSTOM_METADATA)
@@ -269,6 +270,7 @@ def index(**kwargs):
         more_traditions=MORE_TRADITIONS,
         total_items=TOTAL_ITEMS,
         tradition_descriptions=TRADITION_DESCRIPTIONS,
+        genre_descriptions=GENRE_DESCRIPTIONS,
         genres=GENRES,
         genre_counts=genre_counts,
     )

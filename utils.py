@@ -199,12 +199,21 @@ def load_tradition_descriptions(file_path="static/data/text_data/tradition_descr
     with open(file_path, "r", encoding="utf-8") as f:
         return json.load(f)
 
+
+def load_genre_descriptions(file_path="static/data/text_data/genre_descriptions.json"):
+    if not os.path.exists(file_path):
+        return {}
+    with open(file_path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
 def get_genres(custom_metadata):
     genres = set()
     for item in custom_metadata:
         if item['genre']:
             genres.add(item['genre'])
     return sorted(list(genres))
+
 
 def get_genre_counts(custom_metadata):
     genre_counts = collections.Counter()
