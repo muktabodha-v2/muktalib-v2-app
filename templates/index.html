@@ -11,6 +11,7 @@
 
     <script>
         const traditionDescriptions = {{ tradition_descriptions | tojson }};
+        const genreDescriptions = {{ genre_descriptions | tojson }};
     </script>
 
     <div id="original-introduction" style="display: none;">
@@ -315,6 +316,62 @@
             });
         }
 
+        function displayDescription(fullDescription, type, name) {
+            introductionContent.dataset.fullDescription = fullDescription;
+            introductionHeader.textContent = type ? `${type} Description: ${name}` : 'Introduction';
+            introductionDiv.classList.remove('open'); // Reset to collapsed state
+
+            if (fullDescription && fullDescription.length > 350) { // Truncation length
+                const truncatedDescription = fullDescription.substring(0, 350) + "...";
+                introductionContent.innerHTML = `<p>${truncatedDescription}</p>`;
+                descriptionToggle.style.display = 'flex';
+                descriptionToggle.querySelector('span').textContent = 'Show full description';
+            } else if (fullDescription) {
+                introductionContent.innerHTML = `<p>${fullDescription}</p>`;
+                descriptionToggle.style.display = 'none';
+            } else {
+                introductionContent.innerHTML = `<p>No description available.</p>`;
+                descriptionToggle.style.display = 'none';
+            }
+            introductionContent.classList.add('description-collapsed');
+        }
+
+        function updateIntroduction(clickedType) {
+            let description, type, name;
+
+            // Determine which description to show based on the last clicked filter
+            if (clickedType === 'tradition' && currentTradition !== 'All') {
+                description = traditionDescriptions[currentTradition];
+                type = 'Tradition';
+                name = currentTradition;
+                displayDescription(description, type, name);
+            } else if (clickedType === 'genre' && currentGenre !== 'All') {
+                description = genreDescriptions[currentGenre];
+                type = 'Genre';
+                name = currentGenre;
+                displayDescription(description, type, name);
+            } else {
+                // Fallback for 'show-all' or if the clicked filter was cleared
+                if (currentTradition !== 'All') {
+                    description = traditionDescriptions[currentTradition];
+                    type = 'Tradition';
+                    name = currentTradition;
+                    displayDescription(description, type, name);
+                } else if (currentGenre !== 'All') {
+                    description = genreDescriptions[currentGenre];
+                    type = 'Genre';
+                    name = currentGenre;
+                    displayDescription(description, type, name);
+                } else {
+                    introductionHeader.textContent = 'Introduction';
+                    introductionContent.innerHTML = originalIntroduction;
+                    introductionContent.classList.remove('description-collapsed');
+                    introductionDiv.classList.remove('open');
+                    descriptionToggle.style.display = 'none';
+                }
+            }
+        }
+
         // Set initial E-Texts header count
         eTextsHeader.textContent = `E-Texts (All: ${totalItems})`
 
@@ -323,27 +380,7 @@
                 event.preventDefault();
                 currentTradition = this.dataset.tradition;
                 applyFilters();
-
-                // Update introduction section
-                const fullDescription = traditionDescriptions[currentTradition];
-                introductionContent.dataset.fullDescription = fullDescription;
-
-                introductionHeader.textContent = 'Tradition Description: ' + currentTradition;
-                introductionDiv.classList.remove('open'); // Reset to collapsed state
-
-                if (fullDescription && fullDescription.length > 350) { // Truncation length
-                    const truncatedDescription = fullDescription.substring(0, 350) + "...";
-                    introductionContent.innerHTML = `<p>${truncatedDescription}</p>`;
-                    descriptionToggle.style.display = 'flex';
-                    descriptionToggle.querySelector('span').textContent = 'Show full description';
-                } else if (fullDescription) {
-                    introductionContent.innerHTML = `<p>${fullDescription}</p>`;
-                    descriptionToggle.style.display = 'none';
-                } else {
-                    introductionContent.innerHTML = `<p>No description available.</p>`;
-                    descriptionToggle.style.display = 'none';
-                }
-                introductionContent.classList.add('description-collapsed');
+                updateIntroduction('tradition');
             });
         });
 
@@ -351,13 +388,7 @@
             event.preventDefault();
             currentTradition = 'All';
             applyFilters();
-
-            // Restore introduction section
-            introductionHeader.textContent = 'Introduction';
-            introductionContent.innerHTML = originalIntroduction;
-            introductionContent.classList.remove('description-collapsed');
-            introductionDiv.classList.remove('open');
-            descriptionToggle.style.display = 'none';
+            updateIntroduction();
         });
 
         document.querySelectorAll('.genre-link').forEach(link => {
@@ -365,6 +396,7 @@
                 event.preventDefault();
                 currentGenre = this.dataset.genre;
                 applyFilters();
+                updateIntroduction('genre');
             });
         });
 
@@ -372,6 +404,7 @@
             event.preventDefault();
             currentGenre = 'All';
             applyFilters();
+            updateIntroduction();
         });
 
         descriptionToggle.addEventListener('click', function() {
