@@ -45,7 +45,7 @@
 
         <div id="e-texts">
             <h2>E-Texts</h2>
-            <p>Click arrows beside items for more info.</p>
+            <p id="e-texts-info-text">Click arrows beside items for more info.</p>
             <ul>
                 {% for file in file_data %}
                 <li class="file-item expandable" data-genre="{{ file.genre }}" data-traditions='{{ file.traditions | tojson }}'>
@@ -85,6 +85,8 @@
                 {% endfor %}
             </ul>
         </div>
+
+        <hr>
 
         <div id="cumulative-download">
             <h2>Cumulative Download</h2>
@@ -251,6 +253,15 @@
                     item.style.display = 'none';
                 }
             });
+
+            const infoTextElement = document.getElementById('e-texts-info-text');
+            if (infoTextElement) {
+                if (visibleCount === 0) {
+                    infoTextElement.textContent = "No items match the selected filters.";
+                } else {
+                    infoTextElement.textContent = "Click arrows beside items for more info.";
+                }
+            }
 
             let headerText = 'E-Texts';
             if (currentTradition !== 'All' && currentGenre !== 'All') {
