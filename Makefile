@@ -5,13 +5,16 @@ LOCAL_PDF_PATH = $(shell realpath $(dir $(lastword $(MAKEFILE_LIST)))../KSTS_fil
 # for temporary local builds with full data
 # to use: docker build . -t muktalib-v2:debug && make run
 run:
+	docker build . -f Dockerfile.stg -t muktalib-v2:debug
 	docker run \
 	  --rm \
 	  -it \
-	  -p 5050:5050 \
+	  -p 5051:5051 \
 	  -v $(LOCAL_DATA_PATH):/app/static/data/text_data \
 	  -v $(LOCAL_PDF_PATH):/app/static/data/PDFs/KSTS \
+	  --name muktalib-v2-dev \
 	  muktalib-v2:debug
+
 
 # for official stg and prod builds uploaded to Docker Hub
 # to use: VERSION={version} make run-official
