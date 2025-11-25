@@ -1,12 +1,13 @@
 /* Sidebar */
 .sidenav {
-    width: 220px;
+    width: 280px;
     position: fixed;
     height: 100%;
+    box-sizing: border-box;
     top: 0;
     left: 0;
     background-color: #FAF3DD;
-    padding-top: 100px;
+    padding-top: 200px;
     color: #2F4F4F;
     font-size: 1em;
     overflow-y: auto;
@@ -14,9 +15,10 @@
 
 /* Header and logo */
 .header {
+    max-width: 1000px;
     background-color: #2F4F4F;
     padding: 15px;
-    margin-left: 220px;
+    margin-left: 300px;
     color: #ffffff;
     text-align: center;
 }
@@ -30,9 +32,10 @@
 
 /* Main content */
 .main {
-    margin-left: 240px;
-    padding: 20px;
-    font-size: 1em;
+    max-width: 800px;
+    margin-left: 300px;
+    padding: 40px;
+    font-size: 1.1em;
     color: #2F4F4F;
 }
 
@@ -57,6 +60,7 @@ ul li a:hover {
 
 .sidenav a,
 ul li a {
+    font-size: 1.1em;
     color: #4B0082;
     text-decoration: none;
     display: block;
@@ -74,10 +78,40 @@ ul li a:hover {
     margin-bottom: 1rem;
 }
 
+.file-item.no-bottom-margin {
+    margin-bottom: 0;
+}
+
+/* Sidenav expandable items */
+.sidenav-item.no-bottom-margin {
+    margin-bottom: 0;
+}
+
+.sidenav-item > .toggle-caret::after {
+    content: "\276F"; /* ❯ */
+    display: inline-block;
+    transition: transform 0.2s ease;
+    color: #4B0082;
+    margin-left: 1.0em;
+}
+
+.sidenav-item.open > .toggle-caret::after {
+    transform: rotate(90deg);
+}
+
+.sidenav-item > .extra-links {
+    display: none;
+    list-style: none;
+    padding-left: 1.5rem; /* Or as needed */
+}
+
+.sidenav-item.open > .extra-links {
+    display: block;
+}
+
 .link-and-caret {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
 }
 
 .main-link {
@@ -87,6 +121,7 @@ ul li a:hover {
     padding: 5px 0;
     color: #4B0082;
     white-space: nowrap;
+    margin-right: 0.5rem;
 }
 
 .main-link:hover {
@@ -94,24 +129,49 @@ ul li a:hover {
     background-color: #DAA520;
 }
 
-.caret-details {
+.description-collapsed {
+    max-height: 5.6em; /* 4 lines * 1.4 line-height */
+    overflow: hidden;
+    position: relative;
+}
+
+.expandable.open .description-collapsed {
+    max-height: none;
+}
+
+.description-toggle {
+    color: #2F4F4F; /* Match the main text color */
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    font-size: 1em;
+    margin-top: 0.5em;
+}
+
+.description-toggle span {
+    margin-right: 0.5em;
+}
+
+.description-toggle::after {
+    content: "\276F"; /* ❯ */
     display: inline-block;
-    margin: 0;
-    padding: 0;
+    transition: transform 0.2s ease;
+    color: #2F4F4F; /* Match the text color */
 }
 
-summary {
-    list-style: none;
+.expandable.open .description-toggle::after {
+    transform: rotate(90deg);
 }
 
-.caret-details summary::-webkit-details-marker {
-    display: none;
-}
+
 
 .toggle-caret {
     align-self: center;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     vertical-align: middle;
+    cursor: pointer;
 }
 
 .toggle-caret::after {
@@ -119,28 +179,33 @@ summary {
     display: inline-block;
     transition: transform 0.2s ease;
     color: #4B0082;
+    padding-left: 0.3em;
+    margin-left: 0.8em;
 }
 
-.caret-details[open] .toggle-caret::after,
 .file-item.open .toggle-caret::after {
     transform: rotate(90deg);
 }
 
 .extra-links {
     display: none;
-    margin-top: 0.5rem;
     padding-left: 1.5rem;
     list-style: none;
 }
 
-.file-item.open .extra-links {
+.file-item.open > .extra-links {
     display: block !important;
+}
+
+.extra-links.no-indent {
+    padding-left: 0;
 }
 
 .extra-links li {
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    margin-top: 0.5rem;
     flex-wrap: wrap;
 }
 
@@ -159,9 +224,31 @@ summary {
     background-color: #DAA520;
 }
 
+/* Reset display for li elements in sidenav extra-links */
+.sidenav .sidenav-item .extra-links li {
+    display: block;
+    margin-top: 0;
+    gap: 0; /* Reset gap */
+    flex-wrap: normal; /* Reset flex-wrap */
+}
+
+/* Style for the links inside */
+.sidenav .sidenav-item .extra-links li a {
+    display: block;
+    padding: 5px 10px; /* Adjust padding */
+    max-width: none;
+    white-space: normal;
+}
+
 /* Responsive Design */
 @media only screen and (max-width: 800px) {
+    #content {
+        display: flex;
+        flex-direction: column;
+    }
+
     .sidenav {
+        order: 2;
         width: 100%;
         height: auto;
         position: static;
@@ -169,10 +256,12 @@ summary {
     }
 
     .header {
+        order: 1;
         margin-left: 0;
     }
 
     .main {
+        order: 3;
         margin-left: 0;
         padding: 10px;
     }

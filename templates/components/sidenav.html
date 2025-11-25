@@ -1,0 +1,43 @@
+<div class="sidenav">
+    <a href="#e-texts">E-Texts</a>
+    <div class="sidenav-item expandable no-bottom-margin">
+        <a href="#" class="main-link toggle-caret">By Tradition</a>
+        <ul class="extra-links">
+            <li><a href="#" id="show-all-traditions" data-count="{{ total_items }}">Show All ({{ total_items }})</a></li>
+            {% for tradition, count in top_traditions %}
+            <li>
+                <a href="#" class="tradition-link" data-tradition="{{ tradition }}" data-count="{{ count }}">{{ tradition }} ({{ count }})</a>
+            </li>
+            {% endfor %}
+            {% if more_traditions %}
+            <li class="sidenav-item expandable no-bottom-margin" id="more-traditions-li">
+                <a href="#" class="main-link toggle-caret" id="more-traditions-link">Show More Traditions...</a>
+                <ul class="extra-links no-indent">
+                    {% for tradition, count in more_traditions %}
+                    <li>
+                        <a href="#" class="tradition-link" data-tradition="{{ tradition }}" data-count="{{ count }}">{{ tradition }} ({{ count }})</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </li>
+            {% endif %}
+        </ul>
+    </div>
+    <div class="sidenav-item expandable no-bottom-margin">
+        <a href="#" class="main-link toggle-caret">By Genre</a>
+        <ul class="extra-links">
+            <li><a href="#" id="show-all-genres" data-count="{{ total_items }}">Show All ({{ total_items }})</a></li>
+            {% for genre, count in genre_counts %}
+            <li>
+                <a href="#" class="genre-link" data-genre="{{ genre }}" data-count="{{ count }}">{{ genre }} ({{ count }})</a>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    <a href="#cumulative-download">Cumulative Download</a>
+    <a href="#license">License</a>
+    <a href="#technical">Technical</a>
+    <a href="#contact">Contact</a>
+    <a href="https://muktabodha.org">muktabodha.org</a>
+
+</div>

@@ -8,34 +8,46 @@
 </head>
 <body>
 <div id="content">
-    <div class="sidenav">
-        <a href="#introduction">Introduction</a>
-        <a href="#e-texts">E-Texts</a>
-        <a href="#cumulative-download">Cumulative Download</a>
-        <a href="#license">License</a>
-        <a href="#technical">Technical</a>
-        <a href="#contact">Contact</a>
+
+    <script>
+        const traditionDescriptions = {{ tradition_descriptions | tojson }};
+        const genreDescriptions = {{ genre_descriptions | tojson }};
+    </script>
+
+    <div id="original-introduction" style="display: none;">
+        <p>
+            This collection includes works of Śaiva literature from Kashmir and beyond, as well as texts of the Vīraśaiva, Pāñcarātra, Śrīvidyā, Śākta, and Nātha traditions. It also includes a growing selection of texts on Yoga.
+        </p>
     </div>
 
+    {% include 'components/sidenav.html' %}
+
     <div id="top" class="header">
-        <img src="{{ url_for('static', filename='web/logo.png') }}" alt="Muktabodha Logo">
+        <a href="/">
+            <img src="{{ url_for('static', filename='web/logo.png') }}" alt="Muktabodha Logo">
+        </a>
     </div>
 
     <div class="main">
-        <h1>Muktabodha E-Text Library</h1>
 
-        <div id="introduction">
-            <h2>Introduction</h2>
-            <p>
-                This collection includes works of Śaiva literature from Kashmir and beyond, as well as texts of the Vīraśaiva, Pāñcarātra, Śrīvidyā, Śākta, and Nātha traditions. It also includes a growing selection of texts on Yoga.
-            </p>
+        <div id="introduction" class="expandable">
+            <h2 id="introduction-header">Introduction</h2>
+            <div id="description-toggle" class="description-toggle" style="display: none;">
+                <span>Show full description</span>
+            </div>
+            <div id="introduction-content">
+                <p>
+                    This collection includes works of Śaiva literature from Kashmir and beyond, as well as texts of the Vīraśaiva, Pāñcarātra, Śrīvidyā, Śākta, and Nātha traditions. It also includes a growing selection of texts on Yoga.
+                </p>
+            </div>
         </div>
 
         <div id="e-texts">
             <h2>E-Texts</h2>
+            <p id="e-texts-info-text">Click arrows beside items for more info.</p>
             <ul>
                 {% for file in file_data %}
-                <li class="file-item">
+                <li class="file-item expandable" data-genre="{{ file.genre }}" data-traditions='{{ file.traditions | tojson }}'>
                     <div class="link-and-caret">
                         <a href="{{ url_for('view_text', scheme='IAST', catalog_number=file.catalog_number) }}" class="main-link">
                             {{ file.title }} - {{ file.author }} - {{ file.catalog_number }}
@@ -43,11 +55,11 @@
                         {% if file.ksts_vols %}
                         (KSTS)
                         {% endif %}
-                        <details class="caret-details">
-                            <summary class="toggle-caret"></summary>
-                        </details>
+                        <span class="toggle-caret"></span>
                     </div>
                     <ul class="extra-links">
+                        <li class="dynamic-traditions"></li>
+                        <li class="dynamic-genre"></li>
                         <li>
                             View in:
                             <a href="{{ url_for('view_text', scheme='DEV', catalog_number=file.catalog_number) }}">Devanāgarī</a>
@@ -73,10 +85,12 @@
             </ul>
         </div>
 
+        <hr>
+
         <div id="cumulative-download">
             <h2>Cumulative Download</h2>
             <ul>
-                <li class="file-item">
+                <li class="file-item expandable">
                     <div class="link-and-caret">
                         <a href="#" onclick="downloadBundle('IAST'); return false;">All e-texts in IAST</a>
                         <details class="caret-details">
@@ -98,7 +112,7 @@
         <div id="license">
             <h2>License</h2>
             <p>
-                Use of this material (e-texts) is covered by Creative Commons license BY-NC 4.0. For the full text of the license see https://creativecommons.org/licenses/by-nc/4.0/. The work may be shared and adapted. The work may not be used for commercial purposes and you may not apply legal terms or technical measures that legally prevent others from doing anything this licence permits. You must give appropriate credit to Muktabodha Indological Research Institute in any reasonable manner, but not in any way that suggests the licensor endorses you or your use. Any use of the material not covered by this Creative Commons license must be authorized by Muktabodha Indological Research Institute in writing."
+                Use of this material (e-texts) is covered by Creative Commons license BY-NC 4.0. For the full text of the license see <a href="https://creativecommons.org/licenses/by-nc/4.0">https://creativecommons.org/licenses/by-nc/4.0</a>. The work may be shared and adapted. The work may not be used for commercial purposes and you may not apply legal terms or technical measures that legally prevent others from doing anything this licence permits. You must give appropriate credit to Muktabodha Indological Research Institute in any reasonable manner, but not in any way that suggests the licensor endorses you or your use. Any use of the material not covered by this Creative Commons license must be authorized by Muktabodha Indological Research Institute in writing.
             </p>
         </div>
 
@@ -114,6 +128,13 @@
             <h2>Contact</h2>
             <p>
                 For inquiries or contributions, please <a href="mailto:info@muktabodha.org">email us</a>.
+            </p>
+        </div>
+
+        <div id="main-page">
+            <h2>Main page</h2>
+            <p>
+                <a href="https://muktabodha.org">muktabodha.org</a>
             </p>
         </div>
 
@@ -138,12 +159,278 @@
     }
 
     document.addEventListener("DOMContentLoaded", function() {
-        document.querySelectorAll(".toggle-caret").forEach(caret => {
-            caret.addEventListener("click", function(event) {
-                event.preventDefault(); // Prevent default summary behavior
-                let li = this.closest(".file-item"); // Find the parent <li>
-                li.classList.toggle("open"); // Toggle the 'open' class
+        document.body.addEventListener("click", function(event) {
+            const toggle = event.target.closest(".toggle-caret, .description-toggle");
+            if (toggle) {
+                event.preventDefault();
+                const expandable = toggle.closest(".expandable");
+
+                if (toggle.id === 'more-traditions-link') {
+                    if (expandable) {
+                        expandable.classList.add('open');
+                    }
+                    toggle.style.display = 'none';
+                } else {
+                    if (expandable) {
+                        expandable.classList.toggle("open");
+
+                        // If the item is now open, update its extra-links content
+                        if (expandable.classList.contains("open") && expandable.classList.contains("file-item")) {
+                            const extraLinksUl = expandable.querySelector('.extra-links');
+                            const itemTraditions = JSON.parse(expandable.dataset.traditions || '[]');
+                            const itemGenre = expandable.dataset.genre;
+
+                            const dynamicTraditionsLi = extraLinksUl.querySelector('.dynamic-traditions');
+                            const dynamicGenreLi = extraLinksUl.querySelector('.dynamic-genre');
+
+                            if (dynamicTraditionsLi && dynamicGenreLi) {
+                                // Always clear the content first
+                                dynamicTraditionsLi.textContent = '';
+                                dynamicTraditionsLi.style.display = 'none';
+                                dynamicGenreLi.textContent = '';
+                                dynamicGenreLi.style.display = 'none';
+
+                                // Handle Traditions
+                                if (itemTraditions.length > 0) {
+                                    if (currentTradition === 'All') {
+                                        dynamicTraditionsLi.textContent = `Traditions: ${itemTraditions.join(', ')}`;
+                                        dynamicTraditionsLi.style.display = 'list-item';
+                                    } else {
+                                        const additionalTraditions = itemTraditions.filter(s => s !== currentTradition);
+                                        if (additionalTraditions.length > 0) {
+                                            dynamicTraditionsLi.textContent = `Additional Traditions: ${additionalTraditions.join(', ')}`;
+                                            dynamicTraditionsLi.style.display = 'list-item';
+                                        } else {
+                                            dynamicTraditionsLi.style.display = 'none';
+                                        }
+                                    }
+                                }
+
+                                // Handle Genre
+                                if (itemGenre && itemGenre !== 'None') {
+                                    if (currentGenre === 'All') {
+                                        dynamicGenreLi.textContent = `Genre: ${itemGenre}`;
+                                        dynamicGenreLi.style.display = 'list-item';
+                                    } else {
+                                        dynamicGenreLi.style.display = 'none'; // Hide if a specific genre is filtered
+                                    }
+                                } else {
+                                    dynamicGenreLi.style.display = 'none'; // Hide if no genre or genre is "None"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        const fileItems = document.querySelectorAll('#e-texts .file-item');
+        const eTextsHeader = document.querySelector('#e-texts h2');
+        const introductionDiv = document.getElementById('introduction');
+        const introductionHeader = document.getElementById('introduction-header');
+        const introductionContent = document.getElementById('introduction-content');
+        const descriptionToggle = document.getElementById('description-toggle');
+        const originalIntroduction = document.getElementById('original-introduction').innerHTML;
+        const totalItems = document.getElementById('show-all-traditions').dataset.count;
+
+        let currentTradition = 'All';
+        let currentGenre = 'All';
+
+        function applyFilters() {
+            let visibleCount = 0;
+            fileItems.forEach(item => {
+                const traditions = JSON.parse(item.dataset.traditions || '[]');
+                const genre = item.dataset.genre;
+
+                const traditionMatch = currentTradition === 'All' || (traditions && traditions.includes(currentTradition));
+                const genreMatch = currentGenre === 'All' || genre === currentGenre;
+
+                if (traditionMatch && genreMatch) {
+                    item.style.display = 'list-item';
+                    visibleCount++;
+                } else {
+                    item.style.display = 'none';
+                }
             });
+
+            const infoTextElement = document.getElementById('e-texts-info-text');
+            if (infoTextElement) {
+                if (visibleCount === 0) {
+                    infoTextElement.textContent = "No items match the selected filters.";
+                } else {
+                    infoTextElement.textContent = "Click arrows beside items for more info.";
+                }
+            }
+
+            let headerText = 'E-Texts';
+            if (currentTradition !== 'All' && currentGenre !== 'All') {
+                headerText += ` (${currentTradition}, ${currentGenre}: ${visibleCount})`;
+            } else if (currentTradition !== 'All') {
+                headerText += ` (${currentTradition}: ${visibleCount})`;
+            } else if (currentGenre !== 'All') {
+                headerText += ` (${currentGenre}: ${visibleCount})`;
+            } else {
+                headerText += ` (All: ${totalItems})`;
+            }
+            eTextsHeader.textContent = headerText;
+
+            updateExpandedViews();
+        }
+
+        function updateExpandedViews() {
+            document.querySelectorAll('.file-item.expandable.open').forEach(expandable => {
+                const extraLinksUl = expandable.querySelector('.extra-links');
+                const dynamicTraditionsLi = extraLinksUl.querySelector('.dynamic-traditions');
+                const dynamicGenreLi = extraLinksUl.querySelector('.dynamic-genre');
+
+                if (!dynamicTraditionsLi || !dynamicGenreLi) {
+                    return;
+                }
+
+                const itemTraditions = JSON.parse(expandable.dataset.traditions || '[]');
+                const itemGenre = expandable.dataset.genre;
+
+                // Always clear the content first
+                dynamicTraditionsLi.textContent = '';
+                dynamicTraditionsLi.style.display = 'none';
+                dynamicGenreLi.textContent = '';
+                dynamicGenreLi.style.display = 'none';
+
+                // Handle Traditions
+                if (itemTraditions.length > 0) {
+                    if (currentTradition === 'All') {
+                        dynamicTraditionsLi.textContent = `Traditions: ${itemTraditions.join(', ')}`;
+                        dynamicTraditionsLi.style.display = 'list-item';
+                    } else {
+                        const additionalTraditions = itemTraditions.filter(s => s !== currentTradition);
+                        if (additionalTraditions.length > 0) {
+                            dynamicTraditionsLi.textContent = `Additional Traditions: ${additionalTraditions.join(', ')}`;
+                            dynamicTraditionsLi.style.display = 'list-item';
+                        } else {
+                            dynamicTraditionsLi.style.display = 'none';
+                        }
+                    }
+                }
+
+                // Handle Genre
+                if (itemGenre && itemGenre !== 'None') {
+                    if (currentGenre === 'All') {
+                        dynamicGenreLi.textContent = `Genre: ${itemGenre}`;
+                        dynamicGenreLi.style.display = 'list-item';
+                    } else {
+                        dynamicGenreLi.style.display = 'none'; // Hide if a specific genre is filtered
+                    }
+                } else {
+                    dynamicGenreLi.style.display = 'none'; // Hide if no genre or genre is "None"
+                }
+            });
+        }
+
+        function displayDescription(fullDescription, type, name) {
+            introductionContent.dataset.fullDescription = fullDescription;
+            introductionHeader.textContent = type ? `${type} Description: ${name}` : 'Introduction';
+            introductionDiv.classList.remove('open'); // Reset to collapsed state
+
+            if (fullDescription && fullDescription.length > 350) { // Truncation length
+                const truncatedDescription = fullDescription.substring(0, 350) + "...";
+                introductionContent.innerHTML = `<p>${truncatedDescription}</p>`;
+                descriptionToggle.style.display = 'flex';
+                descriptionToggle.querySelector('span').textContent = 'Show full description';
+            } else if (fullDescription) {
+                introductionContent.innerHTML = `<p>${fullDescription}</p>`;
+                descriptionToggle.style.display = 'none';
+            } else {
+                introductionContent.innerHTML = `<p>No description available.</p>`;
+                descriptionToggle.style.display = 'none';
+            }
+            introductionContent.classList.add('description-collapsed');
+        }
+
+        function updateIntroduction(clickedType) {
+            let description, type, name;
+
+            // Determine which description to show based on the last clicked filter
+            if (clickedType === 'tradition' && currentTradition !== 'All') {
+                description = traditionDescriptions[currentTradition];
+                type = 'Tradition';
+                name = currentTradition;
+                displayDescription(description, type, name);
+            } else if (clickedType === 'genre' && currentGenre !== 'All') {
+                description = genreDescriptions[currentGenre];
+                type = 'Genre';
+                name = currentGenre;
+                displayDescription(description, type, name);
+            } else {
+                // Fallback for 'show-all' or if the clicked filter was cleared
+                if (currentTradition !== 'All') {
+                    description = traditionDescriptions[currentTradition];
+                    type = 'Tradition';
+                    name = currentTradition;
+                    displayDescription(description, type, name);
+                } else if (currentGenre !== 'All') {
+                    description = genreDescriptions[currentGenre];
+                    type = 'Genre';
+                    name = currentGenre;
+                    displayDescription(description, type, name);
+                } else {
+                    introductionHeader.textContent = 'Introduction';
+                    introductionContent.innerHTML = originalIntroduction;
+                    introductionContent.classList.remove('description-collapsed');
+                    introductionDiv.classList.remove('open');
+                    descriptionToggle.style.display = 'none';
+                }
+            }
+        }
+
+        // Set initial E-Texts header count
+        eTextsHeader.textContent = `E-Texts (All: ${totalItems})`
+
+        document.querySelectorAll('.tradition-link').forEach(link => {
+            link.addEventListener('click', function(event) {
+                event.preventDefault();
+                currentTradition = this.dataset.tradition;
+                applyFilters();
+                updateIntroduction('tradition');
+            });
+        });
+
+        document.getElementById('show-all-traditions').addEventListener('click', function(event) {
+            event.preventDefault();
+            currentTradition = 'All';
+            applyFilters();
+            updateIntroduction();
+        });
+
+        document.querySelectorAll('.genre-link').forEach(link => {
+            link.addEventListener('click', function(event) {
+                event.preventDefault();
+                currentGenre = this.dataset.genre;
+                applyFilters();
+                updateIntroduction('genre');
+            });
+        });
+
+        document.getElementById('show-all-genres').addEventListener('click', function(event) {
+            event.preventDefault();
+            currentGenre = 'All';
+            applyFilters();
+            updateIntroduction();
+        });
+
+        descriptionToggle.addEventListener('click', function() {
+            const isOpening = !introductionDiv.classList.contains('open');
+            const toggleText = descriptionToggle.querySelector('span');
+            if (isOpening) {
+                introductionContent.innerHTML = `<p>${introductionContent.dataset.fullDescription}</p>`;
+                toggleText.textContent = 'Hide full description';
+            } else {
+                const fullDescription = introductionContent.dataset.fullDescription;
+                if (fullDescription.length > 350) {
+                    const truncatedDescription = fullDescription.substring(0, 350) + "...";
+                    introductionContent.innerHTML = `<p>${truncatedDescription}</p>`;
+                }
+                toggleText.textContent = 'Show full description';
+            }
         });
     });
 </script>

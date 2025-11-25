@@ -34,10 +34,16 @@ def find_data_version():
 
 
 # JSON log file for downloads
-DOWNLOAD_LOG_FILE = "downloads.json"
+DOWNLOAD_LOG_DIR = "logging"
+DOWNLOAD_LOG_FILE = os.path.join(DOWNLOAD_LOG_DIR, "downloads.json")
+
+# Ensure the logging directory exists
+os.makedirs(DOWNLOAD_LOG_DIR, exist_ok=True)
+
+# Create the log file if it doesn't exist
 if not os.path.exists(DOWNLOAD_LOG_FILE):
-    with open(DOWNLOAD_LOG_FILE, 'w') as f:
-        json.dump([], f)
+    with open(DOWNLOAD_LOG_FILE, 'w', encoding='utf-8') as f:
+        json.dump([], f, ensure_ascii=False)
 
 
 def get_geolocation(ip_address):
@@ -68,11 +74,11 @@ def log_download(filename, ip, country, region, city, file_size, processing_time
         "processing_time": processing_time
     }
     try:
-        with open(DOWNLOAD_LOG_FILE, 'r+') as f:
+        with open(DOWNLOAD_LOG_FILE, 'r+', encoding='utf-8') as f:
             data = json.load(f)
             data.append(log_entry)
             f.seek(0)
-            json.dump(data, f, indent=4)
+            json.dump(data, f, indent=4, ensure_ascii=False)
     except Exception as e:
         logging.error(f"Error logging download: {e}")
 
@@ -114,6 +120,8 @@ def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
             'author': author,
             'catalog_number': cat_num,
             'ksts_vols': record['KSTS vols'] if 'KSTS vols' in record else None,
+            'traditions': record['Traditions'] if 'Traditions' in record else None,
+            'genre': record['Genre'] if 'Genre' in record else None,
         })
     sorted_metadata_subset = sorted(metadata_subset, key=lambda x: custom_sort_key(x['title']))
     return sorted_metadata_subset
@@ -166,3 +174,52 @@ def combine(record, scheme):
 
     combined_str = f"{metadata_str}\n\n\n{content_str}"
     return combined_str
+
+
+def get_tradition_counts(custom_metadata):
+    tradition_counts = collections.Counter()
+    for item in custom_metadata:
+        if item['traditions']:
+            tradition_counts.update(item['traditions'])
+    # Sort by count descending
+    sorted_counts = sorted(tradition_counts.items(), key=lambda item: item[1], reverse=True)
+    return sorted_counts
+
+
+def load_priority_traditions(file_path="static/data/text_data/priority_traditions.txt") -> List[str]:
+    if not os.path.exists(file_path):
+        return []
+    with open(file_path, "r", encoding="utf-8") as f:
+        return [line.strip() for line in f if line.strip()]
+
+
+def load_tradition_descriptions(file_path="static/data/text_data/tradition_descriptions.json"):
+    if not os.path.exists(file_path):
+        return {}
+    with open(file_path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def load_genre_descriptions(file_path="static/data/text_data/genre_descriptions.json"):
+    if not os.path.exists(file_path):
+        return {}
+    with open(file_path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def get_genres(custom_metadata):
+    genres = set()
+    for item in custom_metadata:
+        if item['genre']:
+            genres.add(item['genre'])
+    return sorted(list(genres))
+
+
+def get_genre_counts(custom_metadata):
+    genre_counts = collections.Counter()
+    for item in custom_metadata:
+        if item['genre']:
+            genre_counts.update([item['genre']])
+    # Sort by count descending
+    sorted_counts = sorted(genre_counts.items(), key=lambda item: item[1], reverse=True)
+    return sorted_counts
