@@ -227,19 +227,34 @@ def get_genre_counts(custom_metadata):
 
 
 METADATA_FIELDS_TO_INCLUDE = [
-        'Catalog number',
-        'Uniform title',
-        'Author',
-        'Editor',
-        'Commentator',
-        'Publisher',
-        'Publication year',
-        'Publication city',
-        'Publication country',
-        'Subjects2',
-        'Description',
-        'Notes'
-    ]
+    'Catalog number',
+    'Uniform title',
+    'Secondary title',
+    'Author',
+    # 'Subjects',
+    'Manuscript',
+    'Description',
+    'Notes',
+    'Internet publisher',
+    'Publication year',
+    'Publication country',
+    # 'E-text IAST URL',
+    # 'E-text DEV URL',
+    # 'E-text VH URL',
+    # 'E-text HK URL',
+    # 'metadata_filename',
+    # 'content_filename',
+    'file_size',
+    'Traditions',
+    'Genre',
+    'Main title',
+    'Editor',
+    'Publication city',
+    'Publisher',
+    'Alternate name',
+    'KSTS vols',
+    'Commentator',
+]
 
 STATIC_FILES_PATH = Path('./static/data')
 
@@ -263,7 +278,7 @@ def process_and_export_metadata(
     filtered_csv_records = []
 
     for key, record in data.items():
-        filtered_record = {field: record.get(field) for field in METADATA_FIELDS_TO_INCLUDE}
+        filtered_record = {field: record.get(field) for field in METADATA_FIELDS_TO_INCLUDE if record.get(field) is not None and record.get(field) != ''}
         filtered_json_data[key] = filtered_record
         filtered_csv_records.append(filtered_record)
 
