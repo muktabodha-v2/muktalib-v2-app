@@ -177,6 +177,7 @@ def combine(record, scheme):
             pre_content_start = content_str.index('<pre>') + len('<pre>')
             pre_content_end = content_str.rindex('</pre>')
             actual_content = content_str[pre_content_start:pre_content_end].strip()
+            actual_content = actual_content.replace('\n', '<br />')
             content_str = f'<p>{actual_content}</p>'
         except ValueError:
             pass
