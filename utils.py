@@ -172,6 +172,15 @@ def combine(record, scheme):
     with open(content_path, 'r', encoding='utf-8') as content_file:
         content_str = content_file.read().strip()
 
+    if '<pre>' in content_str:
+        try:
+            pre_content_start = content_str.index('<pre>') + len('<pre>')
+            pre_content_end = content_str.rindex('</pre>')
+            actual_content = content_str[pre_content_start:pre_content_end].strip()
+            content_str = f'<p>{actual_content}</p>'
+        except ValueError:
+            pass
+
     combined_str = f"{metadata_str}\n\n\n{content_str}"
     return combined_str
 
