@@ -154,10 +154,11 @@ def get_normalized_filename(filename, form='NFD'):
     return unicodedata.normalize(form, filename)
 
 
-def combine(record, scheme):
+def combine(record, scheme, for_download=False):
     """
     :param record: metadata json blob loaded with records = json.load(json_file)
     :param scheme: one of DEV, HK, IAST, VH
+    :param for_download: boolean flag to skip HTML replacement if True
     :return: combined text string
     """
     filename = record['content_filename']
@@ -170,15 +171,8 @@ def combine(record, scheme):
     with open(content_path, 'r', encoding='utf-8') as content_file:
         content_str = content_file.read().strip()
 
-    if '<pre>' in content_str:
-        try:
-            pre_content_start = content_str.index('<pre>') + len('<pre>')
-            pre_content_end = content_str.rindex('</pre>')
-            actual_content = content_str[pre_content_start:pre_content_end].strip()
-            actual_content = actual_content.replace('\n', '<br />')
-            content_str = f'<p>{actual_content}</p>'
-        except ValueError:
-            pass
+    if not for_download and '<pre>' in content_str:
+        content_str = content_str.replace('<pre>', '<p>').replace('</pre>', '</p>').replace('\n', '<br />\n')
 
     combined_str = f"{metadata_str}\n\n\n{content_str}"
     return combined_str
