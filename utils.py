@@ -172,7 +172,7 @@ def combine(record, scheme, for_download=False):
         content_str = content_file.read().strip()
 
     if not for_download and '<pre>' in content_str:
-        content_str = content_str.replace('<pre>', '<p>').replace('</pre>', '</p>').replace('\n', '<br />')
+        content_str = content_str.replace('<pre>', '<p>').replace('</pre>', '</p>').replace('\n', '<br />\n')
 
     combined_str = f"{metadata_str}\n\n\n{content_str}"
     return combined_str
