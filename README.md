@@ -1,4 +1,4 @@
-# v2 Muktabodha E-Text Library Application Repository
+# v2 Muktabodha E-Text Library: Application Repository
 
 The **v2 Muktabodha E-Text Library Application** is a Flask-based web service designed to host and serve the Muktabodha E-Text Library. It provides an interface for browsing, viewing, and downloading Muktabodha's e-texts in multiple transliteration schemes (Devanagari, Harvard-Kyoto, IAST, Velthuis) as well as associated images (e.g., PDFs for the Kashmir Series of Texts and Studies, or KSTS).
 
@@ -6,11 +6,11 @@ The **v2 Muktabodha E-Text Library Application** is a Flask-based web service de
 
 The [v1 site](https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_frameset.htm) is written in PHP and uses a MySQL database for metadata. All data and code is hosted by [InMotion Hosting](https://www.inmotionhosting.com/), with a backup mirror hosted by [IONOS](https://www.ionos.com/).
 
-The v2 site starts with the scraped data of the v1 site and a copy of the [GRETIL web UI](https://gretil.sub.uni-goettingen.de/gretil.html), and it adds a Python/Flask backend and JavaScript front end to recreate desired functionalities from scratch. It is hosted on a Digital Ocean Droplet server, which is also capable of serving the PHP-based v1 site.
+The v2 site starts with the scraped data of the v1 site and a copy of the [GRETIL web UI](https://gretil.sub.uni-goettingen.de/gretil.html), and it adds a Python/Flask backend and JavaScript front end to implement desired functionalities from scratch. It is hosted on a Digital Ocean Droplet server, which is also capable of serving the PHP-based v1 site.
 
 ## Features
 
-- **Flat Browsing:** Presents all e-texts on a single full-screen page.
+- **Flat Browsing:** Presents all e-texts on a single, wide-open page.
 - **Dynamic Filtering:** Filters library items by Tradition and Genre. 
 - **Transliteration:** Serves texts in DEV, HK, IAST, and VH schemes.
 - **On-the-fly Bundling:** Generates ZIP archives of the entire library for a specific scheme upon request.
