@@ -107,8 +107,8 @@ def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
     metadata_subset = []
     for (key, record) in full_metadata.items():
         cat_num = record['Catalog number']
-        # if cat_num[0] == 'I':
-        #     continue
+        if cat_num[0] == 'I':
+            continue
         title = record['Uniform title']
         author = get_author(record)
         filename = record['content_filename']
