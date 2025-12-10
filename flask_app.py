@@ -148,7 +148,7 @@ def download_bundle(**kwargs):
         with zipfile.ZipFile(memory_file, 'w', zipfile.ZIP_DEFLATED) as zf:
             for record in FULL_METADATA.values():
                 try:
-                    html_content = combine(record, scheme)
+                    html_content = combine(record, scheme, for_download=True)
                     filename = record['content_filename']
                     zf.writestr(filename, html_content)
                 except FileNotFoundError:
