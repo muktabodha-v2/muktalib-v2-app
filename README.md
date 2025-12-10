@@ -53,7 +53,7 @@ pip install -r requirements.txt
 
 ## Data Dependency
 
-This application requires the complete text corpus and PDF files in order to fully function. The former is housed a in separate repository (`muktalib-v2-data`), while the latter are hosted locally (TODO: serve these instead from LibNova backup). The `Makefile` indicates how to mount paths to the appropriate locations (`static/data/text_data`, `static/data/PDFs`) at runtime.
+This application requires the complete text corpus and PDF files in order to fully function. The former is housed in a separate repository (`muktalib-v2-data`), while the latter are hosted locally (TODO: serve these instead from LibNova backup). The `Makefile` indicates how to mount paths to the appropriate locations (`static/data/text_data`, `static/data/PDFs`) at runtime.
 
 ### Local Development Setup
 
@@ -63,9 +63,6 @@ Once dependencies are installed and data is linked, the app may be run locally w
 
 ```bash
 ./launch.sh
-# Or manually:
-# export FLASK_APP=flask_app.py
-# flask run -p 5050
 ```
 
 The app will be available at `http://localhost:5051`.
@@ -93,7 +90,7 @@ This command:
 1. Builds the image using `Dockerfile.stg`.
 2. Mounts `../muktalib-v2-data` to `/app/static/data/text_data`.
 3. Mounts `../KSTS_files` to `/app/static/data/PDFs/KSTS`.
-4. Exposes the app on port `5051`).
+4. Exposes the app on port `5051`.
 
 ## Deployment
 
