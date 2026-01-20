@@ -1,4 +1,5 @@
 import collections
+import csv
 import json
 import logging
 import os
@@ -225,3 +226,78 @@ def get_genre_counts(custom_metadata):
     # Sort by count descending
     sorted_counts = sorted(genre_counts.items(), key=lambda item: item[1], reverse=True)
     return sorted_counts
+
+
+METADATA_FIELDS_TO_INCLUDE = [
+    'Catalog number',
+    'Uniform title',
+    'Secondary title',
+    'Author',
+    # 'Subjects',
+    'Manuscript',
+    'Description',
+    'Notes',
+    'Internet publisher',
+    'Publication year',
+    'Publication country',
+    # 'E-text IAST URL',
+    # 'E-text DEV URL',
+    # 'E-text VH URL',
+    # 'E-text HK URL',
+    # 'metadata_filename',
+    # 'content_filename',
+    'file_size',
+    'Traditions',
+    'Genre',
+    'Main title',
+    'Editor',
+    'Publication city',
+    'Publisher',
+    'Alternate name',
+    'KSTS vols',
+    'Commentator',
+]
+
+STATIC_FILES_PATH = Path('./static/data')
+
+def process_and_export_metadata(
+        input_json_path=STATIC_FILES_PATH / 'text_data' / 'metadata.json',
+        output_csv_path=STATIC_FILES_PATH / 'text_data' / 'muktabodha_metadata.csv',
+        output_json_path=STATIC_FILES_PATH / 'text_data' / 'muktabodha_metadata.json'
+    ):
+    """
+    Reads metadata from a JSON file, filters it, and writes the result to
+    both a CSV and a new JSON file in a single pass.
+    """
+    try:
+        with open(input_json_path, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError) as e:
+        logging.error(f"Error reading {input_json_path}: {e}")
+        return
+
+    filtered_json_data = {}
+    filtered_csv_records = []
+
+    for key, record in data.items():
+        filtered_record = {field: record.get(field) for field in METADATA_FIELDS_TO_INCLUDE if record.get(field) is not None and record.get(field) != ''}
+        filtered_json_data[key] = filtered_record
+        filtered_csv_records.append(filtered_record)
+
+    # Write filtered JSON
+    try:
+        with open(output_json_path, 'w', encoding='utf-8') as f:
+            json.dump(filtered_json_data, f, indent=4, ensure_ascii=False)
+        logging.info(f"Successfully created filtered JSON: {output_json_path}")
+    except IOError as e:
+        logging.error(f"Error writing to {output_json_path}: {e}")
+
+    # Write CSV
+    try:
+        with open(output_csv_path, 'w', newline='', encoding='utf-8') as f:
+            writer = csv.DictWriter(f, fieldnames=METADATA_FIELDS_TO_INCLUDE, extrasaction='ignore')
+            writer.writeheader()
+            writer.writerows(filtered_csv_records)
+        logging.info(f"Successfully created metadata CSV: {output_csv_path}")
+    except IOError as e:
+        logging.error(f"Error writing to {output_csv_path}: {e}")

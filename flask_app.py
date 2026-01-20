@@ -13,11 +13,12 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 from utils import (
     find_app_version, find_data_version,
-    log_download, get_geolocation,
+    get_geolocation, log_download,
     load_metadata, get_custom_metadata_subset, get_normalized_filename,
     combine,
     get_tradition_counts, load_priority_traditions, load_tradition_descriptions,
     load_genre_descriptions, get_genres, get_genre_counts,
+    process_and_export_metadata,
 )
 
 STATIC_FILES_PATH = './static/data'
@@ -63,17 +64,28 @@ def log_request(logger):
             start_time = time.time()
             client_ip = request.remote_addr
             country, region, city = get_geolocation(client_ip)
-            
+
             # Pass details to the view function
             kwargs['client_ip'] = client_ip
             kwargs['country'] = country
             kwargs['region'] = region
             kwargs['city'] = city
             kwargs['start_time'] = start_time
-            
+
             return f(*args, **kwargs)
         return decorated_function
     return decorator
+
+# also log to stdout
+root_logger = logging.getLogger()
+stdout_handler = logging.StreamHandler(sys.stdout)
+stdout_handler.setLevel(logging.INFO)
+formatter = logging.Formatter("%(asctime)s - %(levelname)s - %(message)s")
+stdout_handler.setFormatter(formatter)
+root_logger.addHandler(stdout_handler)
+
+# prep filtered metadata for download
+process_and_export_metadata()
 
 @app.route(f"/{STATIC_FILES_PATH}/<path:filename>")
 @log_request(logger)

@@ -1,64 +1,98 @@
 {
     "M00004": {
-        "Author": "ādyanātha",
         "Catalog number": "M00004",
-        "Description": "The anuttaraprakāśapañcāśikā  by ādyanātha from the KSTS series vol. 14 where it follows bhāvopahāra and bodhapañcadaśikā",
-        "E-text DEV URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_dev_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FanuttaraprakasapancasikaHK.txt&miri_catalog_number=M00004",
-        "E-text HK URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_hk_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FanuttaraprakasapancasikaHK.txt&miri_catalog_number=M00004",
-        "E-text IAST URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_utf8_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FanuttaraprakasapancasikaHK.txt&miri_catalog_number=M00004",
-        "E-text VH URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_velthuis_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FanuttaraprakasapancasikaHK.txt&miri_catalog_number=M00004",
-        "Editor": "śāstri, mukundarāma",
-        "KSTS vols": [
-            14
-        ],
+        "Uniform title": "anuttaraprakāśapañcāśikā",
         "Main title": "anuttaraprakāśapañcāśikā  by ādyanātha from the KSTS series vol. 14 -- The bhāvopahāra of cakrapāṇinātha with commentary by ramyadevabhaṭṭa -- where it follows bhāvopahāra and bodhapañcadaśikā",
-        "Notes": "This e-text was data-entered by the staff of Muktabodha under the supervision of Mark Dyczkowski. .   Revision 0: October 18, 2007",
-        "Publication city": "Bombay",
-        "Publication country": "India",
-        "Publication year": "1918",
-        "Publisher": "Research Deaprtment Jammu and Kashmir State",
+        "Author": "ādyanātha",
+        "Editor": "śāstri, mukundarāma",
         "Subjects": [
             "tantric / āgamic literature",
             "śaiva",
             "non-dual  śaivism of Kashmir"
         ],
-        "Traditions": [
-            "Kaula General"
-        ],
-        "Uniform title": "anuttaraprakāśapañcāśikā",
+        "Description": "The anuttaraprakāśapañcāśikā  by ādyanātha from the KSTS series vol. 14 where it follows bhāvopahāra and bodhapañcadaśikā",
+        "Notes": "This e-text was data-entered by the staff of Muktabodha under the supervision of Mark Dyczkowski. .   Revision 0: October 18, 2007",
+        "Publisher": "Research Deaprtment Jammu and Kashmir State",
+        "Publication year": "1918",
+        "Publication city": "Bombay",
+        "Publication country": "India",
+        "E-text IAST URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_utf8_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FanuttaraprakasapancasikaHK.txt&miri_catalog_number=M00004",
+        "E-text DEV URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_dev_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FanuttaraprakasapancasikaHK.txt&miri_catalog_number=M00004",
+        "E-text VH URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_velthuis_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FanuttaraprakasapancasikaHK.txt&miri_catalog_number=M00004",
+        "E-text HK URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_hk_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FanuttaraprakasapancasikaHK.txt&miri_catalog_number=M00004",
+        "metadata_filename": "M00004.htm",
         "content_filename": "M00004 - ādyanātha - anuttaraprakāśapañcāśikā.htm",
         "file_size": 8.9,
-        "metadata_filename": "M00004.htm"
+        "KSTS vols": [
+            14
+        ],
+        "Traditions": [
+            "Kaula General"
+        ]
     },
     "M00007": {
-        "Author": "rāmakaṇṭha",
         "Catalog number": "M00007",
-        "Commentator": "aghoraśiva",
-        "Description": "E-text of the nādakārikā from the ratnatraya bhogakārikā nādakārikā mokṣakārikā paramokṣanirasakārikāḥ in the devakottai series.",
-        "E-text DEV URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_dev_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FnadakarikaHK.txt&miri_catalog_number=M00007",
-        "E-text HK URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_hk_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FnadakarikaHK.txt&miri_catalog_number=M00007",
-        "E-text IAST URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_utf8_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FnadakarikaHK.txt&miri_catalog_number=M00007",
-        "E-text VH URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_velthuis_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FnadakarikaHK.txt&miri_catalog_number=M00007",
-        "Editor": "kṛṣṇa śāstrī",
+        "Uniform title": "āṣṭaprakaraṇa nādakārikā",
         "Main title": "āṣṭaprakaraṇam nādakārikā",
-        "Notes": "Data-entered by the staff of Muktabodha under the supervision of Mark Dyczkowski.    Revision 0: December 12, 2007 .",
-        "Publication city": "devakottai",
-        "Publication country": "India",
-        "Publication year": "1925",
-        "Publisher": "śivāgama siddhānta paripalana saṅgham",
         "Secondary title": "ratnatraya bhogakārikā nādakārikā mokṣakārikā paramokṣanirasakārikāḥ",
+        "Author": "rāmakaṇṭha",
+        "Commentator": "aghoraśiva",
+        "Editor": "kṛṣṇa śāstrī",
         "Subjects": [
             "tantric / āgamic literature",
             "śaiva",
             "śaiva-siddhānta",
             "śaiva-siddhānta post  1100 AD"
         ],
+        "Description": "E-text of the nādakārikā from the ratnatraya bhogakārikā nādakārikā mokṣakārikā paramokṣanirasakārikāḥ in the devakottai series.",
+        "Notes": "Data-entered by the staff of Muktabodha under the supervision of Mark Dyczkowski.    Revision 0: December 12, 2007 .",
+        "Publisher": "śivāgama siddhānta paripalana saṅgham",
+        "Publication year": "1925",
+        "Publication city": "devakottai",
+        "Publication country": "India",
+        "E-text IAST URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_utf8_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FnadakarikaHK.txt&miri_catalog_number=M00007",
+        "E-text DEV URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_dev_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FnadakarikaHK.txt&miri_catalog_number=M00007",
+        "E-text VH URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_velthuis_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FnadakarikaHK.txt&miri_catalog_number=M00007",
+        "E-text HK URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_hk_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FnadakarikaHK.txt&miri_catalog_number=M00007",
+        "metadata_filename": "M00007.htm",
+        "content_filename": "M00007 - rāmakaṇṭha - āṣṭaprakaraṇa nādakārikā.htm",
+        "file_size": 16.8,
+        "Traditions": [
+            "Śaiva Siddhānta"
+        ]
+    },
+    "M00037": {
+        "Catalog number": "M00037",
+        "Uniform title": "mṛgendrāgama",
+        "Main title": "mṛgendrāgama with vṛtti by bhaṭṭa nārāyaṇakaṇṭha and dīpikā by aghoraśivācārya",
+        "Secondary title": "mṛgendratantra",
+        "Commentator": "aghoraśiva",
+        "Editor": "Dyczkowski Mark S. G.",
+        "Subjects": [
+            "tantric / āgamic literature",
+            "tantra / āgama",
+            "śaiva",
+            "śaiva-siddhānta"
+        ],
+        "Description": "Transcribed from vol. 12 of the Devakottai series with provisional corrections by Mark S. G. Dyczkowski.Photographic facsimiles from vol. 12 of the Devakottai series and from vol 50 of the Kashmir Series of Texts and Studies.",
+        "Notes": "Transcribed by the staff of Muktabodha under the directions of Mark S. G. Dyczkowski with provisional corrections by Dr. Dyczkowski.    \n\nRevision 1: Reformatted 02/06/2006        \n\n",
+        "Publisher": "śivāgama siddhānta paripalana saṅgham",
+        "Publication year": "1928",
+        "Publication city": "devakottai",
+        "Publication country": "India",
+        "E-text IAST URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_utf8_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FmrgendraHK.txt&miri_catalog_number=M00037",
+        "E-text DEV URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_dev_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FmrgendraHK.txt&miri_catalog_number=M00037",
+        "E-text VH URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_velthuis_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FmrgendraHK.txt&miri_catalog_number=M00037",
+        "E-text HK URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_hk_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FmrgendraHK.txt&miri_catalog_number=M00037",
+        "metadata_filename": "M00037.htm",
+        "content_filename": "M00037 - mṛgendrāgama.htm",
+        "file_size": 568.1,
+        "KSTS vols": [
+            50
+        ],
         "Traditions": [
             "Śaiva Siddhānta"
         ],
-        "Uniform title": "āṣṭaprakaraṇa nādakārikā",
-        "content_filename": "M00007 - rāmakaṇṭha - āṣṭaprakaraṇa nādakārikā.htm",
-        "file_size": 16.8,
-        "metadata_filename": "M00007.htm"
+        "Genre": "Scriptural commentary"
     }
 }
