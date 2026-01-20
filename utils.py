@@ -119,7 +119,7 @@ def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
         cat_num = record['Catalog number']
         title = record['Uniform title']
         author = get_author(record)
-        filename = record['content_filename']
+        filename = record['filename']
         normalized_filename = unicodedata.normalize('NFD', filename)
         url_ready_filename = quote(normalized_filename)
         metadata_subset.append({
@@ -171,7 +171,7 @@ def combine(record, scheme, for_download=False):
     :param for_download: boolean flag to skip HTML replacement if True
     :return: combined text string
     """
-    filename = record['content_filename']
+    filename = record['filename']
 
     metadata_path = os.path.join(METADATA_DIR, filename)
     with open(metadata_path, 'r', encoding='utf-8') as meta_file:

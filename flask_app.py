@@ -162,7 +162,7 @@ def download_bundle(**kwargs):
             for record in FULL_METADATA.values():
                 try:
                     html_content = combine(record, scheme, for_download=True)
-                    filename = record['content_filename']
+                    filename = record['filename']
                     zf.writestr(filename, html_content)
                 except FileNotFoundError:
                     # Some files might not exist for all schemes, log and continue
@@ -226,7 +226,7 @@ def view_text(scheme, catalog_number, **kwargs):
     city = kwargs['city']
     processing_time = time.time() - kwargs['start_time']
 
-    filename = record['content_filename']
+    filename = record['filename']
     file_size = len(html_content.encode('utf-8'))
     log_download(
         filename,
