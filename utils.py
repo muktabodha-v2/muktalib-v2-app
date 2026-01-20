@@ -108,8 +108,6 @@ def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
     metadata_subset = []
     for (key, record) in full_metadata.items():
         cat_num = record['Catalog number']
-        if cat_num[0] == 'I':
-            continue
         title = record['Uniform title']
         author = get_author(record)
         filename = record['content_filename']
@@ -157,10 +155,11 @@ def get_normalized_filename(filename, form='NFD'):
     return unicodedata.normalize(form, filename)
 
 
-def combine(record, scheme):
+def combine(record, scheme, for_download=False):
     """
     :param record: metadata json blob loaded with records = json.load(json_file)
     :param scheme: one of DEV, HK, IAST, VH
+    :param for_download: boolean flag to skip HTML replacement if True
     :return: combined text string
     """
     filename = record['content_filename']
@@ -172,6 +171,9 @@ def combine(record, scheme):
     content_path = os.path.join(CONTENT_DIR, scheme, filename)
     with open(content_path, 'r', encoding='utf-8') as content_file:
         content_str = content_file.read().strip()
+
+    if not for_download and '<pre>' in content_str:
+        content_str = content_str.replace('<pre>', '<p>').replace('</pre>', '</p>').replace('\n', '<br />\n')
 
     combined_str = f"{metadata_str}\n\n\n{content_str}"
     return combined_str
