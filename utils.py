@@ -30,8 +30,17 @@ def find_app_version():
 def find_data_version():
     data_version_filepath = './static/data/text_data/VERSION'
     with open(data_version_filepath, 'r', encoding='utf8') as file:
-        # Assuming the __version__ line is the first line
-        return file.readline().strip().split('=')[1].strip().replace("'", "").replace('"', '')
+        for line in file:
+            if line.startswith('__data_version__'):
+                return line.split('=')[1].strip().replace("'", "").replace('"', '')
+
+
+def find_bundle_version():
+    data_version_filepath = './static/data/text_data/VERSION'
+    with open(data_version_filepath, 'r', encoding='utf8') as file:
+        for line in file:
+            if line.startswith('__bundle_version__'):
+                return line.split('=')[1].strip().replace("'", "").replace('"', '')
 
 
 # JSON log file for downloads
@@ -110,7 +119,7 @@ def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
         cat_num = record['Catalog number']
         title = record['Uniform title']
         author = get_author(record)
-        filename = record['content_filename']
+        filename = record['filename']
         normalized_filename = unicodedata.normalize('NFD', filename)
         url_ready_filename = quote(normalized_filename)
         metadata_subset.append({
@@ -162,7 +171,7 @@ def combine(record, scheme, for_download=False):
     :param for_download: boolean flag to skip HTML replacement if True
     :return: combined text string
     """
-    filename = record['content_filename']
+    filename = record['filename']
 
     metadata_path = os.path.join(METADATA_DIR, filename)
     with open(metadata_path, 'r', encoding='utf-8') as meta_file:

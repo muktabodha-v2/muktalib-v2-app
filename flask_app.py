@@ -12,7 +12,7 @@ from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from utils import (
-    find_app_version, find_data_version,
+    find_app_version, find_data_version, find_bundle_version,
     get_geolocation, log_download,
     load_metadata, get_custom_metadata_subset, get_normalized_filename,
     combine,
@@ -26,6 +26,7 @@ FULL_METADATA: Dict = load_metadata()
 CUSTOM_METADATA = get_custom_metadata_subset(FULL_METADATA)
 APP_VERSION = find_app_version()
 DATA_VERSION = find_data_version()
+BUNDLE_VERSION = find_bundle_version()
 PRIORITY_TRADITIONS = load_priority_traditions()
 TRADITION_DESCRIPTIONS = load_tradition_descriptions()
 GENRE_DESCRIPTIONS = load_genre_descriptions()
@@ -161,7 +162,7 @@ def download_bundle(**kwargs):
             for record in FULL_METADATA.values():
                 try:
                     html_content = combine(record, scheme, for_download=True)
-                    filename = record['content_filename']
+                    filename = record['filename']
                     zf.writestr(filename, html_content)
                 except FileNotFoundError:
                     # Some files might not exist for all schemes, log and continue
@@ -225,7 +226,7 @@ def view_text(scheme, catalog_number, **kwargs):
     city = kwargs['city']
     processing_time = time.time() - kwargs['start_time']
 
-    filename = record['content_filename']
+    filename = record['filename']
     file_size = len(html_content.encode('utf-8'))
     log_download(
         filename,
@@ -278,6 +279,7 @@ def index(**kwargs):
         file_data=CUSTOM_METADATA,
         app_version=APP_VERSION,
         data_version=DATA_VERSION,
+        bundle_version=BUNDLE_VERSION,
         top_traditions=TOP_TRADITIONS,
         more_traditions=MORE_TRADITIONS,
         total_items=TOTAL_ITEMS,

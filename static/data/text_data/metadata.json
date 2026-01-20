@@ -20,8 +20,8 @@
         "E-text DEV URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_dev_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FanuttaraprakasapancasikaHK.txt&miri_catalog_number=M00004",
         "E-text VH URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_velthuis_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FanuttaraprakasapancasikaHK.txt&miri_catalog_number=M00004",
         "E-text HK URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_hk_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FanuttaraprakasapancasikaHK.txt&miri_catalog_number=M00004",
-        "metadata_filename": "M00004.htm",
-        "content_filename": "M00004 - ādyanātha - anuttaraprakāśapañcāśikā.htm",
+        "legacy_catalog_scrape_filename": "M00004.htm",
+        "filename": "M00004 - ādyanātha - anuttaraprakāśapañcāśikā.htm",
         "file_size": 8.9,
         "KSTS vols": [
             14
@@ -54,8 +54,8 @@
         "E-text DEV URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_dev_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FnadakarikaHK.txt&miri_catalog_number=M00007",
         "E-text VH URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_velthuis_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FnadakarikaHK.txt&miri_catalog_number=M00007",
         "E-text HK URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_hk_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FnadakarikaHK.txt&miri_catalog_number=M00007",
-        "metadata_filename": "M00007.htm",
-        "content_filename": "M00007 - rāmakaṇṭha - āṣṭaprakaraṇa nādakārikā.htm",
+        "legacy_catalog_scrape_filename": "M00007.htm",
+        "filename": "M00007 - rāmakaṇṭha - āṣṭaprakaraṇa nādakārikā.htm",
         "file_size": 16.8,
         "Traditions": [
             "Śaiva Siddhānta"
@@ -84,8 +84,8 @@
         "E-text DEV URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_dev_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FmrgendraHK.txt&miri_catalog_number=M00037",
         "E-text VH URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_velthuis_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FmrgendraHK.txt&miri_catalog_number=M00037",
         "E-text HK URL": "https://muktalib7.com/DL_CATALOG_ROOT/DL_CATALOG/DL_CATALOG_USER_INTERFACE/dl_user_interface_create_hk_text.php?hk_file_url=..%2FTEXTS%2FETEXTS%2FmrgendraHK.txt&miri_catalog_number=M00037",
-        "metadata_filename": "M00037.htm",
-        "content_filename": "M00037 - mṛgendrāgama.htm",
+        "legacy_catalog_scrape_filename": "M00037.htm",
+        "filename": "M00037 - mṛgendrāgama.htm",
         "file_size": 568.1,
         "KSTS vols": [
             50
