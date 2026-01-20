@@ -79,6 +79,14 @@
                         </li>
                         {% endif %}
 
+                        {% if file.panditya_url %}
+                        <li>
+                            View Network on Pāṇḍitya:
+                            <a href="{{ file.panditya_url }}" target="_blank" class="icon-link">{{ file.panditya_str }}</a>
+                            <a href="https://panditya.info/seti/by_collection/Muktabodha%20KSTS/visualize" target="_blank" class="icon-link">Entire KSTS subcollection</a>
+                        </li>
+                        {% endif %}
+
                     </ul>
                 </li>
                 {% endfor %}

@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 from typing import Dict, List
 import unicodedata
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
 import requests
 from skrutable.transliteration import Transliterator
@@ -109,6 +109,25 @@ def get_author(record):
         return "anonymous"
 
 
+def get_panditya_str_and_url(record):
+    pandit_work = record.get('Pandit Work ID', '')
+    pandit_author = record.get('Pandit Author ID', '')
+
+    panditya_str = "Work and Author" if pandit_author else "Work"
+
+    if not (pandit_author or pandit_work):
+        return '', '' # Return empty string for both if neither exists
+
+    params = {'hops': '1'}
+    if pandit_author:
+        params['authors'] = pandit_author
+    if pandit_work:
+        params['works'] = pandit_work
+
+    panditya_url = 'https://panditya.info/view?' + urlencode(params)
+    return panditya_str, panditya_url
+
+
 def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
     """
     :param full_metadata: mapping with unique id (mostly = catalog num) to full record (~18 fields)
@@ -122,6 +141,7 @@ def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
         filename = record['filename']
         normalized_filename = unicodedata.normalize('NFD', filename)
         url_ready_filename = quote(normalized_filename)
+        panditya_str, panditya_url = get_panditya_str_and_url(record)
         metadata_subset.append({
             'filename': url_ready_filename,
             'title': title,
@@ -130,6 +150,8 @@ def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
             'ksts_vols': record['KSTS vols'] if 'KSTS vols' in record else None,
             'traditions': record['Traditions'] if 'Traditions' in record else None,
             'genre': record['Genre'] if 'Genre' in record else None,
+            'panditya_str': panditya_str,
+            'panditya_url': panditya_url,
         })
     sorted_metadata_subset = sorted(metadata_subset, key=lambda x: custom_sort_key(x['title']))
     return sorted_metadata_subset
