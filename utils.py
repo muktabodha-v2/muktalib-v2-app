@@ -259,6 +259,14 @@ def get_genre_counts(custom_metadata):
     return sorted_counts
 
 
+def load_library_description(file_path="static/data/text_data/library_description.json"):
+    if not os.path.exists(file_path):
+        return {}
+    with open(file_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+        return data.get("Muktabodha Digital Library", "")
+
+
 METADATA_FIELDS_TO_INCLUDE = [
     'Catalog number',
     'Uniform title',

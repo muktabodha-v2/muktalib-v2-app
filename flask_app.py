@@ -16,7 +16,7 @@ from utils import (
     get_geolocation, log_download,
     load_metadata, get_custom_metadata_subset, get_normalized_filename,
     combine,
-    get_tradition_counts, load_priority_traditions, load_tradition_descriptions,
+    get_tradition_counts, load_priority_traditions, load_tradition_descriptions, load_library_description,
     load_genre_descriptions, get_genres, get_genre_counts,
     process_and_export_metadata,
 )
@@ -30,6 +30,7 @@ BUNDLE_VERSION = find_bundle_version()
 PRIORITY_TRADITIONS = load_priority_traditions()
 TRADITION_DESCRIPTIONS = load_tradition_descriptions()
 GENRE_DESCRIPTIONS = load_genre_descriptions()
+LIBRARY_DESCRIPTION = load_library_description()
 tradition_counts = get_tradition_counts(CUSTOM_METADATA)
 genre_counts = get_genre_counts(CUSTOM_METADATA)
 GENRES = get_genres(CUSTOM_METADATA)
@@ -287,6 +288,7 @@ def index(**kwargs):
         genre_descriptions=GENRE_DESCRIPTIONS,
         genres=GENRES,
         genre_counts=genre_counts,
+        library_description=LIBRARY_DESCRIPTION,
     )
 
 
