@@ -372,31 +372,46 @@
             introductionContent.classList.add('description-collapsed');
         }
 
+        function findCaseInsensitiveKey(obj, key) {
+            if (!key) return undefined;
+            const lowerKey = key.toLowerCase();
+            for (const objKey in obj) {
+                if (objKey.toLowerCase() === lowerKey) {
+                    return objKey;
+                }
+            }
+            return undefined;
+        }
+
         function updateIntroduction(clickedType) {
             let description, type, name;
 
             // Determine which description to show based on the last clicked filter
             if (clickedType === 'tradition' && currentTradition !== 'All') {
-                description = traditionDescriptions[currentTradition];
+                const traditionKey = findCaseInsensitiveKey(traditionDescriptions, currentTradition);
+                description = traditionKey ? traditionDescriptions[traditionKey] : null;
                 type = 'Tradition';
-                name = currentTradition;
+                name = traditionKey || currentTradition;
                 displayDescription(description, type, name);
             } else if (clickedType === 'genre' && currentGenre !== 'All') {
-                description = genreDescriptions[currentGenre];
+                const genreKey = findCaseInsensitiveKey(genreDescriptions, currentGenre);
+                description = genreKey ? genreDescriptions[genreKey] : null;
                 type = 'Genre';
-                name = currentGenre;
+                name = genreKey || currentGenre;
                 displayDescription(description, type, name);
             } else {
                 // Fallback for 'show-all' or if the clicked filter was cleared
                 if (currentTradition !== 'All') {
-                    description = traditionDescriptions[currentTradition];
+                    const traditionKey = findCaseInsensitiveKey(traditionDescriptions, currentTradition);
+                    description = traditionKey ? traditionDescriptions[traditionKey] : null;
                     type = 'Tradition';
-                    name = currentTradition;
+                    name = traditionKey || currentTradition;
                     displayDescription(description, type, name);
                 } else if (currentGenre !== 'All') {
-                    description = genreDescriptions[currentGenre];
+                    const genreKey = findCaseInsensitiveKey(genreDescriptions, currentGenre);
+                    description = genreKey ? genreDescriptions[genreKey] : null;
                     type = 'Genre';
-                    name = currentGenre;
+                    name = genreKey || currentGenre;
                     displayDescription(description, type, name);
                 } else {
                     displayDescription(libraryDescription, null, null);
