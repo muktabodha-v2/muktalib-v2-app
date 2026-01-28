@@ -12,13 +12,10 @@
     <script>
         const traditionDescriptions = {{ tradition_descriptions | tojson }};
         const genreDescriptions = {{ genre_descriptions | tojson }};
+        const libraryDescription = {{ library_description | tojson }};
     </script>
 
-    <div id="original-introduction" style="display: none;">
-        <p>
-            This collection includes works of Śaiva literature from Kashmir and beyond, as well as texts of the Vīraśaiva, Pāñcarātra, Śrīvidyā, Śākta, and Nātha traditions. It also includes a growing selection of texts on Yoga.
-        </p>
-    </div>
+
 
     {% include 'components/sidenav.html' %}
 
@@ -35,11 +32,7 @@
             <div id="description-toggle" class="description-toggle" style="display: none;">
                 <span>Show full description</span>
             </div>
-            <div id="introduction-content">
-                <p>
-                    This collection includes works of Śaiva literature from Kashmir and beyond, as well as texts of the Vīraśaiva, Pāñcarātra, Śrīvidyā, Śākta, and Nātha traditions. It also includes a growing selection of texts on Yoga.
-                </p>
-            </div>
+            <div id="introduction-content"></div>
         </div>
 
         <div id="e-texts">
@@ -142,7 +135,7 @@
             <h2>Technical</h2>
             <p>Web app: v{{ app_version }}</p>
             <p>Data updated: {{ data_version }}</p>
-            <p>Bundle version: {{ bundle_version }}</p>
+<!--            <p>Data repo code version: {{ data_repo_code_version }}</p>-->
 
         </div>
 
@@ -252,7 +245,7 @@
         const introductionHeader = document.getElementById('introduction-header');
         const introductionContent = document.getElementById('introduction-content');
         const descriptionToggle = document.getElementById('description-toggle');
-        const originalIntroduction = document.getElementById('original-introduction').innerHTML;
+
         const totalItems = document.getElementById('show-all-traditions').dataset.count;
 
         let currentTradition = 'All';
@@ -353,19 +346,44 @@
             introductionHeader.textContent = type ? `${type} Description: ${name}` : 'Introduction';
             introductionDiv.classList.remove('open'); // Reset to collapsed state
 
-            if (fullDescription && fullDescription.length > 350) { // Truncation length
-                const truncatedDescription = fullDescription.substring(0, 350) + "...";
-                introductionContent.innerHTML = `<p>${truncatedDescription}</p>`;
+            let contentToDisplay;
+            // Ensure fullDescription is a string for consistent handling, or null/undefined
+            const descriptionString = typeof fullDescription === 'string' ? fullDescription : '';
+
+            const isHtml = descriptionString && (/^\s*<[^>]+>/.test(descriptionString) || /&[a-z]+;/i.test(descriptionString));
+
+            if (descriptionString && descriptionString.length > 350) { // Truncation length
+                if (isHtml) {
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = descriptionString;
+                    const truncatedText = tempDiv.textContent.substring(0, 350) + "...";
+                    contentToDisplay = `<p>${truncatedText}</p>`;
+                } else {
+                    const truncatedDescription = descriptionString.substring(0, 350) + "...";
+                    contentToDisplay = `<p>${truncatedDescription}</p>`;
+                }
                 descriptionToggle.style.display = 'flex';
                 descriptionToggle.querySelector('span').textContent = 'Show full description';
-            } else if (fullDescription) {
-                introductionContent.innerHTML = `<p>${fullDescription}</p>`;
+            } else if (descriptionString) { // If it's a non-empty string
+                contentToDisplay = isHtml ? descriptionString : `<p>${descriptionString}</p>`;
                 descriptionToggle.style.display = 'none';
-            } else {
-                introductionContent.innerHTML = `<p>No description available.</p>`;
+            } else { // If it's an empty string or was not a string
+                contentToDisplay = `<p>No description available.</p>`;
                 descriptionToggle.style.display = 'none';
             }
+            introductionContent.innerHTML = contentToDisplay;
             introductionContent.classList.add('description-collapsed');
+        }
+
+        function findCaseInsensitiveKey(obj, key) {
+            if (!key) return undefined;
+            const lowerKey = key.toLowerCase();
+            for (const objKey in obj) {
+                if (objKey.toLowerCase() === lowerKey) {
+                    return objKey;
+                }
+            }
+            return undefined;
         }
 
         function updateIntroduction(clickedType) {
@@ -373,39 +391,41 @@
 
             // Determine which description to show based on the last clicked filter
             if (clickedType === 'tradition' && currentTradition !== 'All') {
-                description = traditionDescriptions[currentTradition];
+                const traditionKey = findCaseInsensitiveKey(traditionDescriptions, currentTradition);
+                description = traditionKey ? traditionDescriptions[traditionKey] : null;
                 type = 'Tradition';
-                name = currentTradition;
+                name = traditionKey || currentTradition;
                 displayDescription(description, type, name);
             } else if (clickedType === 'genre' && currentGenre !== 'All') {
-                description = genreDescriptions[currentGenre];
+                const genreKey = findCaseInsensitiveKey(genreDescriptions, currentGenre);
+                description = genreKey ? genreDescriptions[genreKey] : null;
                 type = 'Genre';
-                name = currentGenre;
+                name = genreKey || currentGenre;
                 displayDescription(description, type, name);
             } else {
                 // Fallback for 'show-all' or if the clicked filter was cleared
                 if (currentTradition !== 'All') {
-                    description = traditionDescriptions[currentTradition];
+                    const traditionKey = findCaseInsensitiveKey(traditionDescriptions, currentTradition);
+                    description = traditionKey ? traditionDescriptions[traditionKey] : null;
                     type = 'Tradition';
-                    name = currentTradition;
+                    name = traditionKey || currentTradition;
                     displayDescription(description, type, name);
                 } else if (currentGenre !== 'All') {
-                    description = genreDescriptions[currentGenre];
+                    const genreKey = findCaseInsensitiveKey(genreDescriptions, currentGenre);
+                    description = genreKey ? genreDescriptions[genreKey] : null;
                     type = 'Genre';
-                    name = currentGenre;
+                    name = genreKey || currentGenre;
                     displayDescription(description, type, name);
                 } else {
-                    introductionHeader.textContent = 'Introduction';
-                    introductionContent.innerHTML = originalIntroduction;
-                    introductionContent.classList.remove('description-collapsed');
-                    introductionDiv.classList.remove('open');
-                    descriptionToggle.style.display = 'none';
+                    displayDescription(libraryDescription, null, null);
                 }
             }
         }
 
         // Set initial E-Texts header count
         eTextsHeader.textContent = `E-Texts (All: ${totalItems})`
+        // Initialize the introduction display with the library description
+        displayDescription(libraryDescription, null, null);
 
         document.querySelectorAll('.tradition-link').forEach(link => {
             link.addEventListener('click', function(event) {
@@ -442,14 +462,26 @@
         descriptionToggle.addEventListener('click', function() {
             const isOpening = !introductionDiv.classList.contains('open');
             const toggleText = descriptionToggle.querySelector('span');
+            const fullDescription = introductionContent.dataset.fullDescription;
+            const descriptionString = typeof fullDescription === 'string' ? fullDescription : ''; // Ensure it's a string
+
+            const isHtml = descriptionString && (/^\s*<[^>]+>/.test(descriptionString) || /&[a-z]+;/i.test(descriptionString));
+
+
             if (isOpening) {
-                introductionContent.innerHTML = `<p>${introductionContent.dataset.fullDescription}</p>`;
+                introductionContent.innerHTML = isHtml ? descriptionString : `<p>${descriptionString}</p>`;
                 toggleText.textContent = 'Hide full description';
             } else {
-                const fullDescription = introductionContent.dataset.fullDescription;
-                if (fullDescription.length > 350) {
-                    const truncatedDescription = fullDescription.substring(0, 350) + "...";
-                    introductionContent.innerHTML = `<p>${truncatedDescription}</p>`;
+                if (descriptionString.length > 350) {
+                    if (isHtml) {
+                        const tempDiv = document.createElement('div');
+                        tempDiv.innerHTML = descriptionString;
+                        const truncatedText = tempDiv.textContent.substring(0, 350) + "...";
+                        introductionContent.innerHTML = `<p>${truncatedText}</p>`;
+                    } else {
+                        const truncatedDescription = descriptionString.substring(0, 350) + "...";
+                        introductionContent.innerHTML = `<p>${truncatedDescription}</p>`;
+                    }
                 }
                 toggleText.textContent = 'Show full description';
             }

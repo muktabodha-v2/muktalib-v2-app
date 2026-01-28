@@ -35,11 +35,11 @@ def find_data_version():
                 return line.split('=')[1].strip().replace("'", "").replace('"', '')
 
 
-def find_bundle_version():
+def find_data_repo_code_version():
     data_version_filepath = './static/data/text_data/VERSION'
     with open(data_version_filepath, 'r', encoding='utf8') as file:
         for line in file:
-            if line.startswith('__bundle_version__'):
+            if line.startswith('__data_repo_code_version__'):
                 return line.split('=')[1].strip().replace("'", "").replace('"', '')
 
 
@@ -227,14 +227,14 @@ def load_priority_traditions(file_path="static/data/text_data/priority_tradition
         return [line.strip() for line in f if line.strip()]
 
 
-def load_tradition_descriptions(file_path="static/data/text_data/tradition_descriptions.json"):
+def load_tradition_descriptions(file_path="static/data/text_data/descriptions/tradition_descriptions.json"):
     if not os.path.exists(file_path):
         return {}
     with open(file_path, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
-def load_genre_descriptions(file_path="static/data/text_data/genre_descriptions.json"):
+def load_genre_descriptions(file_path="static/data/text_data/descriptions/genre_descriptions.json"):
     if not os.path.exists(file_path):
         return {}
     with open(file_path, "r", encoding="utf-8") as f:
@@ -257,6 +257,13 @@ def get_genre_counts(custom_metadata):
     # Sort by count descending
     sorted_counts = sorted(genre_counts.items(), key=lambda item: item[1], reverse=True)
     return sorted_counts
+
+
+def load_library_description(file_path="static/data/text_data/descriptions/library_description.json"):
+    if not os.path.exists(file_path):
+        return {}
+    with open(file_path, "r", encoding="utf-8") as f:
+        return json.load(f)
 
 
 METADATA_FIELDS_TO_INCLUDE = [
