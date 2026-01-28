@@ -12,13 +12,10 @@
     <script>
         const traditionDescriptions = {{ tradition_descriptions | tojson }};
         const genreDescriptions = {{ genre_descriptions | tojson }};
+        const libraryDescription = {{ library_description | tojson }};
     </script>
 
-    <div id="original-introduction" style="display: none;">
-        <p>
-            {{ library_description|safe }}
-        </p>
-    </div>
+
 
     {% include 'components/sidenav.html' %}
 
@@ -35,11 +32,7 @@
             <div id="description-toggle" class="description-toggle" style="display: none;">
                 <span>Show full description</span>
             </div>
-            <div id="introduction-content">
-                <p>
-                    {{ library_description|safe }}
-                </p>
-            </div>
+            <div id="introduction-content"></div>
         </div>
 
         <div id="e-texts">
@@ -252,7 +245,7 @@
         const introductionHeader = document.getElementById('introduction-header');
         const introductionContent = document.getElementById('introduction-content');
         const descriptionToggle = document.getElementById('description-toggle');
-        const originalIntroduction = document.getElementById('original-introduction').innerHTML;
+
         const totalItems = document.getElementById('show-all-traditions').dataset.count;
 
         let currentTradition = 'All';
@@ -353,18 +346,29 @@
             introductionHeader.textContent = type ? `${type} Description: ${name}` : 'Introduction';
             introductionDiv.classList.remove('open'); // Reset to collapsed state
 
+            let contentToDisplay;
+            const isHtml = fullDescription && (/^\s*<[^>]+>/.test(fullDescription) || /&[a-z]+;/i.test(fullDescription));
+
             if (fullDescription && fullDescription.length > 350) { // Truncation length
-                const truncatedDescription = fullDescription.substring(0, 350) + "...";
-                introductionContent.innerHTML = `<p>${truncatedDescription}</p>`;
+                if (isHtml) {
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = fullDescription;
+                    const truncatedText = tempDiv.textContent.substring(0, 350) + "...";
+                    contentToDisplay = `<p>${truncatedText}</p>`;
+                } else {
+                    const truncatedDescription = fullDescription.substring(0, 350) + "...";
+                    contentToDisplay = `<p>${truncatedDescription}</p>`;
+                }
                 descriptionToggle.style.display = 'flex';
                 descriptionToggle.querySelector('span').textContent = 'Show full description';
             } else if (fullDescription) {
-                introductionContent.innerHTML = `<p>${fullDescription}</p>`;
+                contentToDisplay = isHtml ? fullDescription : `<p>${fullDescription}</p>`;
                 descriptionToggle.style.display = 'none';
             } else {
-                introductionContent.innerHTML = `<p>No description available.</p>`;
+                contentToDisplay = `<p>No description available.</p>`;
                 descriptionToggle.style.display = 'none';
             }
+            introductionContent.innerHTML = contentToDisplay;
             introductionContent.classList.add('description-collapsed');
         }
 
@@ -395,17 +399,15 @@
                     name = currentGenre;
                     displayDescription(description, type, name);
                 } else {
-                    introductionHeader.textContent = 'Introduction';
-                    introductionContent.innerHTML = originalIntroduction;
-                    introductionContent.classList.remove('description-collapsed');
-                    introductionDiv.classList.remove('open');
-                    descriptionToggle.style.display = 'none';
+                    displayDescription(libraryDescription, null, null);
                 }
             }
         }
 
         // Set initial E-Texts header count
         eTextsHeader.textContent = `E-Texts (All: ${totalItems})`
+        // Initialize the introduction display with the library description
+        displayDescription(libraryDescription, null, null);
 
         document.querySelectorAll('.tradition-link').forEach(link => {
             link.addEventListener('click', function(event) {
@@ -442,14 +444,24 @@
         descriptionToggle.addEventListener('click', function() {
             const isOpening = !introductionDiv.classList.contains('open');
             const toggleText = descriptionToggle.querySelector('span');
+            const fullDescription = introductionContent.dataset.fullDescription;
+            const isHtml = fullDescription && (/^\s*<[^>]+>/.test(fullDescription) || /&[a-z]+;/i.test(fullDescription));
+
+
             if (isOpening) {
-                introductionContent.innerHTML = `<p>${introductionContent.dataset.fullDescription}</p>`;
+                introductionContent.innerHTML = isHtml ? fullDescription : `<p>${fullDescription}</p>`;
                 toggleText.textContent = 'Hide full description';
             } else {
-                const fullDescription = introductionContent.dataset.fullDescription;
                 if (fullDescription.length > 350) {
-                    const truncatedDescription = fullDescription.substring(0, 350) + "...";
-                    introductionContent.innerHTML = `<p>${truncatedDescription}</p>`;
+                    if (isHtml) {
+                        const tempDiv = document.createElement('div');
+                        tempDiv.innerHTML = fullDescription;
+                        const truncatedText = tempDiv.textContent.substring(0, 350) + "...";
+                        introductionContent.innerHTML = `<p>${truncatedText}</p>`;
+                    } else {
+                        const truncatedDescription = fullDescription.substring(0, 350) + "...";
+                        introductionContent.innerHTML = `<p>${truncatedDescription}</p>`;
+                    }
                 }
                 toggleText.textContent = 'Show full description';
             }
