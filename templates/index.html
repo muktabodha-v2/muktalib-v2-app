@@ -347,24 +347,27 @@
             introductionDiv.classList.remove('open'); // Reset to collapsed state
 
             let contentToDisplay;
-            const isHtml = fullDescription && (/^\s*<[^>]+>/.test(fullDescription) || /&[a-z]+;/i.test(fullDescription));
+            // Ensure fullDescription is a string for consistent handling, or null/undefined
+            const descriptionString = typeof fullDescription === 'string' ? fullDescription : '';
 
-            if (fullDescription && fullDescription.length > 350) { // Truncation length
+            const isHtml = descriptionString && (/^\s*<[^>]+>/.test(descriptionString) || /&[a-z]+;/i.test(descriptionString));
+
+            if (descriptionString && descriptionString.length > 350) { // Truncation length
                 if (isHtml) {
                     const tempDiv = document.createElement('div');
-                    tempDiv.innerHTML = fullDescription;
+                    tempDiv.innerHTML = descriptionString;
                     const truncatedText = tempDiv.textContent.substring(0, 350) + "...";
                     contentToDisplay = `<p>${truncatedText}</p>`;
                 } else {
-                    const truncatedDescription = fullDescription.substring(0, 350) + "...";
+                    const truncatedDescription = descriptionString.substring(0, 350) + "...";
                     contentToDisplay = `<p>${truncatedDescription}</p>`;
                 }
                 descriptionToggle.style.display = 'flex';
                 descriptionToggle.querySelector('span').textContent = 'Show full description';
-            } else if (fullDescription) {
-                contentToDisplay = isHtml ? fullDescription : `<p>${fullDescription}</p>`;
+            } else if (descriptionString) { // If it's a non-empty string
+                contentToDisplay = isHtml ? descriptionString : `<p>${descriptionString}</p>`;
                 descriptionToggle.style.display = 'none';
-            } else {
+            } else { // If it's an empty string or was not a string
                 contentToDisplay = `<p>No description available.</p>`;
                 descriptionToggle.style.display = 'none';
             }
@@ -460,21 +463,23 @@
             const isOpening = !introductionDiv.classList.contains('open');
             const toggleText = descriptionToggle.querySelector('span');
             const fullDescription = introductionContent.dataset.fullDescription;
-            const isHtml = fullDescription && (/^\s*<[^>]+>/.test(fullDescription) || /&[a-z]+;/i.test(fullDescription));
+            const descriptionString = typeof fullDescription === 'string' ? fullDescription : ''; // Ensure it's a string
+
+            const isHtml = descriptionString && (/^\s*<[^>]+>/.test(descriptionString) || /&[a-z]+;/i.test(descriptionString));
 
 
             if (isOpening) {
-                introductionContent.innerHTML = isHtml ? fullDescription : `<p>${fullDescription}</p>`;
+                introductionContent.innerHTML = isHtml ? descriptionString : `<p>${descriptionString}</p>`;
                 toggleText.textContent = 'Hide full description';
             } else {
-                if (fullDescription.length > 350) {
+                if (descriptionString.length > 350) {
                     if (isHtml) {
                         const tempDiv = document.createElement('div');
-                        tempDiv.innerHTML = fullDescription;
+                        tempDiv.innerHTML = descriptionString;
                         const truncatedText = tempDiv.textContent.substring(0, 350) + "...";
                         introductionContent.innerHTML = `<p>${truncatedText}</p>`;
                     } else {
-                        const truncatedDescription = fullDescription.substring(0, 350) + "...";
+                        const truncatedDescription = descriptionString.substring(0, 350) + "...";
                         introductionContent.innerHTML = `<p>${truncatedDescription}</p>`;
                     }
                 }
