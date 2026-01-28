@@ -288,7 +288,7 @@ def index(**kwargs):
         genre_descriptions=GENRE_DESCRIPTIONS,
         genres=GENRES,
         genre_counts=genre_counts,
-        library_description=LIBRARY_DESCRIPTION,
+        library_description=LIBRARY_DESCRIPTION.get("Muktabodha Digital Library", ""),
     )
 
 
