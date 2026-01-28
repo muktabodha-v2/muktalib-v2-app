@@ -227,14 +227,14 @@ def load_priority_traditions(file_path="static/data/text_data/priority_tradition
         return [line.strip() for line in f if line.strip()]
 
 
-def load_tradition_descriptions(file_path="static/data/text_data/tradition_descriptions.json"):
+def load_tradition_descriptions(file_path="static/data/descriptions/tradition_descriptions.json"):
     if not os.path.exists(file_path):
         return {}
     with open(file_path, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
-def load_genre_descriptions(file_path="static/data/text_data/genre_descriptions.json"):
+def load_genre_descriptions(file_path="static/data/descriptions/genre_descriptions.json"):
     if not os.path.exists(file_path):
         return {}
     with open(file_path, "r", encoding="utf-8") as f:
@@ -259,7 +259,7 @@ def get_genre_counts(custom_metadata):
     return sorted_counts
 
 
-def load_library_description(file_path="static/data/text_data/library_description.json"):
+def load_library_description(file_path="static/data/descriptions/library_description.json"):
     if not os.path.exists(file_path):
         return {}
     with open(file_path, "r", encoding="utf-8") as f:
