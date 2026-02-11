@@ -243,6 +243,8 @@ hr {
 }
 
 .description-toggle span {
+    display: inline-block;
+    min-width: 10em;
     margin-right: 0.5em;
 }
 
