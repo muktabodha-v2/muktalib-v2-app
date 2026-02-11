@@ -17,6 +17,8 @@
 
 
 
+    <div class="sidenav-overlay" id="sidenav-overlay"></div>
+
     {% include 'components/sidenav.html' %}
 
     <div id="top" class="header">
@@ -25,6 +27,11 @@
         </a>
         <h1 class="header-subtitle">Digital Library</h1>
     </div>
+
+    <button class="burger-menu" id="burger-menu" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+        <span class="burger-label">Menu</span>
+    </button>
 
     <div class="main">
 
@@ -831,12 +838,44 @@
             }
         });
 
-        // Description type pill toggle
-        descPillTradition.addEventListener('click', function() {
-            if (activeDescType !== 'tradition') showDescriptionForType('tradition');
+        // Burger menu toggle
+        const burger = document.getElementById('burger-menu');
+        const sidenav = document.querySelector('.sidenav');
+        const overlay = document.getElementById('sidenav-overlay');
+
+        function toggleMenu() {
+            sidenav.classList.toggle('open');
+            burger.classList.toggle('open');
+            overlay.classList.toggle('open');
+        }
+
+        burger.addEventListener('click', toggleMenu);
+        overlay.addEventListener('click', toggleMenu);
+
+        // Auto-close menu for non-filter nav links (on mobile)
+        sidenav.querySelectorAll('a[href^="#"]').forEach(link => {
+            // Skip filter links (tradition, genre, show-all)
+            if (link.classList.contains('tradition-link') ||
+                link.classList.contains('genre-link') ||
+                link.id === 'show-all-traditions' ||
+                link.id === 'show-all-genres' ||
+                link.id === 'more-traditions-link' ||
+                link.classList.contains('toggle-caret')) {
+                return;
+            }
+            link.addEventListener('click', function() {
+                if (window.innerWidth <= 800 && sidenav.classList.contains('open')) {
+                    toggleMenu();
+                }
+            });
         });
-        descPillGenre.addEventListener('click', function() {
-            if (activeDescType !== 'genre') showDescriptionForType('genre');
+        // Also close for the external muktabodha.org link
+        sidenav.querySelectorAll('a[href^="http"]').forEach(link => {
+            link.addEventListener('click', function() {
+                if (window.innerWidth <= 800 && sidenav.classList.contains('open')) {
+                    toggleMenu();
+                }
+            });
         });
     });
 </script>

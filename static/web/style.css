@@ -338,46 +338,127 @@ hr {
     white-space: normal;
 }
 
+/* ---- Burger menu (hidden on desktop) ---- */
+.burger-menu {
+    display: none;
+}
+
+.burger-label {
+    display: none;
+}
+
+.sidenav-overlay {
+    display: none;
+}
+
 /* ---- Responsive Design ---- */
 @media only screen and (max-width: 800px) {
-    #content {
+    .burger-menu {
         display: flex;
-        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        margin-left: 15px;
+        background: #f7f4ee;
+        border: 1px solid #e0b568;
+        border-radius: 4px;
+        padding: 10px 14px;
+        cursor: pointer;
+        font-family: "Cabin", sans-serif;
+        font-weight: 600;
+        font-size: 15px;
+        color: #4B0082;
+    }
+
+    .burger-menu span.burger-label {
+        display: inline;
+    }
+
+    .burger-menu span:not(.burger-label) {
+        display: block;
+        width: 18px;
+        height: 2px;
+        background-color: #4B0082;
+        transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .burger-menu.open span:not(.burger-label):nth-child(1) {
+        transform: translateY(7px) rotate(45deg);
+    }
+
+    .burger-menu.open span:not(.burger-label):nth-child(2) {
+        opacity: 0;
+    }
+
+    .burger-menu.open span:not(.burger-label):nth-child(3) {
+        transform: translateY(-7px) rotate(-45deg);
+    }
+
+    .sidenav-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.3);
+        z-index: 999;
+    }
+
+    .sidenav-overlay.open {
+        display: block;
     }
 
     .sidenav {
-        order: 2;
-        width: 100%;
-        height: auto;
-        position: static;
-        padding: 10px;
-        border-right: none;
-        border-bottom: 1px solid #e8e8e8;
+        position: fixed;
+        left: -300px;
+        top: 0;
+        width: 280px;
+        height: 100%;
+        z-index: 1000;
+        transition: left 0.3s ease;
+        padding-top: 20px;
+        border-right: 1px solid #e0b568;
     }
 
-    .header {
-        order: 1;
-        margin-left: 0;
+    .sidenav.open {
+        left: 0;
     }
 
-    .main {
-        order: 3;
-        margin-left: 0;
-        padding: 10px;
+    .sidenav-logo {
+        padding: 10px 40px 15px;
     }
 
-    .header img {
-        max-width: 80%;
+    .sidenav-logo img {
+        width: 120px;
     }
 
     .sidenav a {
-        font-size: 15px;
-        padding: 8px;
-        text-align: center;
+        font-size: 16px;
+        padding: 10px 20px;
+        text-align: left;
+    }
+
+    .header {
+        margin-left: 0;
+        padding: 10px 15px 5px;
+    }
+
+    .header img {
+        max-width: 85%;
+    }
+
+    .header-subtitle {
+        font-size: 1.6rem;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 10px 15px 30px;
     }
 
     ul {
-        padding-left: 20px;
+        padding-left: 0;
     }
 
     .cross-filter-tooltip {
