@@ -1,4 +1,24 @@
-/* Sidebar */
+/* ========================================
+   Muktabodha E-Text Library v2
+   Visual styling aligned with muktabodha.org
+   ======================================== */
+
+/* Google Fonts matching muktabodha.org */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Upright:wght@400;500;600;700&family=Cormorant+SC:wght@400;500&family=Cabin:wght@400;500;600&family=Martel+Sans:wght@300;400;600;700&display=swap');
+
+/* ---- Base ---- */
+body {
+    margin: 0;
+    padding: 0;
+    background-color: #ffffff;
+    color: #252b29;
+    font-family: "Martel Sans", sans-serif;
+    font-weight: 600;
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+/* ---- Sidebar ---- */
 .sidenav {
     width: 280px;
     position: fixed;
@@ -6,21 +26,57 @@
     box-sizing: border-box;
     top: 0;
     left: 0;
-    background-color: #FAF3DD;
-    padding-top: 200px;
-    color: #2F4F4F;
-    font-size: 1em;
+    background-color: #f7f4ee;
+    padding-top: 20px;
+    color: #252b29;
+    font-family: "Cabin", sans-serif;
+    font-size: 17px;
+    font-weight: 600;
     overflow-y: auto;
+    border-right: 1px solid #e0b568;
 }
 
-/* Header and logo */
+.sidenav-logo {
+    display: block;
+    padding: 15px 40px 20px;
+    text-align: center;
+}
+
+.sidenav-logo:hover {
+    background-color: transparent;
+}
+
+.sidenav-logo img {
+    width: 180px;
+    height: auto;
+}
+
+.sidenav a,
+ul li a {
+    font-size: 17px;
+    font-family: "Cabin", sans-serif;
+    font-weight: 600;
+    color: #4B0082;
+    text-decoration: none;
+    display: block;
+    padding: 10px 20px;
+    letter-spacing: 0.03em;
+}
+
+.sidenav a:hover,
+ul li a:hover {
+    color: #2F4F4F;
+    background-color: rgba(224, 181, 93, 0.25);
+}
+
+/* ---- Header and logo ---- */
 .header {
     max-width: 1000px;
-    background-color: #2F4F4F;
-    padding: 15px;
+    background-color: #ffffff;
+    padding: 10px 15px 5px;
     margin-left: 300px;
-    color: #ffffff;
     text-align: center;
+    border-bottom: 2px solid #e0b568;
 }
 
 .header img {
@@ -30,21 +86,44 @@
     margin: 0 auto;
 }
 
-/* Main content */
+.header-subtitle {
+    font-family: "Cormorant Upright", serif;
+    font-weight: 500;
+    font-style: italic;
+    color: #05533e;
+    font-size: 2.4rem;
+    letter-spacing: 0.05em;
+    margin: 0 0 0.2rem;
+}
+
+/* ---- Main content ---- */
 .main {
     max-width: 800px;
     margin-left: 300px;
-    padding: 40px;
-    font-size: 1.1em;
-    color: #2F4F4F;
+    padding: 15px 40px 40px;
+    font-size: 1.05em;
+    color: #252b29;
+    font-family: "Martel Sans", sans-serif;
+    line-height: 1.7;
 }
 
-/* Links */
+/* ---- Headings ---- */
+h2 {
+    font-family: "Cormorant Upright", serif;
+    font-weight: 700;
+    color: #05533e;
+    font-size: 2rem;
+    letter-spacing: 0.003em;
+    margin-top: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+/* ---- Links ---- */
 ul {
     list-style: none;
     padding-left: 0;
     font-size: 1em;
-    color: #2F4F4F;
+    color: #252b29;
 }
 
 ul li a {
@@ -58,22 +137,48 @@ ul li a:hover {
     color: #2F4F4F;
 }
 
-.sidenav a,
-ul li a {
-    font-size: 1.1em;
-    color: #4B0082;
+.main-link {
+    display: inline-block;
+    vertical-align: middle;
     text-decoration: none;
-    display: block;
-    padding: 10px;
+    padding: 5px 0;
+    color: #4B0082;
+    white-space: nowrap;
+    margin-right: 0.5rem;
+    font-family: "Martel Sans", sans-serif;
 }
 
-.sidenav a:hover,
-ul li a:hover {
+.main-link:hover {
     color: #2F4F4F;
-    background-color: #DAA520;
+    background-color: rgba(224, 181, 93, 0.25);
 }
 
-/* Disclosure triangles */
+/* ---- Paragraphs and body text ---- */
+.main p {
+    color: #252b29;
+    font-family: "Martel Sans", sans-serif;
+    line-height: 1.7;
+}
+
+.main p a {
+    color: #4B0082;
+    text-decoration: underline;
+    text-decoration-color: #e0b568;
+    text-underline-offset: 2px;
+    padding: 0;
+}
+
+.main p a:hover {
+    color: #2F4F4F;
+}
+
+hr {
+    border: none;
+    border-top: 1px solid #e0b568;
+    margin: 2.5rem 0;
+}
+
+/* ---- Disclosure triangles / file items ---- */
 .file-item {
     margin-bottom: 1rem;
 }
@@ -91,7 +196,7 @@ ul li a:hover {
     content: "\276F"; /* ❯ */
     display: inline-block;
     transition: transform 0.2s ease;
-    color: #4B0082;
+    color: #e0b568;
     margin-left: 1.0em;
 }
 
@@ -102,7 +207,7 @@ ul li a:hover {
 .sidenav-item > .extra-links {
     display: none;
     list-style: none;
-    padding-left: 1.5rem; /* Or as needed */
+    padding-left: 1.5rem;
 }
 
 .sidenav-item.open > .extra-links {
@@ -114,21 +219,7 @@ ul li a:hover {
     align-items: center;
 }
 
-.main-link {
-    display: inline-block;
-    vertical-align: middle;
-    text-decoration: none;
-    padding: 5px 0;
-    color: #4B0082;
-    white-space: nowrap;
-    margin-right: 0.5rem;
-}
-
-.main-link:hover {
-    color: #2F4F4F;
-    background-color: #DAA520;
-}
-
+/* ---- Description toggle ---- */
 .description-collapsed {
     max-height: 5.6em; /* 4 lines * 1.4 line-height */
     overflow: hidden;
@@ -140,12 +231,15 @@ ul li a:hover {
 }
 
 .description-toggle {
-    color: #2F4F4F; /* Match the main text color */
+    color: #4B0082;
     cursor: pointer;
     display: flex;
     align-items: center;
-    font-size: 1em;
+    font-size: 17px;
+    font-family: "Cabin", sans-serif;
+    font-weight: 600;
     margin-top: 0.5em;
+    letter-spacing: 0.03em;
 }
 
 .description-toggle span {
@@ -156,15 +250,14 @@ ul li a:hover {
     content: "\276F"; /* ❯ */
     display: inline-block;
     transition: transform 0.2s ease;
-    color: #2F4F4F; /* Match the text color */
+    color: #e0b568;
 }
 
 .expandable.open .description-toggle::after {
     transform: rotate(90deg);
 }
 
-
-
+/* ---- Toggle caret ---- */
 .toggle-caret {
     align-self: center;
     display: inline-flex;
@@ -178,7 +271,7 @@ ul li a:hover {
     content: "\276F"; /* ❯ */
     display: inline-block;
     transition: transform 0.2s ease;
-    color: #4B0082;
+    color: #e0b568;
     padding-left: 0.3em;
     margin-left: 0.8em;
 }
@@ -187,6 +280,7 @@ ul li a:hover {
     transform: rotate(90deg);
 }
 
+/* ---- Extra links (expanded content) ---- */
 .extra-links {
     display: none;
     padding-left: 1.5rem;
@@ -207,6 +301,8 @@ ul li a:hover {
     gap: 0.5rem;
     margin-top: 0.5rem;
     flex-wrap: wrap;
+    color: #252b29;
+    font-size: 17px;
 }
 
 .extra-links li a {
@@ -217,164 +313,32 @@ ul li a:hover {
     white-space: nowrap;
     color: #4B0082;
     text-decoration: none;
+    font-size: 17px;
+    border-bottom: 1px solid transparent;
 }
 
 .extra-links li a:hover {
     color: #2F4F4F;
-    background-color: #DAA520;
+    background-color: rgba(224, 181, 93, 0.25);
 }
 
 /* Reset display for li elements in sidenav extra-links */
 .sidenav .sidenav-item .extra-links li {
     display: block;
     margin-top: 0;
-    gap: 0; /* Reset gap */
-    flex-wrap: normal; /* Reset flex-wrap */
+    gap: 0;
+    flex-wrap: normal;
 }
 
 /* Style for the links inside */
 .sidenav .sidenav-item .extra-links li a {
     display: block;
-    padding: 5px 10px; /* Adjust padding */
+    padding: 5px 20px;
     max-width: none;
     white-space: normal;
 }
 
-/* Active filter highlight */
-.filter-active {
-    border-top: 3px solid #2F4F4F;
-    background-color: #EDE7CC;
-    font-weight: bold;
-}
-
-/* Pinned filter slot (visible when section is collapsed) */
-.pinned-filter-slot {
-    padding-left: 1.5rem;
-}
-
-.pinned-filter-slot a {
-    display: block;
-    padding: 5px 10px;
-    color: #4B0082;
-    text-decoration: none;
-    border-top: 3px solid #2F4F4F;
-    background-color: #EDE7CC;
-    font-weight: bold;
-    font-size: 1.1em;
-}
-
-.pinned-filter-slot a:hover {
-    color: #2F4F4F;
-    background-color: #DAA520;
-}
-
-/* Cross-filter popup */
-.cross-filter-popup {
-    position: fixed;
-    background: #FAF3DD;
-    border: 1px solid #2F4F4F;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-    z-index: 1000;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 10px;
-    border-radius: 4px;
-    white-space: nowrap;
-    font-size: 0.9em;
-}
-
-.cross-filter-popup span {
-    color: #2F4F4F;
-}
-
-.cross-filter-popup button {
-    background-color: #2F4F4F;
-    color: #fff;
-    border: none;
-    padding: 4px 12px;
-    border-radius: 3px;
-    cursor: pointer;
-    font-size: 0.9em;
-}
-
-.cross-filter-popup button:hover {
-    background-color: #3d6666;
-}
-
-/* Cross-filter tooltip */
-.cross-filter-tooltip {
-    position: fixed;
-    background: #333;
-    color: #fff;
-    padding: 4px 8px;
-    border-radius: 3px;
-    font-size: 0.8em;
-    white-space: nowrap;
-    pointer-events: none;
-    z-index: 1001;
-    opacity: 0;
-    transition: opacity 0.15s ease;
-}
-
-.cross-filter-tooltip.visible {
-    opacity: 1;
-}
-
-/* Description header row (h2 + optional pill toggle) */
-.description-header-row {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
-.description-header-row h2 {
-    margin-right: 0;
-    margin-bottom: 0;
-}
-
-/* Description type pill toggle */
-.desc-type-pills {
-    display: inline-flex;
-    border: 1px solid #2F4F4F;
-    border-radius: 4px;
-    overflow: hidden;
-    position: relative;
-    top: -2px;
-}
-
-.desc-pill {
-    padding: 8px 18px;
-    border: none;
-    background: #fff;
-    color: #2F4F4F;
-    font-size: 1em;
-    cursor: pointer;
-    transition: background-color 0.15s, color 0.15s;
-}
-
-.desc-pill + .desc-pill {
-    border-left: 1px solid #2F4F4F;
-}
-
-.desc-pill.active {
-    background-color: #2F4F4F;
-    color: #fff;
-}
-
-.desc-pill:hover:not(.active) {
-    background-color: #DAA520;
-}
-
-/* Prevent mobile long-press link preview on filter links */
-.tradition-link,
-.genre-link {
-    -webkit-touch-callout: none;
-    user-select: none;
-}
-
-/* Responsive Design */
+/* ---- Responsive Design ---- */
 @media only screen and (max-width: 800px) {
     #content {
         display: flex;
@@ -387,6 +351,8 @@ ul li a:hover {
         height: auto;
         position: static;
         padding: 10px;
+        border-right: none;
+        border-bottom: 1px solid #e8e8e8;
     }
 
     .header {
@@ -405,7 +371,7 @@ ul li a:hover {
     }
 
     .sidenav a {
-        font-size: 0.9em;
+        font-size: 15px;
         padding: 8px;
         text-align: center;
     }
