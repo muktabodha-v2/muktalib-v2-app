@@ -489,6 +489,10 @@ hr {
 
     .sidenav-logo img {
         width: 80px;
+        border: 1px solid #e0b568;
+        border-radius: 8px;
+        padding: 8px;
+        background: #ffffff;
     }
 
     .sidenav a {
