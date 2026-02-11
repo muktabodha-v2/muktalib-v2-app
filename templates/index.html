@@ -22,16 +22,17 @@
     {% include 'components/sidenav.html' %}
 
     <div id="top" class="header">
-        <a href="/">
-            <img src="{{ url_for('static', filename='web/logo_right.png') }}" alt="Muktabodha Indological Research Institute">
-        </a>
+        <div class="header-top-row">
+            <a href="/">
+                <img class="logo-desktop" src="{{ url_for('static', filename='web/logo_right.png') }}" alt="Muktabodha Indological Research Institute">
+                <img class="logo-mobile" src="{{ url_for('static', filename='web/logo.png') }}" alt="Muktabodha Indological Research Institute">
+            </a>
+            <button class="burger-menu" id="burger-menu" aria-label="Toggle navigation">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
         <h1 class="header-subtitle">Digital Library</h1>
     </div>
-
-    <button class="burger-menu" id="burger-menu" aria-label="Toggle navigation">
-        <span></span><span></span><span></span>
-        <span class="burger-label">Menu</span>
-    </button>
 
     <div class="main">
 

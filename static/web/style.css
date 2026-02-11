@@ -338,12 +338,22 @@ hr {
     white-space: normal;
 }
 
-/* ---- Burger menu (hidden on desktop) ---- */
-.burger-menu {
+/* ---- Logo variants ---- */
+.header .logo-mobile {
     display: none;
 }
 
-.burger-label {
+.header .logo-desktop {
+    display: block;
+}
+
+/* ---- Header top row (transparent on desktop) ---- */
+.header-top-row {
+    display: block;
+}
+
+/* ---- Burger menu (hidden on desktop) ---- */
+.burger-menu {
     display: none;
 }
 
@@ -353,47 +363,77 @@ hr {
 
 /* ---- Responsive Design ---- */
 @media only screen and (max-width: 800px) {
-    .burger-menu {
+    .header {
+        margin-left: 0;
+        padding: 10px 15px 5px;
+        text-align: center;
+    }
+
+    /* Top row: logo left, burger right */
+    .header-top-row {
         display: flex;
         align-items: center;
-        gap: 8px;
-        margin: 0;
-        margin-left: 15px;
-        background: #f7f4ee;
-        border: 1px solid #e0b568;
-        border-radius: 4px;
-        padding: 10px 14px;
-        cursor: pointer;
-        font-family: "Cabin", sans-serif;
-        font-weight: 600;
-        font-size: 15px;
-        color: #4B0082;
+        justify-content: space-between;
     }
 
-    .burger-menu span.burger-label {
-        display: inline;
+    .header-top-row > a {
+        flex: 1;
+        min-width: 0;
     }
 
-    .burger-menu span:not(.burger-label) {
+    .header img {
+        max-width: 85%;
+    }
+
+    .header-subtitle {
+        font-size: 1.6rem;
+    }
+
+    /* Swap logos: show full logo on mobile, hide text-only */
+    .header .logo-desktop {
+        display: none;
+    }
+
+    .header .logo-mobile {
         display: block;
-        width: 18px;
+    }
+
+    /* Burger: clean hamburger icon */
+    .burger-menu {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+        background: none;
+        border: none;
+        padding: 10px;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .burger-menu span {
+        display: block;
+        width: 24px;
         height: 2px;
-        background-color: #4B0082;
+        background-color: #05533e;
+        border-radius: 1px;
         transition: transform 0.3s ease, opacity 0.3s ease;
     }
 
-    .burger-menu.open span:not(.burger-label):nth-child(1) {
+    .burger-menu.open span:nth-child(1) {
         transform: translateY(7px) rotate(45deg);
     }
 
-    .burger-menu.open span:not(.burger-label):nth-child(2) {
+    .burger-menu.open span:nth-child(2) {
         opacity: 0;
     }
 
-    .burger-menu.open span:not(.burger-label):nth-child(3) {
+    .burger-menu.open span:nth-child(3) {
         transform: translateY(-7px) rotate(-45deg);
     }
 
+    /* Overlay */
     .sidenav-overlay {
         display: none;
         position: fixed;
@@ -409,6 +449,7 @@ hr {
         display: block;
     }
 
+    /* Sidenav slide-in */
     .sidenav {
         position: fixed;
         left: -300px;
@@ -417,7 +458,7 @@ hr {
         height: 100%;
         z-index: 1000;
         transition: left 0.3s ease;
-        padding-top: 20px;
+        padding-top: 15px;
         border-right: 1px solid #e0b568;
     }
 
@@ -426,30 +467,17 @@ hr {
     }
 
     .sidenav-logo {
-        padding: 10px 40px 15px;
+        padding: 5px 40px 10px;
     }
 
     .sidenav-logo img {
-        width: 120px;
+        width: 80px;
     }
 
     .sidenav a {
         font-size: 16px;
-        padding: 10px 20px;
+        padding: 8px 20px;
         text-align: left;
-    }
-
-    .header {
-        margin-left: 0;
-        padding: 10px 15px 5px;
-    }
-
-    .header img {
-        max-width: 85%;
-    }
-
-    .header-subtitle {
-        font-size: 1.6rem;
     }
 
     .main {
