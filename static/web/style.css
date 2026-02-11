@@ -302,6 +302,7 @@ hr {
 
 .file-item.open > .extra-links {
     max-height: 500px;
+    overflow: visible;
     transition: max-height 0.4s ease;
 }
 
@@ -314,7 +315,8 @@ hr {
     align-items: center;
     gap: 0.5rem;
     margin-top: 0.5rem;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    white-space: nowrap;
     color: #252b29;
     font-size: 17px;
 }
