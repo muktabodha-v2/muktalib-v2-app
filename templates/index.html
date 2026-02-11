@@ -517,33 +517,23 @@
             }
             descriptionDiv.classList.remove('open'); // Reset to collapsed state
 
-            let contentToDisplay;
             // Ensure fullDescription is a string for consistent handling, or null/undefined
             const descriptionString = typeof fullDescription === 'string' ? fullDescription : '';
-
             const isHtml = descriptionString && (/^\s*<[^>]+>/.test(descriptionString) || /&[a-z]+;/i.test(descriptionString));
 
-            if (descriptionString && descriptionString.length > 350) { // Truncation length
-                if (isHtml) {
-                    const tempDiv = document.createElement('div');
-                    tempDiv.innerHTML = descriptionString;
-                    const truncatedText = tempDiv.textContent.substring(0, 350) + "...";
-                    contentToDisplay = `<p>${truncatedText}</p>`;
-                } else {
-                    const truncatedDescription = descriptionString.substring(0, 350) + "...";
-                    contentToDisplay = `<p>${truncatedDescription}</p>`;
-                }
+            if (descriptionString && descriptionString.length > 350) {
+                // Always render full content; CSS max-height handles visual truncation
+                introductionContent.innerHTML = isHtml ? descriptionString : `<p>${descriptionString}</p>`;
                 descriptionToggle.style.display = 'flex';
                 descriptionToggle.querySelector('span').textContent = 'Show full description';
-            } else if (descriptionString) { // If it's a non-empty string
-                contentToDisplay = isHtml ? descriptionString : `<p>${descriptionString}</p>`;
+            } else if (descriptionString) {
+                introductionContent.innerHTML = isHtml ? descriptionString : `<p>${descriptionString}</p>`;
                 descriptionToggle.style.display = 'none';
-            } else { // If it's an empty string or was not a string
-                contentToDisplay = `<p>No description available.</p>`;
+            } else {
+                introductionContent.innerHTML = `<p>No description available.</p>`;
                 descriptionToggle.style.display = 'none';
             }
-            descriptionContent.innerHTML = contentToDisplay;
-            descriptionContent.classList.add('description-collapsed');
+            introductionContent.classList.add('description-collapsed');
         }
 
         function findCaseInsensitiveKey(obj, key) {
@@ -814,29 +804,7 @@
         descriptionToggle.addEventListener('click', function() {
             const isOpening = !descriptionDiv.classList.contains('open');
             const toggleText = descriptionToggle.querySelector('span');
-            const fullDescription = descriptionContent.dataset.fullDescription;
-            const descriptionString = typeof fullDescription === 'string' ? fullDescription : ''; // Ensure it's a string
-
-            const isHtml = descriptionString && (/^\s*<[^>]+>/.test(descriptionString) || /&[a-z]+;/i.test(descriptionString));
-
-
-            if (isOpening) {
-                descriptionContent.innerHTML = isHtml ? descriptionString : `<p>${descriptionString}</p>`;
-                toggleText.textContent = 'Hide full description';
-            } else {
-                if (descriptionString.length > 350) {
-                    if (isHtml) {
-                        const tempDiv = document.createElement('div');
-                        tempDiv.innerHTML = descriptionString;
-                        const truncatedText = tempDiv.textContent.substring(0, 350) + "...";
-                        descriptionContent.innerHTML = `<p>${truncatedText}</p>`;
-                    } else {
-                        const truncatedDescription = descriptionString.substring(0, 350) + "...";
-                        descriptionContent.innerHTML = `<p>${truncatedDescription}</p>`;
-                    }
-                }
-                toggleText.textContent = 'Show full description';
-            }
+            toggleText.textContent = isOpening ? 'Hide full description' : 'Show full description';
         });
 
         // Burger menu toggle

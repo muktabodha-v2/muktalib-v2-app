@@ -205,13 +205,17 @@ hr {
 }
 
 .sidenav-item > .extra-links {
-    display: none;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
     list-style: none;
     padding-left: 1.5rem;
+    margin: 0;
 }
 
 .sidenav-item.open > .extra-links {
-    display: block;
+    max-height: 800px;
+    transition: max-height 0.4s ease;
 }
 
 .link-and-caret {
@@ -224,10 +228,12 @@ hr {
     max-height: 5.6em; /* 4 lines * 1.4 line-height */
     overflow: hidden;
     position: relative;
+    transition: max-height 0.3s ease;
 }
 
 .expandable.open .description-collapsed {
-    max-height: none;
+    max-height: 50em;
+    transition: max-height 0.4s ease;
 }
 
 .description-toggle {
@@ -284,13 +290,17 @@ hr {
 
 /* ---- Extra links (expanded content) ---- */
 .extra-links {
-    display: none;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
     padding-left: 1.5rem;
     list-style: none;
+    margin: 0;
 }
 
 .file-item.open > .extra-links {
-    display: block !important;
+    max-height: 500px;
+    transition: max-height 0.4s ease;
 }
 
 .extra-links.no-indent {
