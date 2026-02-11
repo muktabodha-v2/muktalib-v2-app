@@ -170,6 +170,9 @@
 
     </div>
 </div>
+
+<button class="back-to-top" id="back-to-top" aria-label="Back to top"></button>
+
 <script>
     function downloadBundle(scheme) {
         const form = document.createElement('form');
@@ -845,6 +848,19 @@
                     toggleMenu();
                 }
             });
+        });
+
+        // Back-to-top button
+        const backToTop = document.getElementById('back-to-top');
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 400) {
+                backToTop.classList.add('visible');
+            } else {
+                backToTop.classList.remove('visible');
+            }
+        });
+        backToTop.addEventListener('click', function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         });
     });
 </script>

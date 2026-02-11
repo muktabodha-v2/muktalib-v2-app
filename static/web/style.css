@@ -350,6 +350,11 @@ hr {
     white-space: normal;
 }
 
+/* ---- Back to top (hidden on desktop) ---- */
+.back-to-top {
+    display: none;
+}
+
 /* ---- Logo variants ---- */
 .header .logo-mobile {
     display: none;
@@ -501,11 +506,36 @@ hr {
         padding-left: 0;
     }
 
-    .cross-filter-tooltip {
-        display: none;
+    /* Back to top: gold caret pointing up */
+    .back-to-top {
+        display: block;
+        position: fixed;
+        bottom: 20px;
+        right: 16px;
+        width: 52px;
+        height: 52px;
+        background: #f7f4ee;
+        border: 1px solid #e0b568;
+        border-radius: 10px;
+        cursor: pointer;
+        z-index: 900;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
     }
 
-    .pinned-filter-slot a {
+    .back-to-top::after {
+        content: "\276F"; /* ❯ */
+        display: block;
+        color: #e0b568;
+        font-size: 18px;
+        line-height: 1;
         text-align: center;
+        transform: rotate(-90deg);
+    }
+
+    .back-to-top.visible {
+        opacity: 1;
+        pointer-events: auto;
     }
 }
