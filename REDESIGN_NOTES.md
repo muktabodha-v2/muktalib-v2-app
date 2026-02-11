@@ -4,7 +4,8 @@
 Bring the Flask-based muktalib-v2-app visually in line with the muktabodha.org WordPress site, while keeping the same sidebar+content layout geometry.
 
 ## Design System (from muktabodha.org)
-- **Fonts**: Cormorant Upright (headings), Cabin (nav/UI), Martel Sans (body) — all via Google Fonts
+- **Fonts**: Cormorant Upright (headings), Cabin (nav/UI), Noto Sans (body) — all via Google Fonts
+  - Martel Sans was original body font but lacked proper glyphs for IAST diacritics with dots below (ṣ, ṭ, ṛ, ṃ, ṇ, ḍ); switched to Noto Sans for full Latin Extended Additional coverage
 - **Colors**:
   - Primary green: `#05533e` (headings)
   - Purple: `#4B0082` (links — kept from original, reads better than green-on-white)
@@ -13,13 +14,13 @@ Bring the Flask-based muktalib-v2-app visually in line with the muktabodha.org W
   - Sidenav background: `#f7f4ee` (warm off-white)
   - Page background: `#ffffff`
   - Link hover: `#2F4F4F` with `rgba(224, 181, 93, 0.25)` background
-- **Font weights**: body 600, headings 700, nav 600
+- **Font weights**: body 400, headings 700, nav 600
 
 ## Changes Made
 
 ### CSS (`static/web/style.css`)
 - Replaced old cream/slate/indigo palette with muktabodha.org design system
-- Google Fonts import for Cormorant Upright, Cormorant SC, Cabin, Martel Sans
+- Google Fonts import for Cormorant Upright, Cormorant SC, Cabin, Noto Sans (previously Martel Sans)
 - All font sizes set to flat `17px` (no relative `em` compounding in nested lists)
 - Headings: Cormorant Upright, 2rem, weight 700, green `#05533e`
 - Sidebar: white border replaced with gold `#e0b568`, warm background `#f7f4ee`
@@ -51,21 +52,28 @@ Bring the Flask-based muktalib-v2-app visually in line with the muktabodha.org W
 
 ### Mobile / Responsive (`@media max-width: 800px`)
 - Sidenav: hidden off-screen left (`left: -300px`), slides in on burger tap
-- Burger button: inline below header, shows "Menu" label, styled with gold border
+- Burger button: clean three-line hamburger icon in header top-right (dark green `#05533e`), animates to X when open
+- Header: flex row with full `logo.png` on left, burger on right; `logo_right.png` (text-only) on desktop
 - Overlay: semi-transparent black backdrop when menu is open
-- Header: no left margin, subtitle scales to 1.6rem
+- Subtitle scales to 1.6rem
 - Main: no left margin, tighter padding
+- Sidenav logo (`logo_left.png`): 80px with gold border, rounded corners, white background
+- Back-to-top button: fixed bottom-right, rounded square, gold caret pointing up, fades in after 400px scroll
+
+### Slide Animations
+- All disclosure sections (file item extra-links, sidenav expandable sections, description toggle) now use `max-height` transitions instead of instant `display: none/block`
+- Required `margin: 0` on `.extra-links` to prevent gap from browser default `<ul>` margin (visible with `max-height: 0; overflow: hidden` but not with `display: none`)
+- Required `-webkit-text-size-adjust: 100%` on body to prevent mobile browser font autosizing from inconsistently boosting text in blocks with hidden content
+- Description toggle: JS no longer swaps innerHTML; full content always in DOM, CSS `max-height: 5.6em` handles visual truncation
+
+### Description Toggle Arrow Fix
+- `.description-toggle span` given `min-width: 10em` so the gold caret stays fixed when text changes between "Show full description" / "Hide full description"
 
 ## What Was Tried and Reverted
-- **Show/hide animation** (max-height transition on extra-links): reverted — didn't work well, plan to retry later
-- **Description toggle min-width** (to keep arrow in place): reverted — plan to retry later
 - **All-white design** (no sidenav background): too naked, brought back warm off-white
 - **Green links** (matching muktabodha.org exactly): too glaring on white, purple reads better
+- **Martel Sans** (body font): lacked proper glyphs for IAST dot-below diacritics (ṣ, ṭ, ṛ, ṃ); switched to Noto Sans
 
 ## Still TODO / Open Items
-- Burger menu placement still needs refinement (currently inline between header and body)
-- Show/hide description animation — want sliding animation, didn't work on first attempt
-- Description toggle text width — arrow jumps when text changes between "Show"/"Hide"
 - Chips-style filtering interface — considering replacing sidenav tradition/genre filters
-- Mobile: burger menu positioning and interaction polish
 - Test all disclosure triangles and filter functionality on mobile
