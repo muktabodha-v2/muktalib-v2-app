@@ -74,6 +74,36 @@ Bring the Flask-based muktalib-v2-app visually in line with the muktabodha.org W
 - **Green links** (matching muktabodha.org exactly): too glaring on white, purple reads better
 - **Martel Sans** (body font): lacked proper glyphs for IAST dot-below diacritics (ṣ, ṭ, ṛ, ṃ); switched to Noto Sans
 
+### Cross-Filter UX Overhaul (`fix-double-filtering` branch, merged into redesign)
+
+**Problem**: Users could accidentally cross-filter (tradition + genre simultaneously) without realizing it, leading to confusion about library size.
+
+**Single-filter default**: Left-clicking a filter of a different type **replaces** the current filter. No accidental cross-filtering.
+
+**Active filter visual cue**: Selected filter gets a green top-border bar (`#05533e`) + gold-tinted background (`rgba(224, 181, 93, 0.15)`). Remains visible via "pinned filter slot" even when its sidenav section is collapsed.
+
+**Cross-filter opt-in (desktop)**: Right-click (or Cmd/Ctrl+click) a filter link when another type is active → popup appears to the right offering to apply both. Tooltip on hover explains "Right-click to cross-filter by {type}".
+
+**Cross-filter opt-in (mobile)**: Long-press (500ms) shows the same popup centered below the link. Required `window.getSelection().removeAllRanges()` and `contextmenu` preventDefault to suppress Chrome's native behaviors during long-press.
+
+**Cross-filter header**: `E-Texts: X (tradCount) × Y (genreCount) ⇒ N items` — uses multiplication sign and double arrow to show the intersection math.
+
+**Description pill toggle**: When both filters active, a pill-style toggle (`desc-type-pills`) appears beside the "Description:" header, letting the user switch between tradition and genre descriptions. Pills use the design system green for active state, white for inactive.
+
+**Pinned filter slots**: When a sidenav filter section is collapsed but has an active filter, the selected filter remains visible below the collapsed header. Uses CSS `max-height` transition with a `0.3s` delay to appear only after the collapse animation finishes, preventing flicker/duplication. Clicking the pinned filter re-opens its section.
+
+**"Remove Filter" links**: `(Remove Filter, All N)` with grey background (`rgba(0, 0, 0, 0.06)`) to distinguish from filter choices.
+
+**Popup/tooltip positioning**: Both use `position: fixed` and are appended to `document.body` (popup is outside `.sidenav` in HTML) to avoid being clipped by the sidenav's `overflow-y: auto`.
+
+**Mobile touch handling**: `longPressFired` flag with careful reset logic — reset at `touchstart`, `setTimeout` reset at `touchend` — to prevent post-cross-filter click deadlock. `touchend` calls `preventDefault()` only when long-press fired.
+
+#### What Was Tried and Reverted (Cross-Filter)
+- **Tooltip above link**: Blocked the line above; moved to right of link instead
+- **Popup inside `.sidenav`**: Clipped by `overflow-y: auto` on 280px width; moved outside and used `position: fixed`
+- **Delay-based pinned slot timing**: Both "delay all slots" and "delay only collapsing section's slot" caused worse flicker; replaced with CSS `max-height` transition delay
+- **Martel Sans body font** (already noted above): lacked IAST diacritics
+
 ## Still TODO / Open Items
-- Chips-style filtering interface — considering replacing sidenav tradition/genre filters
+- Test pinned filter flicker fix across browsers
 - Test all disclosure triangles and filter functionality on mobile
