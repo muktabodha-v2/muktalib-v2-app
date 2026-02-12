@@ -210,9 +210,11 @@
                     if (expandable) {
                         expandable.classList.toggle("open");
 
-                        // Update pinned filters when a sidenav section is toggled
-                        if (expandable.classList.contains('sidenav-item')) {
-                            managePinnedFilters();
+                        if (expandable.id === 'introduction') {
+                            const isOpening = expandable.classList.contains('open');
+                            sessionStorage.setItem('descriptionOpen', isOpening);
+                            const toggleText = descriptionToggle.querySelector('span');
+                            toggleText.textContent = isOpening ? 'Hide full description' : 'Show full description';
                         }
 
                         // If the item is now open, update its extra-links content
@@ -513,15 +515,8 @@
         }
 
         function displayDescription(fullDescription, type, name) {
-            descriptionContent.dataset.fullDescription = fullDescription;
-            if (!type) {
-                descriptionHeader.textContent = 'Library Introduction';
-            } else if (currentTradition !== 'All' && currentGenre !== 'All') {
-                descriptionHeader.textContent = 'Description: ';
-            } else {
-                descriptionHeader.textContent = `Description: \u201C${name}\u201D ${type}`;
-            }
-            descriptionDiv.classList.remove('open'); // Reset to collapsed state
+            introductionContent.dataset.fullDescription = fullDescription;
+            introductionHeader.textContent = type ? `${type} Description: ${name}` : 'Introduction';
 
             // Ensure fullDescription is a string for consistent handling, or null/undefined
             const descriptionString = typeof fullDescription === 'string' ? fullDescription : '';
@@ -531,7 +526,6 @@
                 // Always render full content; CSS max-height handles visual truncation
                 introductionContent.innerHTML = isHtml ? descriptionString : `<p>${descriptionString}</p>`;
                 descriptionToggle.style.display = 'flex';
-                descriptionToggle.querySelector('span').textContent = 'Show full description';
             } else if (descriptionString) {
                 introductionContent.innerHTML = isHtml ? descriptionString : `<p>${descriptionString}</p>`;
                 descriptionToggle.style.display = 'none';
@@ -540,6 +534,14 @@
                 descriptionToggle.style.display = 'none';
             }
             introductionContent.classList.add('description-collapsed');
+
+            if (sessionStorage.getItem('descriptionOpen') === 'true') {
+                introductionDiv.classList.add('open');
+            } else {
+                introductionDiv.classList.remove('open');
+            }
+            const toggleText = descriptionToggle.querySelector('span');
+            toggleText.textContent = introductionDiv.classList.contains('open') ? 'Hide full description' : 'Show full description';
         }
 
         function findCaseInsensitiveKey(obj, key) {
@@ -701,117 +703,11 @@
             updateIntroduction();
         });
 
-        // 3h: Context menu (right-click) on filter links for cross-filter opt-in
-        document.querySelectorAll('.tradition-link, .genre-link').forEach(link => {
-            link.addEventListener('contextmenu', function(event) {
-                const isTradition = this.classList.contains('tradition-link');
-                const otherActive = isTradition ? (currentGenre !== 'All') : (currentTradition !== 'All');
-                if (otherActive && !crossFilterActive) {
-                    event.preventDefault();
-                    dismissTooltip();
-                    const filterType = isTradition ? 'tradition' : 'genre';
-                    const filterValue = isTradition ? this.dataset.tradition : this.dataset.genre;
-                    showCrossFilterPopup(this, filterType, filterValue);
-                }
-            });
-        });
-
-        // 3i: Popup button click handler
-        crossFilterPopupBtn.addEventListener('click', function(event) {
-            event.stopPropagation();
-            if (!pendingCrossFilter) return;
-            crossFilterActive = true;
-            if (pendingCrossFilter.type === 'tradition') {
-                currentTradition = pendingCrossFilter.value;
-                activeFilterType = 'tradition';
-            } else {
-                currentGenre = pendingCrossFilter.value;
-                activeFilterType = 'genre';
-            }
-            const clickedType = pendingCrossFilter.type;
-            dismissCrossFilterPopup();
-            applyFilters();
-            updateIntroduction(clickedType);
-        });
-
-        // 3j: Hover tooltip on filter links
-        document.querySelectorAll('.tradition-link, .genre-link').forEach(link => {
-            link.addEventListener('mouseenter', function() {
-                const isTradition = this.classList.contains('tradition-link');
-                const otherActive = isTradition ? (currentGenre !== 'All') : (currentTradition !== 'All');
-                if (otherActive && !crossFilterActive) {
-                    dismissTooltip();
-                    const typeName = isTradition ? 'Tradition' : 'Genre';
-                    const tooltip = document.createElement('div');
-                    tooltip.className = 'cross-filter-tooltip';
-                    tooltip.textContent = `Right-click to cross-filter by ${typeName}`;
-                    document.body.appendChild(tooltip);
-                    const rect = this.getBoundingClientRect();
-                    tooltip.style.left = (rect.right + 6) + 'px';
-                    tooltip.style.top = (rect.top + (rect.height - tooltip.offsetHeight) / 2) + 'px';
-                    requestAnimationFrame(() => tooltip.classList.add('visible'));
-                }
-            });
-            link.addEventListener('mouseleave', function() {
-                dismissTooltip();
-            });
-        });
-
-        // 3k: Mobile long-press on filter links
-        document.querySelectorAll('.tradition-link, .genre-link').forEach(link => {
-            let longPressTimer = null;
-            let touchActive = false;
-            link.addEventListener('touchstart', function(event) {
-                longPressFired = false; // Reset on every new touch
-                const isTradition = this.classList.contains('tradition-link');
-                const otherActive = isTradition ? (currentGenre !== 'All') : (currentTradition !== 'All');
-                if (otherActive && !crossFilterActive) {
-                    touchActive = true;
-                    const self = this;
-                    longPressTimer = setTimeout(function() {
-                        longPressFired = true;
-                        window.getSelection().removeAllRanges();
-                        const filterType = isTradition ? 'tradition' : 'genre';
-                        const filterValue = isTradition ? self.dataset.tradition : self.dataset.genre;
-                        showCrossFilterPopup(self, filterType, filterValue);
-                    }, 500);
-                }
-            }, { passive: true });
-            link.addEventListener('touchend', function(event) {
-                if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
-                if (longPressFired) {
-                    event.preventDefault();
-                    // Reset after a tick so the click handler (if it fires) can still see it
-                    setTimeout(function() { longPressFired = false; }, 0);
-                }
-                touchActive = false;
-            });
-            link.addEventListener('touchmove', function() {
-                if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
-                touchActive = false;
-            });
-            // Block Chrome's context menu on long-press for these links
-            link.addEventListener('contextmenu', function(event) {
-                if (touchActive) { event.preventDefault(); }
-            });
-        });
-
-        // 3l: Dismiss popup on outside click and scroll
-        document.addEventListener('click', function(event) {
-            if (crossFilterPopup.style.display !== 'none' && !crossFilterPopup.contains(event.target) && Date.now() - popupShownAt > 50) {
-                dismissCrossFilterPopup();
-            }
-        });
-        sidenavEl.addEventListener('scroll', function() {
-            dismissCrossFilterPopup();
-            dismissTooltip();
-        });
-
-        descriptionToggle.addEventListener('click', function() {
-            const isOpening = !descriptionDiv.classList.contains('open');
-            const toggleText = descriptionToggle.querySelector('span');
-            toggleText.textContent = isOpening ? 'Hide full description' : 'Show full description';
-        });
+        // descriptionToggle.addEventListener('click', function() {
+        //     const isOpening = !introductionDiv.classList.contains('open');
+        //     const toggleText = descriptionToggle.querySelector('span');
+        //     toggleText.textContent = isOpening ? 'Hide full description' : 'Show full description';
+        // });
 
         // Burger menu toggle
         const burger = document.getElementById('burger-menu');
