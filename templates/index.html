@@ -318,37 +318,36 @@
         }
 
         function managePinnedFilters() {
-            // Tradition pinned slot
+            // Tradition pinned slot — CSS max-height transition handles show/hide timing
             const traditionSlot = document.querySelector('.pinned-filter-slot[data-filter-type="tradition"]');
             const traditionSection = traditionSlot.closest('.sidenav-item');
-            const traditionOpen = traditionSection.classList.contains('open');
-
-            traditionSlot.innerHTML = '';
-            traditionSlot.style.display = 'none';
 
             if (currentTradition !== 'All') {
-                if (!traditionOpen) {
-                    // Section is collapsed — pin the active filter
-                    const tradSource = document.querySelector(`.tradition-link[data-tradition="${CSS.escape(currentTradition)}"]`);
-                    const tradCount = tradSource ? tradSource.dataset.count : '';
-                    const pinLink = document.createElement('a');
+                const tradSource = document.querySelector(`.tradition-link[data-tradition="${CSS.escape(currentTradition)}"]`);
+                const tradCount = tradSource ? tradSource.dataset.count : '';
+                // Update content without clearing — avoids display:none flicker
+                let pinLink = traditionSlot.querySelector('a');
+                if (!pinLink) {
+                    traditionSlot.innerHTML = '';
+                    pinLink = document.createElement('a');
                     pinLink.href = '#';
-                    pinLink.textContent = tradCount ? `${currentTradition} (${tradCount})` : currentTradition;
                     pinLink.addEventListener('click', function(e) {
                         e.preventDefault();
                         traditionSection.classList.add('open');
                         managePinnedFilters();
                     });
                     traditionSlot.appendChild(pinLink);
-                    traditionSlot.style.display = 'block';
-                } else {
-                    // Section is open — check if active tradition is inside the collapsed "Show More" sub-section
+                }
+                pinLink.textContent = tradCount ? `${currentTradition} (${tradCount})` : currentTradition;
+                traditionSlot.style.display = 'block';
+
+                // If section is open, check "Show More" sub-section
+                if (traditionSection.classList.contains('open')) {
                     const moreTraditionsLi = document.getElementById('more-traditions-li');
                     if (moreTraditionsLi && !moreTraditionsLi.classList.contains('open')) {
                         const moreLinks = moreTraditionsLi.querySelectorAll('.tradition-link');
                         for (const link of moreLinks) {
                             if (link.dataset.tradition === currentTradition) {
-                                // Force-open the "Show More Traditions" sub-section
                                 moreTraditionsLi.classList.add('open');
                                 const moreLink = document.getElementById('more-traditions-link');
                                 if (moreLink) moreLink.style.display = 'none';
@@ -357,31 +356,35 @@
                         }
                     }
                 }
+            } else {
+                traditionSlot.innerHTML = '';
+                traditionSlot.style.display = 'none';
             }
 
             // Genre pinned slot
             const genreSlot = document.querySelector('.pinned-filter-slot[data-filter-type="genre"]');
-            const genreSection = genreSlot.closest('.sidenav-item');
-            const genreOpen = genreSection.classList.contains('open');
-
-            genreSlot.innerHTML = '';
-            genreSlot.style.display = 'none';
 
             if (currentGenre !== 'All') {
-                if (!genreOpen) {
-                    const genreSource = document.querySelector(`.genre-link[data-genre="${CSS.escape(currentGenre)}"]`);
-                    const genreCount = genreSource ? genreSource.dataset.count : '';
-                    const pinLink = document.createElement('a');
+                const genreSection = genreSlot.closest('.sidenav-item');
+                const genreSource = document.querySelector(`.genre-link[data-genre="${CSS.escape(currentGenre)}"]`);
+                const genreCount = genreSource ? genreSource.dataset.count : '';
+                let pinLink = genreSlot.querySelector('a');
+                if (!pinLink) {
+                    genreSlot.innerHTML = '';
+                    pinLink = document.createElement('a');
                     pinLink.href = '#';
-                    pinLink.textContent = genreCount ? `${currentGenre} (${genreCount})` : currentGenre;
                     pinLink.addEventListener('click', function(e) {
                         e.preventDefault();
                         genreSection.classList.add('open');
                         managePinnedFilters();
                     });
                     genreSlot.appendChild(pinLink);
-                    genreSlot.style.display = 'block';
                 }
+                pinLink.textContent = genreCount ? `${currentGenre} (${genreCount})` : currentGenre;
+                genreSlot.style.display = 'block';
+            } else {
+                genreSlot.innerHTML = '';
+                genreSlot.style.display = 'none';
             }
         }
 

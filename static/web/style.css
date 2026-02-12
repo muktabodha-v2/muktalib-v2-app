@@ -386,6 +386,14 @@ hr {
 /* ---- Pinned filter slot (visible when section is collapsed) ---- */
 .pinned-filter-slot {
     padding-left: 1.5rem;
+    max-height: 50px;
+    overflow: hidden;
+    transition: max-height 0.01s ease 0.3s; /* tiny duration, 0.3s delay = wait for collapse */
+}
+
+.sidenav-item.open > .pinned-filter-slot {
+    max-height: 0 !important;
+    transition: max-height 0.01s ease; /* no delay when hiding (section opening) */
 }
 
 .pinned-filter-slot a {
