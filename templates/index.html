@@ -433,11 +433,11 @@
                 const genreLink = document.querySelector(`.genre-link[data-genre="${CSS.escape(currentGenre)}"]`);
                 const tradCount = tradLink ? tradLink.dataset.count : '?';
                 const genreCount = genreLink ? genreLink.dataset.count : '?';
-                headerText = `Filtered E-Texts: ${currentTradition} (${tradCount}) AND ${currentGenre} (${genreCount}) \u21D2 ${visibleCount}`;
+                headerText = `E-Texts: ${currentTradition} (${tradCount}) \u00D7 ${currentGenre} (${genreCount}) \u21D2 ${visibleCount} items`;
             } else if (currentTradition !== 'All') {
-                headerText = `E-Texts (${currentTradition}: ${visibleCount})`;
+                headerText = `E-Texts: ${currentTradition} (${visibleCount} items)`;
             } else if (currentGenre !== 'All') {
-                headerText = `E-Texts (${currentGenre}: ${visibleCount})`;
+                headerText = `E-Texts: ${currentGenre} (${visibleCount} items)`;
             } else {
                 headerText = `E-Texts (All: ${totalItems})`;
             }
@@ -500,11 +500,11 @@
         function displayDescription(fullDescription, type, name) {
             introductionContent.dataset.fullDescription = fullDescription;
             if (!type) {
-                introductionHeader.textContent = 'Introduction';
+                introductionHeader.textContent = 'Library Introduction';
             } else if (currentTradition !== 'All' && currentGenre !== 'All') {
-                introductionHeader.textContent = 'Filtering by';
+                introductionHeader.textContent = 'Description: ';
             } else {
-                introductionHeader.textContent = `Filtering by ${type}: \u201C${name}\u201D`;
+                introductionHeader.textContent = `Description: \u201C${name}\u201D ${type}`;
             }
             introductionDiv.classList.remove('open'); // Reset to collapsed state
 
@@ -575,8 +575,8 @@
 
             if (bothActive) {
                 // Show the pill toggle with type prefix and quoted name
-                descPillTradition.textContent = `Tradition: \u201C${currentTradition}\u201D`;
-                descPillGenre.textContent = `Genre: \u201C${currentGenre}\u201D`;
+                descPillTradition.textContent = `\u201C${currentTradition}\u201D Tradition`;
+                descPillGenre.textContent = `\u201C${currentGenre}\u201D Genre`;
                 descTypeToggle.style.display = 'inline-flex';
 
                 // Show description for the just-clicked type, or default to tradition

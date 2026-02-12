@@ -331,6 +331,7 @@ ul li a:hover {
 
 .introduction-header-row h2 {
     margin-right: 0;
+    margin-bottom: 0;
 }
 
 /* Description type pill toggle */
@@ -344,11 +345,11 @@ ul li a:hover {
 }
 
 .desc-pill {
-    padding: 5px 14px;
+    padding: 8px 18px;
     border: none;
     background: #fff;
     color: #2F4F4F;
-    font-size: 0.85em;
+    font-size: 1em;
     cursor: pointer;
     transition: background-color 0.15s, color 0.15s;
 }
