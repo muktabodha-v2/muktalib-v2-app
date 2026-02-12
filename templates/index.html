@@ -189,6 +189,11 @@
                     if (expandable) {
                         expandable.classList.toggle("open");
 
+                        // Update pinned filters when a sidenav section is toggled
+                        if (expandable.classList.contains('sidenav-item')) {
+                            managePinnedFilters();
+                        }
+
                         // If the item is now open, update its extra-links content
                         if (expandable.classList.contains("open") && expandable.classList.contains("file-item")) {
                             const extraLinksUl = expandable.querySelector('.extra-links');
@@ -250,6 +255,127 @@
 
         let currentTradition = 'All';
         let currentGenre = 'All';
+        let crossFilterActive = false;
+        let activeFilterType = null;
+        let pendingCrossFilter = null;
+        let longPressFired = false;
+        let popupShownAt = 0;
+
+        const crossFilterPopup = document.getElementById('cross-filter-popup');
+        const crossFilterPopupText = document.getElementById('cross-filter-popup-text');
+        const crossFilterPopupBtn = document.getElementById('cross-filter-popup-btn');
+        const sidenavEl = document.querySelector('.sidenav');
+
+        function clearFilterHighlights() {
+            document.querySelectorAll('.sidenav .filter-active').forEach(el => {
+                el.classList.remove('filter-active');
+            });
+        }
+
+        function highlightActiveFilters() {
+            clearFilterHighlights();
+            if (currentTradition !== 'All') {
+                document.querySelectorAll('.tradition-link').forEach(link => {
+                    if (link.dataset.tradition === currentTradition) {
+                        link.classList.add('filter-active');
+                    }
+                });
+            }
+            if (currentGenre !== 'All') {
+                document.querySelectorAll('.genre-link').forEach(link => {
+                    if (link.dataset.genre === currentGenre) {
+                        link.classList.add('filter-active');
+                    }
+                });
+            }
+        }
+
+        function managePinnedFilters() {
+            // Tradition pinned slot
+            const traditionSlot = document.querySelector('.pinned-filter-slot[data-filter-type="tradition"]');
+            const traditionSection = traditionSlot.closest('.sidenav-item');
+            const traditionOpen = traditionSection.classList.contains('open');
+
+            traditionSlot.innerHTML = '';
+            traditionSlot.style.display = 'none';
+
+            if (currentTradition !== 'All') {
+                if (!traditionOpen) {
+                    // Section is collapsed — pin the active filter
+                    const pinLink = document.createElement('a');
+                    pinLink.href = '#';
+                    pinLink.textContent = currentTradition;
+                    pinLink.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        traditionSection.classList.add('open');
+                        managePinnedFilters();
+                    });
+                    traditionSlot.appendChild(pinLink);
+                    traditionSlot.style.display = 'block';
+                } else {
+                    // Section is open — check if active tradition is inside the collapsed "Show More" sub-section
+                    const moreTraditionsLi = document.getElementById('more-traditions-li');
+                    if (moreTraditionsLi && !moreTraditionsLi.classList.contains('open')) {
+                        const moreLinks = moreTraditionsLi.querySelectorAll('.tradition-link');
+                        for (const link of moreLinks) {
+                            if (link.dataset.tradition === currentTradition) {
+                                // Force-open the "Show More Traditions" sub-section
+                                moreTraditionsLi.classList.add('open');
+                                const moreLink = document.getElementById('more-traditions-link');
+                                if (moreLink) moreLink.style.display = 'none';
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Genre pinned slot
+            const genreSlot = document.querySelector('.pinned-filter-slot[data-filter-type="genre"]');
+            const genreSection = genreSlot.closest('.sidenav-item');
+            const genreOpen = genreSection.classList.contains('open');
+
+            genreSlot.innerHTML = '';
+            genreSlot.style.display = 'none';
+
+            if (currentGenre !== 'All') {
+                if (!genreOpen) {
+                    const pinLink = document.createElement('a');
+                    pinLink.href = '#';
+                    pinLink.textContent = currentGenre;
+                    pinLink.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        genreSection.classList.add('open');
+                        managePinnedFilters();
+                    });
+                    genreSlot.appendChild(pinLink);
+                    genreSlot.style.display = 'block';
+                }
+            }
+        }
+
+        function dismissCrossFilterPopup() {
+            crossFilterPopup.style.display = 'none';
+            pendingCrossFilter = null;
+        }
+
+        function dismissTooltip() {
+            const existing = document.querySelector('.cross-filter-tooltip');
+            if (existing) existing.remove();
+        }
+
+        function showCrossFilterPopup(link, filterType, filterValue) {
+            const rect = link.getBoundingClientRect();
+            const typeName = filterType === 'tradition' ? 'Tradition' : 'Genre';
+
+            crossFilterPopupText.textContent = `Also filter by ${typeName}: ${filterValue}?`;
+            crossFilterPopup.style.display = 'flex';
+            crossFilterPopup.style.left = (rect.right + 6) + 'px';
+            crossFilterPopup.style.top = rect.top + 'px';
+
+            pendingCrossFilter = { type: filterType, value: filterValue, link: link };
+            popupShownAt = Date.now();
+        }
 
         function applyFilters() {
             let visibleCount = 0;
@@ -279,7 +405,7 @@
 
             let headerText = 'E-Texts';
             if (currentTradition !== 'All' && currentGenre !== 'All') {
-                headerText += ` (${currentTradition}, ${currentGenre}: ${visibleCount})`;
+                headerText += ` (${currentTradition} \u00D7 ${currentGenre}: ${visibleCount})`;
             } else if (currentTradition !== 'All') {
                 headerText += ` (${currentTradition}: ${visibleCount})`;
             } else if (currentGenre !== 'All') {
@@ -290,6 +416,8 @@
             eTextsHeader.textContent = headerText;
 
             updateExpandedViews();
+            highlightActiveFilters();
+            managePinnedFilters();
         }
 
         function updateExpandedViews() {
@@ -430,7 +558,28 @@
         document.querySelectorAll('.tradition-link').forEach(link => {
             link.addEventListener('click', function(event) {
                 event.preventDefault();
-                currentTradition = this.dataset.tradition;
+                if (longPressFired) { longPressFired = false; return; }
+                dismissCrossFilterPopup();
+                dismissTooltip();
+
+                // Cmd/Ctrl+click: show cross-filter popup if another filter type is active
+                if ((event.metaKey || event.ctrlKey) && currentGenre !== 'All' && !crossFilterActive) {
+                    showCrossFilterPopup(this, 'tradition', this.dataset.tradition);
+                    return;
+                }
+
+                if (crossFilterActive) {
+                    // Already cross-filtering — just switch the tradition
+                    currentTradition = this.dataset.tradition;
+                } else if (currentGenre !== 'All') {
+                    // A genre is active — replace it (single-filter default)
+                    currentGenre = 'All';
+                    currentTradition = this.dataset.tradition;
+                    activeFilterType = 'tradition';
+                } else {
+                    currentTradition = this.dataset.tradition;
+                    activeFilterType = 'tradition';
+                }
                 applyFilters();
                 updateIntroduction('tradition');
             });
@@ -438,7 +587,15 @@
 
         document.getElementById('show-all-traditions').addEventListener('click', function(event) {
             event.preventDefault();
+            dismissCrossFilterPopup();
+            dismissTooltip();
             currentTradition = 'All';
+            crossFilterActive = false;
+            if (currentGenre !== 'All') {
+                activeFilterType = 'genre';
+            } else {
+                activeFilterType = null;
+            }
             applyFilters();
             updateIntroduction();
         });
@@ -446,7 +603,28 @@
         document.querySelectorAll('.genre-link').forEach(link => {
             link.addEventListener('click', function(event) {
                 event.preventDefault();
-                currentGenre = this.dataset.genre;
+                if (longPressFired) { longPressFired = false; return; }
+                dismissCrossFilterPopup();
+                dismissTooltip();
+
+                // Cmd/Ctrl+click: show cross-filter popup if another filter type is active
+                if ((event.metaKey || event.ctrlKey) && currentTradition !== 'All' && !crossFilterActive) {
+                    showCrossFilterPopup(this, 'genre', this.dataset.genre);
+                    return;
+                }
+
+                if (crossFilterActive) {
+                    // Already cross-filtering — just switch the genre
+                    currentGenre = this.dataset.genre;
+                } else if (currentTradition !== 'All') {
+                    // A tradition is active — replace it (single-filter default)
+                    currentTradition = 'All';
+                    currentGenre = this.dataset.genre;
+                    activeFilterType = 'genre';
+                } else {
+                    currentGenre = this.dataset.genre;
+                    activeFilterType = 'genre';
+                }
                 applyFilters();
                 updateIntroduction('genre');
             });
@@ -454,9 +632,108 @@
 
         document.getElementById('show-all-genres').addEventListener('click', function(event) {
             event.preventDefault();
+            dismissCrossFilterPopup();
+            dismissTooltip();
             currentGenre = 'All';
+            crossFilterActive = false;
+            if (currentTradition !== 'All') {
+                activeFilterType = 'tradition';
+            } else {
+                activeFilterType = null;
+            }
             applyFilters();
             updateIntroduction();
+        });
+
+        // 3h: Context menu (right-click) on filter links for cross-filter opt-in
+        document.querySelectorAll('.tradition-link, .genre-link').forEach(link => {
+            link.addEventListener('contextmenu', function(event) {
+                const isTradition = this.classList.contains('tradition-link');
+                const otherActive = isTradition ? (currentGenre !== 'All') : (currentTradition !== 'All');
+                if (otherActive && !crossFilterActive) {
+                    event.preventDefault();
+                    dismissTooltip();
+                    const filterType = isTradition ? 'tradition' : 'genre';
+                    const filterValue = isTradition ? this.dataset.tradition : this.dataset.genre;
+                    showCrossFilterPopup(this, filterType, filterValue);
+                }
+            });
+        });
+
+        // 3i: Popup button click handler
+        crossFilterPopupBtn.addEventListener('click', function(event) {
+            event.stopPropagation();
+            if (!pendingCrossFilter) return;
+            crossFilterActive = true;
+            if (pendingCrossFilter.type === 'tradition') {
+                currentTradition = pendingCrossFilter.value;
+                activeFilterType = 'tradition';
+            } else {
+                currentGenre = pendingCrossFilter.value;
+                activeFilterType = 'genre';
+            }
+            const clickedType = pendingCrossFilter.type;
+            dismissCrossFilterPopup();
+            applyFilters();
+            updateIntroduction(clickedType);
+        });
+
+        // 3j: Hover tooltip on filter links
+        document.querySelectorAll('.tradition-link, .genre-link').forEach(link => {
+            link.addEventListener('mouseenter', function() {
+                const isTradition = this.classList.contains('tradition-link');
+                const otherActive = isTradition ? (currentGenre !== 'All') : (currentTradition !== 'All');
+                if (otherActive && !crossFilterActive) {
+                    dismissTooltip();
+                    const typeName = isTradition ? 'Tradition' : 'Genre';
+                    const tooltip = document.createElement('div');
+                    tooltip.className = 'cross-filter-tooltip';
+                    tooltip.textContent = `Right-click to cross-filter by ${typeName}`;
+                    document.body.appendChild(tooltip);
+                    const rect = this.getBoundingClientRect();
+                    tooltip.style.left = (rect.right + 6) + 'px';
+                    tooltip.style.top = (rect.top + (rect.height - tooltip.offsetHeight) / 2) + 'px';
+                    requestAnimationFrame(() => tooltip.classList.add('visible'));
+                }
+            });
+            link.addEventListener('mouseleave', function() {
+                dismissTooltip();
+            });
+        });
+
+        // 3k: Mobile long-press on filter links
+        document.querySelectorAll('.tradition-link, .genre-link').forEach(link => {
+            let longPressTimer = null;
+            link.addEventListener('touchstart', function(event) {
+                const isTradition = this.classList.contains('tradition-link');
+                const otherActive = isTradition ? (currentGenre !== 'All') : (currentTradition !== 'All');
+                if (otherActive && !crossFilterActive) {
+                    const self = this;
+                    longPressTimer = setTimeout(function() {
+                        longPressFired = true;
+                        const filterType = isTradition ? 'tradition' : 'genre';
+                        const filterValue = isTradition ? self.dataset.tradition : self.dataset.genre;
+                        showCrossFilterPopup(self, filterType, filterValue);
+                    }, 500);
+                }
+            }, { passive: true });
+            link.addEventListener('touchend', function() {
+                if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
+            });
+            link.addEventListener('touchmove', function() {
+                if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
+            });
+        });
+
+        // 3l: Dismiss popup on outside click and scroll
+        document.addEventListener('click', function(event) {
+            if (crossFilterPopup.style.display !== 'none' && !crossFilterPopup.contains(event.target) && Date.now() - popupShownAt > 50) {
+                dismissCrossFilterPopup();
+            }
+        });
+        sidenavEl.addEventListener('scroll', function() {
+            dismissCrossFilterPopup();
+            dismissTooltip();
         });
 
         descriptionToggle.addEventListener('click', function() {

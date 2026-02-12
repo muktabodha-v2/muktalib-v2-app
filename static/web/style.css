@@ -240,6 +240,94 @@ ul li a:hover {
     white-space: normal;
 }
 
+/* Active filter highlight */
+.filter-active {
+    border-top: 3px solid #2F4F4F;
+    background-color: #EDE7CC;
+    font-weight: bold;
+}
+
+/* Pinned filter slot (visible when section is collapsed) */
+.pinned-filter-slot {
+    padding-left: 1.5rem;
+}
+
+.pinned-filter-slot a {
+    display: block;
+    padding: 5px 10px;
+    color: #4B0082;
+    text-decoration: none;
+    border-top: 3px solid #2F4F4F;
+    background-color: #EDE7CC;
+    font-weight: bold;
+    font-size: 1.1em;
+}
+
+.pinned-filter-slot a:hover {
+    color: #2F4F4F;
+    background-color: #DAA520;
+}
+
+/* Cross-filter popup */
+.cross-filter-popup {
+    position: fixed;
+    background: #FAF3DD;
+    border: 1px solid #2F4F4F;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+    font-size: 0.9em;
+}
+
+.cross-filter-popup span {
+    color: #2F4F4F;
+}
+
+.cross-filter-popup button {
+    background-color: #2F4F4F;
+    color: #fff;
+    border: none;
+    padding: 4px 12px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 0.9em;
+}
+
+.cross-filter-popup button:hover {
+    background-color: #3d6666;
+}
+
+/* Cross-filter tooltip */
+.cross-filter-tooltip {
+    position: fixed;
+    background: #333;
+    color: #fff;
+    padding: 4px 8px;
+    border-radius: 3px;
+    font-size: 0.8em;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 1001;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.cross-filter-tooltip.visible {
+    opacity: 1;
+}
+
+/* Prevent mobile long-press link preview on filter links */
+.tradition-link,
+.genre-link {
+    -webkit-touch-callout: none;
+    user-select: none;
+}
+
 /* Responsive Design */
 @media only screen and (max-width: 800px) {
     #content {
@@ -278,5 +366,13 @@ ul li a:hover {
 
     ul {
         padding-left: 20px;
+    }
+
+    .cross-filter-tooltip {
+        display: none;
+    }
+
+    .pinned-filter-slot a {
+        text-align: center;
     }
 }
