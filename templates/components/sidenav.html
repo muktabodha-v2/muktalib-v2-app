@@ -4,7 +4,7 @@
     <div class="sidenav-item expandable no-bottom-margin">
         <a href="#" class="main-link toggle-caret" data-section="tradition">Filter by Tradition</a>
         <ul class="extra-links">
-            <li><a href="#" id="show-all-traditions" data-count="{{ total_items }}">(Remove Filter, Total {{ total_items }})</a></li>
+            <li><a href="#" id="show-all-traditions" data-count="{{ total_items }}">(Remove Filter, All {{ total_items }})</a></li>
             {% for tradition, count in top_traditions %}
             <li>
                 <a href="#" class="tradition-link" data-tradition="{{ tradition }}" data-count="{{ count }}">{{ tradition }} ({{ count }})</a>
@@ -28,7 +28,7 @@
     <div class="sidenav-item expandable no-bottom-margin">
         <a href="#" class="main-link toggle-caret" data-section="genre">Filter by Genre</a>
         <ul class="extra-links">
-            <li><a href="#" id="show-all-genres" data-count="{{ total_items }}">(Remove Filter, Total {{ total_items }})</a></li>
+            <li><a href="#" id="show-all-genres" data-count="{{ total_items }}">(Remove Filter, All {{ total_items }})</a></li>
             {% for genre, count in genre_counts %}
             <li>
                 <a href="#" class="genre-link" data-genre="{{ genre }}" data-count="{{ count }}">{{ genre }} ({{ count }})</a>
