@@ -367,11 +367,21 @@
         function showCrossFilterPopup(link, filterType, filterValue) {
             const rect = link.getBoundingClientRect();
             const typeName = filterType === 'tradition' ? 'Tradition' : 'Genre';
+            const isMobile = window.innerWidth <= 800;
 
             crossFilterPopupText.textContent = `Also filter by ${typeName}: ${filterValue}?`;
             crossFilterPopup.style.display = 'flex';
-            crossFilterPopup.style.left = (rect.right + 6) + 'px';
-            crossFilterPopup.style.top = rect.top + 'px';
+
+            if (isMobile) {
+                // Center below the link on mobile
+                crossFilterPopup.style.left = '50%';
+                crossFilterPopup.style.transform = 'translateX(-50%)';
+                crossFilterPopup.style.top = (rect.bottom + 30) + 'px';
+            } else {
+                crossFilterPopup.style.left = (rect.right + 6) + 'px';
+                crossFilterPopup.style.transform = '';
+                crossFilterPopup.style.top = rect.top + 'px';
+            }
 
             pendingCrossFilter = { type: filterType, value: filterValue, link: link };
             popupShownAt = Date.now();
@@ -704,24 +714,39 @@
         // 3k: Mobile long-press on filter links
         document.querySelectorAll('.tradition-link, .genre-link').forEach(link => {
             let longPressTimer = null;
+            let touchActive = false;
             link.addEventListener('touchstart', function(event) {
+                longPressFired = false; // Reset on every new touch
                 const isTradition = this.classList.contains('tradition-link');
                 const otherActive = isTradition ? (currentGenre !== 'All') : (currentTradition !== 'All');
                 if (otherActive && !crossFilterActive) {
+                    touchActive = true;
                     const self = this;
                     longPressTimer = setTimeout(function() {
                         longPressFired = true;
+                        window.getSelection().removeAllRanges();
                         const filterType = isTradition ? 'tradition' : 'genre';
                         const filterValue = isTradition ? self.dataset.tradition : self.dataset.genre;
                         showCrossFilterPopup(self, filterType, filterValue);
                     }, 500);
                 }
             }, { passive: true });
-            link.addEventListener('touchend', function() {
+            link.addEventListener('touchend', function(event) {
                 if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
+                if (longPressFired) {
+                    event.preventDefault();
+                    // Reset after a tick so the click handler (if it fires) can still see it
+                    setTimeout(function() { longPressFired = false; }, 0);
+                }
+                touchActive = false;
             });
             link.addEventListener('touchmove', function() {
                 if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
+                touchActive = false;
+            });
+            // Block Chrome's context menu on long-press for these links
+            link.addEventListener('contextmenu', function(event) {
+                if (touchActive) { event.preventDefault(); }
             });
         });
 
