@@ -28,7 +28,13 @@
     <div class="main">
 
         <div id="introduction" class="expandable">
-            <h2 id="introduction-header">Introduction</h2>
+            <div id="introduction-header-row" class="introduction-header-row">
+                <h2 id="introduction-header">Introduction</h2>
+                <div id="desc-type-toggle" class="desc-type-pills" style="display: none;">
+                    <button id="desc-pill-tradition" class="desc-pill active"></button>
+                    <button id="desc-pill-genre" class="desc-pill"></button>
+                </div>
+            </div>
             <div id="description-toggle" class="description-toggle" style="display: none;">
                 <span>Show full description</span>
             </div>
@@ -250,6 +256,9 @@
         const introductionHeader = document.getElementById('introduction-header');
         const introductionContent = document.getElementById('introduction-content');
         const descriptionToggle = document.getElementById('description-toggle');
+        const descTypeToggle = document.getElementById('desc-type-toggle');
+        const descPillTradition = document.getElementById('desc-pill-tradition');
+        const descPillGenre = document.getElementById('desc-pill-genre');
 
         const totalItems = document.getElementById('show-all-traditions').dataset.count;
 
@@ -260,6 +269,7 @@
         let pendingCrossFilter = null;
         let longPressFired = false;
         let popupShownAt = 0;
+        let activeDescType = null; // 'tradition' or 'genre' — which description is shown
 
         const crossFilterPopup = document.getElementById('cross-filter-popup');
         const crossFilterPopupText = document.getElementById('cross-filter-popup-text');
@@ -302,9 +312,11 @@
             if (currentTradition !== 'All') {
                 if (!traditionOpen) {
                     // Section is collapsed — pin the active filter
+                    const tradSource = document.querySelector(`.tradition-link[data-tradition="${CSS.escape(currentTradition)}"]`);
+                    const tradCount = tradSource ? tradSource.dataset.count : '';
                     const pinLink = document.createElement('a');
                     pinLink.href = '#';
-                    pinLink.textContent = currentTradition;
+                    pinLink.textContent = tradCount ? `${currentTradition} (${tradCount})` : currentTradition;
                     pinLink.addEventListener('click', function(e) {
                         e.preventDefault();
                         traditionSection.classList.add('open');
@@ -340,9 +352,11 @@
 
             if (currentGenre !== 'All') {
                 if (!genreOpen) {
+                    const genreSource = document.querySelector(`.genre-link[data-genre="${CSS.escape(currentGenre)}"]`);
+                    const genreCount = genreSource ? genreSource.dataset.count : '';
                     const pinLink = document.createElement('a');
                     pinLink.href = '#';
-                    pinLink.textContent = currentGenre;
+                    pinLink.textContent = genreCount ? `${currentGenre} (${genreCount})` : currentGenre;
                     pinLink.addEventListener('click', function(e) {
                         e.preventDefault();
                         genreSection.classList.add('open');
@@ -413,15 +427,19 @@
                 }
             }
 
-            let headerText = 'E-Texts';
+            let headerText;
             if (currentTradition !== 'All' && currentGenre !== 'All') {
-                headerText += ` (${currentTradition} \u00D7 ${currentGenre}: ${visibleCount})`;
+                const tradLink = document.querySelector(`.tradition-link[data-tradition="${CSS.escape(currentTradition)}"]`);
+                const genreLink = document.querySelector(`.genre-link[data-genre="${CSS.escape(currentGenre)}"]`);
+                const tradCount = tradLink ? tradLink.dataset.count : '?';
+                const genreCount = genreLink ? genreLink.dataset.count : '?';
+                headerText = `Filtered E-Texts: ${currentTradition} (${tradCount}) AND ${currentGenre} (${genreCount}) \u21D2 ${visibleCount}`;
             } else if (currentTradition !== 'All') {
-                headerText += ` (${currentTradition}: ${visibleCount})`;
+                headerText = `E-Texts (${currentTradition}: ${visibleCount})`;
             } else if (currentGenre !== 'All') {
-                headerText += ` (${currentGenre}: ${visibleCount})`;
+                headerText = `E-Texts (${currentGenre}: ${visibleCount})`;
             } else {
-                headerText += ` (All: ${totalItems})`;
+                headerText = `E-Texts (All: ${totalItems})`;
             }
             eTextsHeader.textContent = headerText;
 
@@ -481,7 +499,13 @@
 
         function displayDescription(fullDescription, type, name) {
             introductionContent.dataset.fullDescription = fullDescription;
-            introductionHeader.textContent = type ? `${type} Description: ${name}` : 'Introduction';
+            if (!type) {
+                introductionHeader.textContent = 'Introduction';
+            } else if (currentTradition !== 'All' && currentGenre !== 'All') {
+                introductionHeader.textContent = 'Filtering by';
+            } else {
+                introductionHeader.textContent = `Filtering by ${type}: \u201C${name}\u201D`;
+            }
             introductionDiv.classList.remove('open'); // Reset to collapsed state
 
             let contentToDisplay;
@@ -524,36 +548,53 @@
             return undefined;
         }
 
-        function updateIntroduction(clickedType) {
+        function showDescriptionForType(descType) {
             let description, type, name;
-
-            // Determine which description to show based on the last clicked filter
-            if (clickedType === 'tradition' && currentTradition !== 'All') {
+            if (descType === 'tradition' && currentTradition !== 'All') {
                 const traditionKey = findCaseInsensitiveKey(traditionDescriptions, currentTradition);
                 description = traditionKey ? traditionDescriptions[traditionKey] : null;
                 type = 'Tradition';
                 name = traditionKey || currentTradition;
-                displayDescription(description, type, name);
-            } else if (clickedType === 'genre' && currentGenre !== 'All') {
+            } else if (descType === 'genre' && currentGenre !== 'All') {
                 const genreKey = findCaseInsensitiveKey(genreDescriptions, currentGenre);
                 description = genreKey ? genreDescriptions[genreKey] : null;
                 type = 'Genre';
                 name = genreKey || currentGenre;
+            }
+            if (type) {
+                activeDescType = descType;
                 displayDescription(description, type, name);
+                // Update pill states
+                descPillTradition.classList.toggle('active', descType === 'tradition');
+                descPillGenre.classList.toggle('active', descType === 'genre');
+            }
+        }
+
+        function updateIntroduction(clickedType) {
+            const bothActive = currentTradition !== 'All' && currentGenre !== 'All';
+
+            if (bothActive) {
+                // Show the pill toggle with type prefix and quoted name
+                descPillTradition.textContent = `Tradition: \u201C${currentTradition}\u201D`;
+                descPillGenre.textContent = `Genre: \u201C${currentGenre}\u201D`;
+                descTypeToggle.style.display = 'inline-flex';
+
+                // Show description for the just-clicked type, or default to tradition
+                const showType = clickedType || activeDescType || 'tradition';
+                showDescriptionForType(showType);
             } else {
-                // Fallback for 'show-all' or if the clicked filter was cleared
+                // Single filter or none — hide the toggle
+                descTypeToggle.style.display = 'none';
+                activeDescType = null;
+
                 if (currentTradition !== 'All') {
                     const traditionKey = findCaseInsensitiveKey(traditionDescriptions, currentTradition);
-                    description = traditionKey ? traditionDescriptions[traditionKey] : null;
-                    type = 'Tradition';
-                    name = traditionKey || currentTradition;
-                    displayDescription(description, type, name);
+                    const description = traditionKey ? traditionDescriptions[traditionKey] : null;
+                    displayDescription(description, 'Tradition', traditionKey || currentTradition);
                 } else if (currentGenre !== 'All') {
                     const genreKey = findCaseInsensitiveKey(genreDescriptions, currentGenre);
-                    description = genreKey ? genreDescriptions[genreKey] : null;
-                    type = 'Genre';
-                    name = genreKey || currentGenre;
-                    displayDescription(description, type, name);
+                    const description = genreKey ? genreDescriptions[genreKey] : null;
+                    displayDescription(description, 'Genre', genreKey || currentGenre);
                 } else {
                     displayDescription(libraryDescription, null, null);
                 }
@@ -787,6 +828,14 @@
                 }
                 toggleText.textContent = 'Show full description';
             }
+        });
+
+        // Description type pill toggle
+        descPillTradition.addEventListener('click', function() {
+            if (activeDescType !== 'tradition') showDescriptionForType('tradition');
+        });
+        descPillGenre.addEventListener('click', function() {
+            if (activeDescType !== 'genre') showDescriptionForType('genre');
         });
     });
 </script>

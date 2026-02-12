@@ -321,6 +321,51 @@ ul li a:hover {
     opacity: 1;
 }
 
+/* Introduction header row (h2 + optional pill toggle) */
+.introduction-header-row {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.introduction-header-row h2 {
+    margin-right: 0;
+}
+
+/* Description type pill toggle */
+.desc-type-pills {
+    display: inline-flex;
+    border: 1px solid #2F4F4F;
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+    top: -2px;
+}
+
+.desc-pill {
+    padding: 5px 14px;
+    border: none;
+    background: #fff;
+    color: #2F4F4F;
+    font-size: 0.85em;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.desc-pill + .desc-pill {
+    border-left: 1px solid #2F4F4F;
+}
+
+.desc-pill.active {
+    background-color: #2F4F4F;
+    color: #fff;
+}
+
+.desc-pill:hover:not(.active) {
+    background-color: #DAA520;
+}
+
 /* Prevent mobile long-press link preview on filter links */
 .tradition-link,
 .genre-link {
