@@ -172,6 +172,9 @@
 </div>
 
 <button class="back-to-top" id="back-to-top" aria-label="Back to top"></button>
+<button class="floating-burger" id="floating-burger" aria-label="Toggle navigation">
+    <span></span><span></span><span></span>
+</button>
 
 <script>
     function downloadBundle(scheme) {
@@ -815,13 +818,17 @@
         const sidenav = document.querySelector('.sidenav');
         const overlay = document.getElementById('sidenav-overlay');
 
+        const floatingBurger = document.getElementById('floating-burger');
+
         function toggleMenu() {
             sidenav.classList.toggle('open');
             burger.classList.toggle('open');
+            floatingBurger.classList.toggle('open');
             overlay.classList.toggle('open');
         }
 
         burger.addEventListener('click', toggleMenu);
+        floatingBurger.addEventListener('click', toggleMenu);
         overlay.addEventListener('click', toggleMenu);
 
         // Auto-close menu for non-filter nav links (on mobile)
@@ -855,8 +862,10 @@
         window.addEventListener('scroll', function() {
             if (window.scrollY > 400) {
                 backToTop.classList.add('visible');
+                floatingBurger.classList.add('visible');
             } else {
                 backToTop.classList.remove('visible');
+                floatingBurger.classList.remove('visible');
             }
         });
         backToTop.addEventListener('click', function() {

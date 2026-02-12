@@ -354,8 +354,12 @@ hr {
     white-space: normal;
 }
 
-/* ---- Back to top (hidden on desktop) ---- */
+/* ---- Back to top & floating burger (hidden on desktop) ---- */
 .back-to-top {
+    display: none;
+}
+
+.floating-burger {
     display: none;
 }
 
@@ -543,6 +547,54 @@ hr {
     }
 
     .back-to-top.visible {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    /* Floating burger menu */
+    .floating-burger {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+        position: fixed;
+        top: 16px;
+        right: 16px;
+        width: 52px;
+        height: 52px;
+        background: #f7f4ee;
+        border: 1px solid #e0b568;
+        border-radius: 10px;
+        cursor: pointer;
+        z-index: 900;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+    }
+
+    .floating-burger span {
+        display: block;
+        width: 24px;
+        height: 2px;
+        background-color: #e0b568;
+        border-radius: 1px;
+        transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .floating-burger.open span:nth-child(1) {
+        transform: translateY(7px) rotate(45deg);
+    }
+
+    .floating-burger.open span:nth-child(2) {
+        opacity: 0;
+    }
+
+    .floating-burger.open span:nth-child(3) {
+        transform: translateY(-7px) rotate(-45deg);
+    }
+
+    .floating-burger.visible {
         opacity: 1;
         pointer-events: auto;
     }
