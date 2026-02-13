@@ -407,10 +407,17 @@
             crossFilterPopup.style.display = 'flex';
 
             if (isMobile) {
-                // Center below the link on mobile
+                // Center below the link on mobile, but keep within viewport
                 crossFilterPopup.style.left = '50%';
                 crossFilterPopup.style.transform = 'translateX(-50%)';
-                crossFilterPopup.style.top = (rect.bottom + 30) + 'px';
+                let popupTop = rect.bottom + 10;
+                // Measure popup height, then clamp to viewport
+                crossFilterPopup.style.top = popupTop + 'px';
+                const popupRect = crossFilterPopup.getBoundingClientRect();
+                if (popupRect.bottom > window.innerHeight - 10) {
+                    popupTop = rect.top - popupRect.height - 10;
+                }
+                crossFilterPopup.style.top = popupTop + 'px';
             } else {
                 crossFilterPopup.style.left = (rect.right + 6) + 'px';
                 crossFilterPopup.style.transform = '';

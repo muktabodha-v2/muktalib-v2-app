@@ -518,6 +518,7 @@ hr {
 .tradition-link,
 .genre-link {
     -webkit-touch-callout: none;
+    -webkit-user-select: none;
     user-select: none;
 }
 
@@ -764,5 +765,18 @@ hr {
     .floating-burger.visible {
         opacity: 1;
         pointer-events: auto;
+    }
+
+    .cross-filter-tooltip {
+        display: none;
+    }
+
+    .cross-filter-popup {
+        white-space: normal;
+        max-width: 90vw;
+    }
+
+    .pinned-filter-slot a {
+        text-align: center;
     }
 }
