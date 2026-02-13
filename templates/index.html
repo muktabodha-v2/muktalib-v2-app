@@ -27,9 +27,9 @@
 
     <div class="main">
 
-        <div id="introduction" class="expandable">
-            <div id="introduction-header-row" class="introduction-header-row">
-                <h2 id="introduction-header">Introduction</h2>
+        <div id="descriptionSection" class="expandable">
+            <div id="description-header-row" class="description-header-row">
+                <h2 id="description-header">Introduction</h2>
                 <div id="desc-type-toggle" class="desc-type-pills" style="display: none;">
                     <button id="desc-pill-tradition" class="desc-pill active"></button>
                     <button id="desc-pill-genre" class="desc-pill"></button>
@@ -38,7 +38,7 @@
             <div id="description-toggle" class="description-toggle" style="display: none;">
                 <span>Show full description</span>
             </div>
-            <div id="introduction-content"></div>
+            <div id="description-content"></div>
         </div>
 
         <div id="e-texts">
@@ -252,9 +252,9 @@
 
         const fileItems = document.querySelectorAll('#e-texts .file-item');
         const eTextsHeader = document.querySelector('#e-texts h2');
-        const introductionDiv = document.getElementById('introduction');
-        const introductionHeader = document.getElementById('introduction-header');
-        const introductionContent = document.getElementById('introduction-content');
+        const descriptionDiv = document.getElementById('descriptionSection');
+        const descriptionHeader = document.getElementById('description-header');
+        const descriptionContent = document.getElementById('description-content');
         const descriptionToggle = document.getElementById('description-toggle');
         const descTypeToggle = document.getElementById('desc-type-toggle');
         const descPillTradition = document.getElementById('desc-pill-tradition');
@@ -439,7 +439,7 @@
             } else if (currentGenre !== 'All') {
                 headerText = `E-Texts: ${currentGenre} (${visibleCount} items)`;
             } else {
-                headerText = `E-Texts (All: ${totalItems})`;
+                headerText = `E-Texts: All (${totalItems} items)`;
             }
             eTextsHeader.textContent = headerText;
 
@@ -498,15 +498,15 @@
         }
 
         function displayDescription(fullDescription, type, name) {
-            introductionContent.dataset.fullDescription = fullDescription;
+            descriptionContent.dataset.fullDescription = fullDescription;
             if (!type) {
-                introductionHeader.textContent = 'Library Introduction';
+                descriptionHeader.textContent = 'Library Introduction';
             } else if (currentTradition !== 'All' && currentGenre !== 'All') {
-                introductionHeader.textContent = 'Description: ';
+                descriptionHeader.textContent = 'Description: ';
             } else {
-                introductionHeader.textContent = `Description: \u201C${name}\u201D ${type}`;
+                descriptionHeader.textContent = `Description: \u201C${name}\u201D ${type}`;
             }
-            introductionDiv.classList.remove('open'); // Reset to collapsed state
+            descriptionDiv.classList.remove('open'); // Reset to collapsed state
 
             let contentToDisplay;
             // Ensure fullDescription is a string for consistent handling, or null/undefined
@@ -533,8 +533,8 @@
                 contentToDisplay = `<p>No description available.</p>`;
                 descriptionToggle.style.display = 'none';
             }
-            introductionContent.innerHTML = contentToDisplay;
-            introductionContent.classList.add('description-collapsed');
+            descriptionContent.innerHTML = contentToDisplay;
+            descriptionContent.classList.add('description-collapsed');
         }
 
         function findCaseInsensitiveKey(obj, key) {
@@ -602,8 +602,8 @@
         }
 
         // Set initial E-Texts header count
-        eTextsHeader.textContent = `E-Texts (All: ${totalItems})`
-        // Initialize the introduction display with the library description
+        eTextsHeader.textContent = `E-Texts: All (${totalItems} items)`
+        // Initialize the description display with the library description
         displayDescription(libraryDescription, null, null);
 
         document.querySelectorAll('.tradition-link').forEach(link => {
@@ -803,16 +803,16 @@
         });
 
         descriptionToggle.addEventListener('click', function() {
-            const isOpening = !introductionDiv.classList.contains('open');
+            const isOpening = !descriptionDiv.classList.contains('open');
             const toggleText = descriptionToggle.querySelector('span');
-            const fullDescription = introductionContent.dataset.fullDescription;
+            const fullDescription = descriptionContent.dataset.fullDescription;
             const descriptionString = typeof fullDescription === 'string' ? fullDescription : ''; // Ensure it's a string
 
             const isHtml = descriptionString && (/^\s*<[^>]+>/.test(descriptionString) || /&[a-z]+;/i.test(descriptionString));
 
 
             if (isOpening) {
-                introductionContent.innerHTML = isHtml ? descriptionString : `<p>${descriptionString}</p>`;
+                descriptionContent.innerHTML = isHtml ? descriptionString : `<p>${descriptionString}</p>`;
                 toggleText.textContent = 'Hide full description';
             } else {
                 if (descriptionString.length > 350) {
@@ -820,10 +820,10 @@
                         const tempDiv = document.createElement('div');
                         tempDiv.innerHTML = descriptionString;
                         const truncatedText = tempDiv.textContent.substring(0, 350) + "...";
-                        introductionContent.innerHTML = `<p>${truncatedText}</p>`;
+                        descriptionContent.innerHTML = `<p>${truncatedText}</p>`;
                     } else {
                         const truncatedDescription = descriptionString.substring(0, 350) + "...";
-                        introductionContent.innerHTML = `<p>${truncatedDescription}</p>`;
+                        descriptionContent.innerHTML = `<p>${truncatedDescription}</p>`;
                     }
                 }
                 toggleText.textContent = 'Show full description';
