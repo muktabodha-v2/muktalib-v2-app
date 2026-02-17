@@ -186,11 +186,12 @@ def get_normalized_filename(filename, form='NFD'):
     return unicodedata.normalize(form, filename)
 
 
-def combine(record, scheme, for_download=False):
+def combine(record, scheme, for_download=False, download_url=None):
     """
     :param record: metadata json blob loaded with records = json.load(json_file)
     :param scheme: one of DEV, HK, IAST, VH
     :param for_download: boolean flag to skip HTML replacement if True
+    :param download_url: if provided, wraps output in an HTML document with a download button
     :return: combined text string
     """
     filename = record['filename']
@@ -207,6 +208,55 @@ def combine(record, scheme, for_download=False):
         content_str = content_str.replace('<pre>', '<p>').replace('</pre>', '</p>').replace('\n', '<br />\n')
 
     combined_str = f"{metadata_str}\n\n\n{content_str}"
+
+    if download_url:
+        title = record.get('uniform_title', record.get('catalog_number', ''))
+        combined_str = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<style>
+.dl-btn {{
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    width: 52px;
+    height: 52px;
+    background: #f7f4ee;
+    border: 1px solid #e0b568;
+    border-radius: 10px;
+    cursor: pointer;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: opacity 0.3s ease;
+}}
+.dl-btn:hover {{
+    background: #f0e9dd;
+}}
+.dl-btn svg {{
+    width: 22px;
+    height: 22px;
+    stroke: #e0b568;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}}
+</style>
+</head>
+<body>
+<a class="dl-btn" href="{download_url}" download="{filename}" title="Download this text" aria-label="Download this text">
+<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+</a>
+{combined_str}
+</body>
+</html>"""
+
     return combined_str
 
 
