@@ -51,6 +51,10 @@ body {
 .sidenav-logo img {
     width: 180px;
     height: auto;
+    border: 1px solid #e0b568;
+    border-radius: 8px;
+    padding: 8px;
+    background: #ffffff;
 }
 
 .sidenav a,
@@ -234,7 +238,7 @@ hr {
 }
 
 .expandable.open .description-collapsed {
-    max-height: 50em;
+    max-height: 2000px;
     transition: max-height 0.4s ease;
 }
 
