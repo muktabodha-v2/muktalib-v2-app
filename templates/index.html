@@ -434,31 +434,69 @@
         function showCrossFilterPopup(link, filterType, filterValue) {
             const rect = link.getBoundingClientRect();
             const typeName = filterType === 'tradition' ? 'Tradition' : 'Genre';
-            const isMobile = window.innerWidth <= 800;
+            const margin = 10;
 
             crossFilterPopupText.textContent = `Also filter by ${typeName}: ${filterValue}?`;
+            // Render offscreen first to measure
             crossFilterPopup.style.display = 'flex';
+            crossFilterPopup.style.left = '-9999px';
+            crossFilterPopup.style.top = '-9999px';
+            crossFilterPopup.style.transform = '';
+            const popupRect = crossFilterPopup.getBoundingClientRect();
+            const pw = popupRect.width;
+            const ph = popupRect.height;
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
 
-            if (isMobile) {
-                // Center below the link on mobile, but keep within viewport
-                crossFilterPopup.style.left = '50%';
-                crossFilterPopup.style.transform = 'translateX(-50%)';
-                let popupTop = rect.bottom + 10;
-                // Measure popup height, then clamp to viewport
-                crossFilterPopup.style.top = popupTop + 'px';
-                const popupRect = crossFilterPopup.getBoundingClientRect();
-                if (popupRect.bottom > window.innerHeight - 10) {
-                    popupTop = rect.top - popupRect.height - 10;
-                }
-                crossFilterPopup.style.top = popupTop + 'px';
-            } else {
-                crossFilterPopup.style.left = (rect.right + 6) + 'px';
-                crossFilterPopup.style.transform = '';
-                crossFilterPopup.style.top = rect.top + 'px';
+            // Vertical: prefer below the link, flip above if no room
+            let top = rect.bottom + margin;
+            if (top + ph > vh - margin) {
+                top = rect.top - ph - margin;
             }
+            // Clamp to viewport
+            top = Math.max(margin, Math.min(top, vh - ph - margin));
+
+            // Horizontal: prefer right of link (desktop) or centered (mobile)
+            let left;
+            if (window.innerWidth <= 800) {
+                left = (vw - pw) / 2;
+            } else {
+                left = rect.right + 6;
+                if (left + pw > vw - margin) {
+                    left = rect.left - pw - 6;
+                }
+            }
+            // Clamp to viewport
+            left = Math.max(margin, Math.min(left, vw - pw - margin));
+
+            crossFilterPopup.style.top = top + 'px';
+            crossFilterPopup.style.left = left + 'px';
 
             pendingCrossFilter = { type: filterType, value: filterValue, link: link };
             popupShownAt = Date.now();
+        }
+
+        function setupLongPress(link, filterType, filterValue, canActivate) {
+            let pressTimer = null;
+            link.addEventListener('contextmenu', function(e) {
+                if (longPressFired) e.preventDefault();
+            });
+            link.addEventListener('touchstart', function(e) {
+                if (!canActivate()) return;
+                pressTimer = setTimeout(() => {
+                    longPressFired = true;
+                    showCrossFilterPopup(link, filterType, filterValue());
+                }, 500);
+            }, { passive: true });
+            link.addEventListener('touchend', function() {
+                clearTimeout(pressTimer);
+            });
+            link.addEventListener('touchmove', function() {
+                clearTimeout(pressTimer);
+            });
+            link.addEventListener('touchcancel', function() {
+                clearTimeout(pressTimer);
+            });
         }
 
         function applyFilters() {
@@ -682,6 +720,7 @@
                 }
             });
             link.addEventListener('mouseleave', dismissTooltip);
+            setupLongPress(link, 'tradition', () => link.dataset.tradition, () => currentGenre !== 'All' && !crossFilterActive);
         });
 
         document.getElementById('show-all-traditions').addEventListener('click', function(event) {
@@ -733,6 +772,7 @@
                 }
             });
             link.addEventListener('mouseleave', dismissTooltip);
+            setupLongPress(link, 'genre', () => link.dataset.genre, () => currentTradition !== 'All' && !crossFilterActive);
         });
 
         document.getElementById('show-all-genres').addEventListener('click', function(event) {
