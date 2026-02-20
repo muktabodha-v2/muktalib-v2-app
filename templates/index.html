@@ -210,7 +210,7 @@
                     if (expandable) {
                         expandable.classList.toggle("open");
 
-                        if (expandable.id === 'description') {
+                        if (expandable.id === 'descriptionSection') {
                             const isOpening = expandable.classList.contains('open');
                             sessionStorage.setItem('descriptionOpen', isOpening);
                             const toggleText = descriptionToggle.querySelector('span');
@@ -277,6 +277,13 @@
         const descPillTradition = document.getElementById('desc-pill-tradition');
         const descPillGenre = document.getElementById('desc-pill-genre');
 
+        descPillTradition.addEventListener('click', function() {
+            showDescriptionForType('tradition');
+        });
+        descPillGenre.addEventListener('click', function() {
+            showDescriptionForType('genre');
+        });
+
         const totalItems = document.getElementById('show-all-traditions').dataset.count;
 
         let currentTradition = 'All';
@@ -292,6 +299,19 @@
         const crossFilterPopupText = document.getElementById('cross-filter-popup-text');
         const crossFilterPopupBtn = document.getElementById('cross-filter-popup-btn');
         const sidenavEl = document.querySelector('.sidenav');
+
+        crossFilterPopupBtn.addEventListener('click', function() {
+            if (!pendingCrossFilter) return;
+            crossFilterActive = true;
+            if (pendingCrossFilter.type === 'tradition') {
+                currentTradition = pendingCrossFilter.value;
+            } else {
+                currentGenre = pendingCrossFilter.value;
+            }
+            applyFilters();
+            updateIntroduction(pendingCrossFilter.type);
+            dismissCrossFilterPopup();
+        });
 
         function clearFilterHighlights() {
             document.querySelectorAll('.sidenav .filter-active').forEach(el => {
@@ -544,14 +564,6 @@
                 descriptionToggle.style.display = 'none';
             }
             descriptionContent.classList.add('description-collapsed');
-
-            if (sessionStorage.getItem('descriptionOpen') === 'true') {
-                descriptionDiv.classList.add('open');
-            } else {
-                descriptionDiv.classList.remove('open');
-            }
-            const toggleText = descriptionToggle.querySelector('span');
-            toggleText.textContent = descriptionDiv.classList.contains('open') ? 'Hide full description' : 'Show full description';
         }
 
         function findCaseInsensitiveKey(obj, key) {
