@@ -418,6 +418,19 @@
             if (existing) existing.remove();
         }
 
+        function showCrossFilterTooltip(link, filterType, filterValue) {
+            dismissTooltip();
+            const typeName = filterType === 'tradition' ? 'Tradition' : 'Genre';
+            const tooltip = document.createElement('div');
+            tooltip.className = 'cross-filter-tooltip';
+            tooltip.textContent = `Right-click to cross-filter by ${typeName}: ${filterValue}`;
+            document.body.appendChild(tooltip);
+            const rect = link.getBoundingClientRect();
+            tooltip.style.left = (rect.right + 6) + 'px';
+            tooltip.style.top = rect.top + 'px';
+            requestAnimationFrame(() => tooltip.classList.add('visible'));
+        }
+
         function showCrossFilterPopup(link, filterType, filterValue) {
             const rect = link.getBoundingClientRect();
             const typeName = filterType === 'tradition' ? 'Tradition' : 'Genre';
@@ -663,6 +676,12 @@
                 applyFilters();
                 updateIntroduction('tradition');
             });
+            link.addEventListener('mouseenter', function() {
+                if (currentGenre !== 'All' && !crossFilterActive) {
+                    showCrossFilterTooltip(this, 'tradition', this.dataset.tradition);
+                }
+            });
+            link.addEventListener('mouseleave', dismissTooltip);
         });
 
         document.getElementById('show-all-traditions').addEventListener('click', function(event) {
@@ -708,6 +727,12 @@
                 applyFilters();
                 updateIntroduction('genre');
             });
+            link.addEventListener('mouseenter', function() {
+                if (currentTradition !== 'All' && !crossFilterActive) {
+                    showCrossFilterTooltip(this, 'genre', this.dataset.genre);
+                }
+            });
+            link.addEventListener('mouseleave', dismissTooltip);
         });
 
         document.getElementById('show-all-genres').addEventListener('click', function(event) {
