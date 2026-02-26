@@ -1,1 +1,2 @@
-__version__ = "dummy-date"
+__data_version__ = "dummy-date"
+__data_repo_code_version__ = "0.0.0"
