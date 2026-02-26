@@ -49,7 +49,7 @@ body {
 }
 
 .sidenav-logo img {
-    width: 180px;
+    width: 60%;
     height: auto;
     border: 1px solid #e0b568;
     border-radius: 8px;
@@ -86,7 +86,7 @@ ul li a:hover {
 }
 
 .header img {
-    max-width: 100%;
+    max-width: 80%;
     height: auto;
     display: block;
     margin: 0 auto;
@@ -614,7 +614,7 @@ hr {
     }
 
     .header img {
-        max-width: 85%;
+        max-width: 65%;
     }
 
     /* Swap logos: show full logo on mobile, hide text-only */
