@@ -92,16 +92,6 @@ ul li a:hover {
     margin: 0 auto;
 }
 
-.header-subtitle {
-    font-family: "Cormorant Upright", serif;
-    font-weight: 500;
-    font-style: italic;
-    color: #05533e;
-    font-size: 2.4rem;
-    letter-spacing: 0.05em;
-    margin: 0 0 0.2rem;
-}
-
 /* ---- Main content ---- */
 .main {
     max-width: 800px;
@@ -580,10 +570,6 @@ hr {
 
     .header img {
         max-width: 85%;
-    }
-
-    .header-subtitle {
-        font-size: 1.6rem;
     }
 
     /* Swap logos: show full logo on mobile, hide text-only */
