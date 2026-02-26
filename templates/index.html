@@ -16,7 +16,7 @@
     {% from 'components/sidenav.html' import sidenav %}
     {% set nav_links = [
         {'url': '#cumulative-download', 'text': 'Cumulative Download'},
-        {'url': '/about.html', 'text': 'About'}
+        {'url': '/about', 'text': 'About'}
     ] %}
     {{ sidenav(nav_links, top_traditions=top_traditions, more_traditions=more_traditions, genre_counts=genre_counts, total_items=total_items) }}
 
@@ -142,8 +142,7 @@
         {% from 'components/site_info.html' import site_info %}
         <div id="about-info">
             <h2 id="more-info">More Info</h2>
-            <p>Project history and more are available on the <strong><a href="/about.html">About Page</a></strong>.</p>
-            <p><strong>License:</strong> Creative Commons license BY-NC 4.0. More details <a href="/about.html#license">here</a>.</p>
+            <p>Find <strong>overview</strong>, <strong>history</strong>, and <strong>license</strong> info on the <strong><a href="/about">About Page</a></strong>.</p>
             {{ site_info(app_version, data_version) }}
         </div>
 
