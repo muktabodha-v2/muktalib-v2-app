@@ -1,11 +1,5 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Muktabodha - E-Texts</title>
-    <link href="{{ url_for('static', filename='web/style.css') }}" rel="stylesheet" type="text/css">
-</head>
+{% from 'components/shared_head.html' import shared_head %}
+{{ shared_head('Muktabodha - E-Texts') }}
 <body>
 <div id="content">
 
@@ -19,7 +13,12 @@
 
     <div class="sidenav-overlay" id="sidenav-overlay"></div>
 
-    {% include 'components/sidenav.html' %}
+    {% from 'components/sidenav.html' import sidenav %}
+    {% set nav_links = [
+        {'url': '#cumulative-download', 'text': 'Cumulative Download'},
+        {'url': '/about.html', 'text': 'About'}
+    ] %}
+    {{ sidenav(nav_links, top_traditions=top_traditions, more_traditions=more_traditions, genre_counts=genre_counts, total_items=total_items) }}
 
     <div id="top" class="header">
         <div class="header-top-row">
@@ -139,33 +138,14 @@
             </ul>
         </div>
 
-        <div id="license">
-            <h2>License</h2>
-            <p>
-                Use of this material (e-texts) is covered by Creative Commons license BY-NC 4.0. For the full text of the license see <a href="https://creativecommons.org/licenses/by-nc/4.0">https://creativecommons.org/licenses/by-nc/4.0</a>. The work may be shared and adapted. The work may not be used for commercial purposes and you may not apply legal terms or technical measures that legally prevent others from doing anything this licence permits. You must give appropriate credit to Muktabodha Indological Research Institute in any reasonable manner, but not in any way that suggests the licensor endorses you or your use. Any use of the material not covered by this Creative Commons license must be authorized by Muktabodha Indological Research Institute in writing.
-            </p>
-        </div>
+        <hr>
 
-        <div id="technical">
-            <h2>Technical</h2>
-            <p>Web app: v{{ app_version }}</p>
-            <p>Data updated: {{ data_version }}</p>
-<!--            <p>Data repo code version: {{ data_repo_code_version }}</p>-->
-
-        </div>
-
-        <div id="contact">
-            <h2>Contact</h2>
-            <p>
-                For inquiries or contributions, please <a href="mailto:info@muktabodha.org">email us</a>.
-            </p>
-        </div>
-
-        <div id="main-page">
-            <h2>Main page</h2>
-            <p>
-                <a href="https://muktabodha.org">muktabodha.org</a>
-            </p>
+        {% from 'components/site_info.html' import site_info %}
+        <div id="about-info">
+            <h2 id="more-info">More Info</h2>
+            <p>Project history and more are available on the <strong><a href="/about.html">About Page</a></strong>.</p>
+            <p><strong>License:</strong> Creative Commons license BY-NC 4.0. More details <a href="/about.html#license">here</a>.</p>
+            {{ site_info(app_version, data_version) }}
         </div>
 
     </div>

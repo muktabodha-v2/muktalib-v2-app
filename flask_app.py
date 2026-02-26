@@ -335,6 +335,15 @@ def handle_exception(e):
     return "Internal Server Error", 500
 
 
+@app.route("/about.html")
+def about():
+    return render_template(
+        "about.html",
+        app_version=APP_VERSION,
+        data_version=DATA_VERSION,
+    )
+
+
 @app.route("/")
 @log_request(logger)
 def index(**kwargs):

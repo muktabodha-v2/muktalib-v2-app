@@ -1,0 +1,31 @@
+{% from 'components/shared_head.html' import shared_head %}
+{{ shared_head('Muktabodha - About') }}
+<body>
+<div id="content">
+
+    {% from 'components/sidenav.html' import sidenav %}
+    {% set nav_links = [
+        {'url': '/', 'text': 'Back Home'}
+    ] %}
+    {{ sidenav(nav_links) }}
+
+    <div id="top" class="header">
+        <div class="header-top-row">
+            <a href="/">
+                <img class="logo-desktop" src="{{ url_for('static', filename='web/logo_right_2.png') }}" alt="Muktabodha Indological Research Institute">
+                <img class="logo-mobile" src="{{ url_for('static', filename='web/logo_2.png') }}" alt="Muktabodha Indological Research Institute">
+            </a>
+        </div>
+    </div>
+
+    <div class="main">
+
+        <h2 id="more-info">More Info</h2>
+
+        {% from 'components/site_info.html' import site_info %}
+        {{ site_info(app_version, data_version) }}
+
+    </div>
+</div>
+</body>
+</html>
