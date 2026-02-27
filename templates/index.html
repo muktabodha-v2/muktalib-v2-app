@@ -158,6 +158,7 @@
     <span></span><span></span><span></span>
 </button>
 
+<script src="{{ url_for('static', filename='web/site-ui.js') }}"></script>
 <script>
     function downloadBundle(scheme) {
         const form = document.createElement('form');
@@ -177,91 +178,6 @@
     }
 
     document.addEventListener("DOMContentLoaded", function() {
-        document.body.addEventListener("click", function(event) {
-            // Clicking on the partly-obscured collapsed description should also open it
-            const collapsedContent = event.target.closest("#description-content.description-collapsed");
-            if (collapsedContent) {
-                const expandable = collapsedContent.closest(".expandable");
-                if (expandable && !expandable.classList.contains('open')) {
-                    expandable.classList.add('open');
-                    sessionStorage.setItem('descriptionOpen', true);
-                    const toggleText = descriptionToggle.querySelector('span');
-                    toggleText.textContent = 'Hide full description';
-                }
-                return;
-            }
-
-            const toggle = event.target.closest(".toggle-caret, .description-toggle");
-            if (toggle) {
-                event.preventDefault();
-                const expandable = toggle.closest(".expandable");
-
-                if (toggle.id === 'more-traditions-link') {
-                    if (expandable) {
-                        expandable.classList.add('open');
-                    }
-                    toggle.style.display = 'none';
-                } else {
-                    if (expandable) {
-                        expandable.classList.toggle("open");
-
-                        if (expandable.id === 'descriptionSection') {
-                            const isOpening = expandable.classList.contains('open');
-                            sessionStorage.setItem('descriptionOpen', isOpening);
-                            const toggleText = descriptionToggle.querySelector('span');
-                            toggleText.textContent = isOpening ? 'Hide full description' : 'Show full description';
-                        }
-
-                        // If the item is now open, update its extra-links content
-                        if (expandable.classList.contains("open") && expandable.classList.contains("file-item")) {
-                            const extraLinksUl = expandable.querySelector('.extra-links');
-                            const itemTraditions = JSON.parse(expandable.dataset.traditions || '[]');
-                            const itemGenre = expandable.dataset.genre;
-
-                            const dynamicTraditionsLi = extraLinksUl.querySelector('.dynamic-traditions');
-                            const dynamicGenreLi = extraLinksUl.querySelector('.dynamic-genre');
-
-                            if (dynamicTraditionsLi && dynamicGenreLi) {
-                                // Always clear the content first
-                                dynamicTraditionsLi.textContent = '';
-                                dynamicTraditionsLi.style.display = 'none';
-                                dynamicGenreLi.textContent = '';
-                                dynamicGenreLi.style.display = 'none';
-
-                                // Handle Traditions
-                                if (itemTraditions.length > 0) {
-                                    if (currentTradition === 'All') {
-                                        dynamicTraditionsLi.textContent = `Traditions: ${itemTraditions.join(', ')}`;
-                                        dynamicTraditionsLi.style.display = 'list-item';
-                                    } else {
-                                        const additionalTraditions = itemTraditions.filter(s => s !== currentTradition);
-                                        if (additionalTraditions.length > 0) {
-                                            dynamicTraditionsLi.textContent = `Additional Traditions: ${additionalTraditions.join(', ')}`;
-                                            dynamicTraditionsLi.style.display = 'list-item';
-                                        } else {
-                                            dynamicTraditionsLi.style.display = 'none';
-                                        }
-                                    }
-                                }
-
-                                // Handle Genre
-                                if (itemGenre && itemGenre !== 'None') {
-                                    if (currentGenre === 'All') {
-                                        dynamicGenreLi.textContent = `Genre: ${itemGenre}`;
-                                        dynamicGenreLi.style.display = 'list-item';
-                                    } else {
-                                        dynamicGenreLi.style.display = 'none'; // Hide if a specific genre is filtered
-                                    }
-                                } else {
-                                    dynamicGenreLi.style.display = 'none'; // Hide if no genre or genre is "None"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        });
-
         const fileItems = document.querySelectorAll('#e-texts .file-item');
         const eTextsHeader = document.querySelector('#e-texts h2');
         const descriptionDiv = document.getElementById('descriptionSection');
@@ -294,6 +210,56 @@
         const crossFilterPopupText = document.getElementById('cross-filter-popup-text');
         const crossFilterPopupBtn = document.getElementById('cross-filter-popup-btn');
         const sidenavEl = document.querySelector('.sidenav');
+
+        window.expandableHooks.onCollapsedContentClick = function(collapsedContent) {
+            const expandable = collapsedContent.closest(".expandable");
+            if (expandable && !expandable.classList.contains('open')) {
+                expandable.classList.add('open');
+                sessionStorage.setItem('descriptionOpen', true);
+                const toggleText = descriptionToggle.querySelector('span');
+                toggleText.textContent = 'Hide full description';
+            }
+        };
+
+        window.expandableHooks.onToggle = function(expandable, toggle) {
+            if (expandable.id === 'descriptionSection') {
+                const isOpening = expandable.classList.contains('open');
+                sessionStorage.setItem('descriptionOpen', isOpening);
+                const toggleText = descriptionToggle.querySelector('span');
+                toggleText.textContent = isOpening ? 'Hide full description' : 'Show full description';
+            }
+            if (expandable.classList.contains("open") && expandable.classList.contains("file-item")) {
+                const extraLinksUl = expandable.querySelector('.extra-links');
+                const itemTraditions = JSON.parse(expandable.dataset.traditions || '[]');
+                const itemGenre = expandable.dataset.genre;
+                const dynamicTraditionsLi = extraLinksUl.querySelector('.dynamic-traditions');
+                const dynamicGenreLi = extraLinksUl.querySelector('.dynamic-genre');
+                if (dynamicTraditionsLi && dynamicGenreLi) {
+                    dynamicTraditionsLi.textContent = '';
+                    dynamicTraditionsLi.style.display = 'none';
+                    dynamicGenreLi.textContent = '';
+                    dynamicGenreLi.style.display = 'none';
+                    if (itemTraditions.length > 0) {
+                        if (currentTradition === 'All') {
+                            dynamicTraditionsLi.textContent = `Traditions: ${itemTraditions.join(', ')}`;
+                            dynamicTraditionsLi.style.display = 'list-item';
+                        } else {
+                            const additionalTraditions = itemTraditions.filter(s => s !== currentTradition);
+                            if (additionalTraditions.length > 0) {
+                                dynamicTraditionsLi.textContent = `Additional Traditions: ${additionalTraditions.join(', ')}`;
+                                dynamicTraditionsLi.style.display = 'list-item';
+                            }
+                        }
+                    }
+                    if (itemGenre && itemGenre !== 'None') {
+                        if (currentGenre === 'All') {
+                            dynamicGenreLi.textContent = `Genre: ${itemGenre}`;
+                            dynamicGenreLi.style.display = 'list-item';
+                        }
+                    }
+                }
+            }
+        };
 
         crossFilterPopupBtn.addEventListener('click', function() {
             if (!pendingCrossFilter) return;
@@ -784,70 +750,6 @@
             updateIntroduction();
         });
 
-        // descriptionToggle.addEventListener('click', function() {
-        //     const isOpening = !descriptionDiv.classList.contains('open');
-        //     const toggleText = descriptionToggle.querySelector('span');
-        //     toggleText.textContent = isOpening ? 'Hide full description' : 'Show full description';
-        // });
-
-        // Burger menu toggle
-        const burger = document.getElementById('burger-menu');
-        const sidenav = document.querySelector('.sidenav');
-        const overlay = document.getElementById('sidenav-overlay');
-
-        const floatingBurger = document.getElementById('floating-burger');
-
-        function toggleMenu() {
-            sidenav.classList.toggle('open');
-            burger.classList.toggle('open');
-            floatingBurger.classList.toggle('open');
-            overlay.classList.toggle('open');
-        }
-
-        burger.addEventListener('click', toggleMenu);
-        floatingBurger.addEventListener('click', toggleMenu);
-        overlay.addEventListener('click', toggleMenu);
-
-        // Auto-close menu for non-filter nav links (on mobile)
-        sidenav.querySelectorAll('a[href^="#"]').forEach(link => {
-            // Skip filter links (tradition, genre, show-all)
-            if (link.classList.contains('tradition-link') ||
-                link.classList.contains('genre-link') ||
-                link.id === 'show-all-traditions' ||
-                link.id === 'show-all-genres' ||
-                link.id === 'more-traditions-link' ||
-                link.classList.contains('toggle-caret')) {
-                return;
-            }
-            link.addEventListener('click', function() {
-                if (window.innerWidth <= 800 && sidenav.classList.contains('open')) {
-                    toggleMenu();
-                }
-            });
-        });
-        // Also close for the external muktabodha.org link
-        sidenav.querySelectorAll('a[href^="http"]').forEach(link => {
-            link.addEventListener('click', function() {
-                if (window.innerWidth <= 800 && sidenav.classList.contains('open')) {
-                    toggleMenu();
-                }
-            });
-        });
-
-        // Back-to-top button
-        const backToTop = document.getElementById('back-to-top');
-        window.addEventListener('scroll', function() {
-            if (window.scrollY > 400) {
-                backToTop.classList.add('visible');
-                floatingBurger.classList.add('visible');
-            } else {
-                backToTop.classList.remove('visible');
-                floatingBurger.classList.remove('visible');
-            }
-        });
-        backToTop.addEventListener('click', function() {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
     });
 </script>
 </body>

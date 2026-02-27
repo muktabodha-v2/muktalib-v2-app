@@ -3,6 +3,8 @@
 <body>
 <div id="content">
 
+    <div class="sidenav-overlay" id="sidenav-overlay"></div>
+
     {% from 'components/sidenav.html' import sidenav %}
     {% set nav_links = [
         {'url': '/', 'text': 'Back to E-Text Library'},
@@ -17,6 +19,9 @@
                 <img class="logo-desktop" src="{{ url_for('static', filename='web/logo_right_2.png') }}" alt="Muktabodha Indological Research Institute">
                 <img class="logo-mobile" src="{{ url_for('static', filename='web/logo_2.png') }}" alt="Muktabodha Indological Research Institute">
             </a>
+            <button class="burger-menu" id="burger-menu" aria-label="Toggle navigation">
+                <span></span><span></span><span></span>
+            </button>
         </div>
     </div>
 
@@ -137,5 +142,12 @@
 
     </div>
 </div>
+
+<button class="back-to-top" id="back-to-top" aria-label="Back to top"></button>
+<button class="floating-burger" id="floating-burger" aria-label="Toggle navigation">
+    <span></span><span></span><span></span>
+</button>
+
+<script src="{{ url_for('static', filename='web/site-ui.js') }}"></script>
 </body>
 </html>
