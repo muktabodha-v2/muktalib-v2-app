@@ -443,13 +443,12 @@
             const vw = window.innerWidth;
             const vh = window.innerHeight;
 
-            // Vertical: prefer below the link, flip above if no room
-            let top = rect.bottom + margin;
+            // Vertical: align with top of link (same as tooltip), clamp to viewport
+            let top = rect.top;
             if (top + ph > vh - margin) {
-                top = rect.top - ph - margin;
+                top = vh - ph - margin;
             }
-            // Clamp to viewport
-            top = Math.max(margin, Math.min(top, vh - ph - margin));
+            top = Math.max(margin, top);
 
             // Horizontal: prefer right of link (desktop) or centered (mobile)
             let left;
