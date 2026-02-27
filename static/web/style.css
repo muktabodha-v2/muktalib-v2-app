@@ -57,6 +57,18 @@ body {
     background: #ffffff;
 }
 
+.etext-nav-group {
+    margin: 4px 8px 8px;
+    border: 1px solid #c8b090;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.sidenav .etext-nav-group > a,
+.sidenav .etext-nav-group > .sidenav-item > .main-link {
+    padding-left: 12px;
+}
+
 .sidenav a,
 ul li a {
     font-size: 17px;

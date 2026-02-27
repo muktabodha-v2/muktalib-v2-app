@@ -14,11 +14,15 @@
     <div class="sidenav-overlay" id="sidenav-overlay"></div>
 
     {% from 'components/sidenav.html' import sidenav %}
+    {% set etext_links = [
+        {'url': '#cumulative-download', 'text': 'Cumulative Download'}
+    ] %}
     {% set nav_links = [
-        {'url': '#cumulative-download', 'text': 'Cumulative Download'},
+        {'url': 'https://muktalib7.com/DL_CATALOG_ROOT/IFP_CATALOG/access_page.htm', 'text': 'IFP Paper Transcripts'},
+        {'url': 'https://muktalib7.com/DL_CATALOG_ROOT/gokarna_collection_secure_entry.htm', 'text': 'Gokarna Vedic Collection'},
         {'url': '/about', 'text': 'About'}
     ] %}
-    {{ sidenav(nav_links, top_traditions=top_traditions, more_traditions=more_traditions, genre_counts=genre_counts, total_items=total_items) }}
+    {{ sidenav(nav_links, top_traditions=top_traditions, more_traditions=more_traditions, genre_counts=genre_counts, total_items=total_items, etext_links=etext_links) }}
 
     <div id="top" class="header">
         <div class="header-top-row">

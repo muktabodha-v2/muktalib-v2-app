@@ -5,7 +5,9 @@
 
     {% from 'components/sidenav.html' import sidenav %}
     {% set nav_links = [
-        {'url': '/', 'text': 'Back Home'}
+        {'url': '/', 'text': 'Back to E-Text Library'},
+        {'url': 'https://muktalib7.com/DL_CATALOG_ROOT/IFP_CATALOG/access_page.htm', 'text': 'IFP Paper Transcripts'},
+        {'url': 'https://muktalib7.com/DL_CATALOG_ROOT/gokarna_collection_secure_entry.htm', 'text': 'Gokarna Vedic Collection'}
     ] %}
     {{ sidenav(nav_links) }}
 
