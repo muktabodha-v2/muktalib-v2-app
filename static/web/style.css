@@ -132,14 +132,15 @@ h2 {
     color: #05533e;
     font-size: 2rem;
     letter-spacing: 0.003em;
-    margin-top: 1rem;
-    margin-bottom: 0.75rem;
+    margin-top: 0.6rem;
+    margin-bottom: 0.2rem;
 }
 
 /* ---- Links ---- */
 ul {
     list-style: none;
     padding-left: 0;
+    margin: 0;
     font-size: 1em;
     color: #252b29;
 }
@@ -182,6 +183,7 @@ ul li a:hover {
     color: #252b29;
     font-family: "Noto Sans", sans-serif;
     line-height: 1.7;
+    margin: 0.4em 0;
 }
 
 .main p a {
@@ -199,12 +201,12 @@ ul li a:hover {
 hr {
     border: none;
     border-top: 1px solid #f9d36e;
-    margin: 2.5rem 0;
+    margin: 1.25rem 0;
 }
 
 /* ---- Disclosure triangles / file items ---- */
 .file-item {
-    margin-bottom: 1rem;
+    margin-bottom: 0.35rem;
 }
 
 .file-item.no-bottom-margin {
@@ -268,7 +270,7 @@ hr {
     bottom: 0;
     left: 0;
     right: 0;
-    height: 1.5em;
+    height: 2.5em;
     background: linear-gradient(to bottom, rgba(255, 255, 255, 0), white);
     pointer-events: none;
 }
@@ -286,7 +288,8 @@ hr {
     font-size: 17px;
     font-family: "Cabin", sans-serif;
     font-weight: 600;
-    margin-top: 0.5em;
+    margin-top: 0.3em;
+    margin-bottom: 0.1em;
     letter-spacing: 0.03em;
 }
 
