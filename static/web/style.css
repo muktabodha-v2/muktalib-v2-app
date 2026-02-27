@@ -35,7 +35,7 @@ body {
     font-size: 17px;
     font-weight: 600;
     overflow-y: auto;
-    border-right: 1px solid #e0b568;
+    border-right: 1px solid #f9d36e;
 }
 
 .sidenav-logo {
@@ -51,7 +51,7 @@ body {
 .sidenav-logo img {
     width: 60%;
     height: auto;
-    border: 1px solid #e0b568;
+    border: 1px solid #f9d36e;
     border-radius: 8px;
     padding: 8px;
     background: #ffffff;
@@ -59,7 +59,7 @@ body {
 
 .etext-nav-group {
     margin: 4px 8px 8px;
-    border: 1px solid #c8b090;
+    border: 1px solid #f9d36e;
     border-radius: 6px;
     overflow: hidden;
 }
@@ -94,7 +94,7 @@ ul li a {
 .sidenav a:hover,
 ul li a:hover {
     color: #2F4F4F;
-    background-color: rgba(224, 181, 93, 0.25);
+    background-color: rgba(249, 211, 110, 0.25);
 }
 
 /* ---- Header and logo ---- */
@@ -104,11 +104,11 @@ ul li a:hover {
     padding: 10px 15px 5px;
     margin-left: 300px;
     text-align: center;
-    border-bottom: 2px solid #e0b568;
+    border-bottom: 2px solid #f9d36e;
 }
 
 .header img {
-    max-width: 80%;
+    max-width: 90%;
     height: auto;
     display: block;
     margin: 0 auto;
@@ -174,7 +174,7 @@ ul li a:hover {
 
 .main-link:hover {
     color: #2F4F4F;
-    background-color: rgba(224, 181, 93, 0.25);
+    background-color: rgba(249, 211, 110, 0.25);
 }
 
 /* ---- Paragraphs and body text ---- */
@@ -187,7 +187,7 @@ ul li a:hover {
 .main p a {
     color: #4B0082;
     text-decoration: underline;
-    text-decoration-color: #e0b568;
+    text-decoration-color: #f9d36e;
     text-underline-offset: 2px;
     padding: 0;
 }
@@ -198,7 +198,7 @@ ul li a:hover {
 
 hr {
     border: none;
-    border-top: 1px solid #e0b568;
+    border-top: 1px solid #f9d36e;
     margin: 2.5rem 0;
 }
 
@@ -220,7 +220,7 @@ hr {
     content: "\276F"; /* ❯ */
     display: inline-block;
     transition: transform 0.2s ease;
-    color: #e0b568;
+    color: #f9d36e;
     margin-left: 1.0em;
 }
 
@@ -300,7 +300,7 @@ hr {
     content: "\276F"; /* ❯ */
     display: inline-block;
     transition: transform 0.2s ease;
-    color: #e0b568;
+    color: #f9d36e;
 }
 
 .expandable.open .description-toggle::after {
@@ -321,7 +321,7 @@ hr {
     content: "\276F"; /* ❯ */
     display: inline-block;
     transition: transform 0.2s ease;
-    color: #e0b568;
+    color: #f9d36e;
     padding-left: 0.3em;
     margin-left: 0.8em;
 }
@@ -398,7 +398,7 @@ hr {
 
 .extra-links li a:hover {
     color: #2F4F4F;
-    background-color: rgba(224, 181, 93, 0.25);
+    background-color: rgba(249, 211, 110, 0.25);
 }
 
 /* ---- Item body (prose expanded content) ---- */
@@ -420,7 +420,7 @@ hr {
 
 .item-body a:hover {
     color: #2F4F4F;
-    background-color: rgba(224, 181, 93, 0.25);
+    background-color: rgba(249, 211, 110, 0.25);
 }
 
 /* Reset display for li elements in sidenav extra-links */
@@ -448,7 +448,7 @@ hr {
 /* ---- Active filter highlight ---- */
 .filter-active {
     border-top: 3px solid #05533e;
-    background-color: rgba(224, 181, 93, 0.15);
+    background-color: rgba(249, 211, 110, 0.15);
     font-weight: bold;
 }
 
@@ -471,7 +471,7 @@ hr {
     color: #4B0082;
     text-decoration: none;
     border-top: 3px solid #05533e;
-    background-color: rgba(224, 181, 93, 0.15);
+    background-color: rgba(249, 211, 110, 0.15);
     font-weight: bold;
     font-size: 17px;
     font-family: "Cabin", sans-serif;
@@ -479,7 +479,7 @@ hr {
 
 .pinned-filter-slot a:hover {
     color: #2F4F4F;
-    background-color: rgba(224, 181, 93, 0.25);
+    background-color: rgba(249, 211, 110, 0.25);
 }
 
 /* ---- Cross-filter popup ---- */
@@ -580,7 +580,7 @@ hr {
 }
 
 .desc-pill:hover:not(.active) {
-    background-color: rgba(224, 181, 93, 0.25);
+    background-color: rgba(249, 211, 110, 0.25);
 }
 
 /* ---- Prevent mobile long-press link preview on filter links ---- */
@@ -644,7 +644,7 @@ hr {
     }
 
     .header img {
-        max-width: 65%;
+        max-width: 100%;
     }
 
     /* Swap logos: show full logo on mobile, hide text-only */
@@ -717,7 +717,7 @@ hr {
         z-index: 1000;
         transition: left 0.3s ease;
         padding-top: 15px;
-        border-right: 1px solid #e0b568;
+        border-right: 1px solid #f9d36e;
     }
 
     .sidenav.open {
@@ -730,7 +730,7 @@ hr {
 
     .sidenav-logo img {
         width: 80px;
-        border: 1px solid #e0b568;
+        border: 1px solid #f9d36e;
         border-radius: 8px;
         padding: 8px;
         background: #ffffff;
@@ -760,7 +760,7 @@ hr {
         width: 52px;
         height: 52px;
         background: #f7f4ee;
-        border: 1px solid #e0b568;
+        border: 1px solid #f9d36e;
         border-radius: 10px;
         cursor: pointer;
         z-index: 900;
@@ -772,7 +772,7 @@ hr {
     .back-to-top::after {
         content: "\276F"; /* ❯ */
         display: block;
-        color: #e0b568;
+        color: #f9d36e;
         font-size: 18px;
         line-height: 1;
         text-align: center;
@@ -797,7 +797,7 @@ hr {
         width: 52px;
         height: 52px;
         background: #f7f4ee;
-        border: 1px solid #e0b568;
+        border: 1px solid #f9d36e;
         border-radius: 10px;
         cursor: pointer;
         z-index: 900;
@@ -810,7 +810,7 @@ hr {
         display: block;
         width: 24px;
         height: 2px;
-        background-color: #e0b568;
+        background-color: #f9d36e;
         border-radius: 1px;
         transition: transform 0.3s ease, opacity 0.3s ease;
     }
