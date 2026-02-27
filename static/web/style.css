@@ -69,6 +69,16 @@ body {
     padding-left: 12px;
 }
 
+.ext-link-icon {
+    width: 0.65em;
+    height: 0.65em;
+    margin-left: 0.3em;
+    vertical-align: middle;
+    position: relative;
+    top: -0.1em;
+    opacity: 0.7;
+}
+
 .sidenav a,
 ul li a {
     font-size: 17px;
