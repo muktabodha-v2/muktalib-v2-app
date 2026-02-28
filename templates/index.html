@@ -203,7 +203,10 @@
         let activeFilterType = null;
         let pendingCrossFilter = null;
         let longPressFired = false;
+        let isTouchUser = false;
+        window.addEventListener('touchstart', () => { isTouchUser = true; }, { once: true });
         let popupShownAt = 0;
+        let hintShownAt = 0;
         let activeDescType = null; // 'tradition' or 'genre' — which description is shown
 
         const crossFilterPopup = document.getElementById('cross-filter-popup');
@@ -227,6 +230,18 @@
                 sessionStorage.setItem('descriptionOpen', isOpening);
                 const toggleText = descriptionToggle.querySelector('span');
                 toggleText.textContent = isOpening ? 'Hide full description' : 'Show full description';
+            }
+            // Show cross-filter hint when opening a filter section while the other filter is active
+            if (toggle.dataset.section) {
+                if (expandable.classList.contains('open') && !crossFilterActive) {
+                    if (toggle.dataset.section === 'tradition' && currentGenre !== 'All') {
+                        showCrossFilterHint(toggle, 'tradition');
+                    } else if (toggle.dataset.section === 'genre' && currentTradition !== 'All') {
+                        showCrossFilterHint(toggle, 'genre');
+                    }
+                } else {
+                    dismissTooltip();
+                }
             }
             if (expandable.classList.contains("open") && expandable.classList.contains("file-item")) {
                 const extraLinksUl = expandable.querySelector('.extra-links');
@@ -374,21 +389,46 @@
             pendingCrossFilter = null;
         }
 
+        let tooltipTimer = null;
+
         function dismissTooltip() {
+            clearTimeout(tooltipTimer);
+            tooltipTimer = null;
             const existing = document.querySelector('.cross-filter-tooltip');
             if (existing) existing.remove();
         }
 
         function showCrossFilterTooltip(link, filterType, filterValue) {
+            if (isTouchUser) return;
             dismissTooltip();
-            const typeName = filterType === 'tradition' ? 'Tradition' : 'Genre';
+            tooltipTimer = setTimeout(() => {
+                const typeName = filterType === 'tradition' ? 'Tradition' : 'Genre';
+                const tooltip = document.createElement('div');
+                tooltip.className = 'cross-filter-tooltip';
+                tooltip.textContent = `Right-click to cross-filter by ${typeName}: ${filterValue}`;
+                document.body.appendChild(tooltip);
+                const rect = link.getBoundingClientRect();
+                tooltip.style.left = (rect.right + 6) + 'px';
+                tooltip.style.top = rect.top + 'px';
+                requestAnimationFrame(() => tooltip.classList.add('visible'));
+            }, 500);
+        }
+
+        function showCrossFilterHint(anchorEl, filterType) {
+            dismissTooltip();
+            const typeName = filterType === 'tradition' ? 'tradition' : 'genre';
+            const activeType = filterType === 'tradition' ? 'Genre' : 'Tradition';
+            const activeValue = filterType === 'tradition' ? currentGenre : currentTradition;
+            const action = isTouchUser ? 'Long-press' : 'Right-click';
             const tooltip = document.createElement('div');
-            tooltip.className = 'cross-filter-tooltip';
-            tooltip.textContent = `Right-click to cross-filter by ${typeName}: ${filterValue}`;
+            tooltip.className = 'cross-filter-tooltip cross-filter-hint';
+            tooltip.textContent = `${action} a ${typeName} to cross-filter against ${activeType}: ${activeValue}`;
             document.body.appendChild(tooltip);
-            const rect = link.getBoundingClientRect();
+            const rect = anchorEl.getBoundingClientRect();
+            // Position to the right of the header link
             tooltip.style.left = (rect.right + 6) + 'px';
             tooltip.style.top = rect.top + 'px';
+            hintShownAt = Date.now();
             requestAnimationFrame(() => tooltip.classList.add('visible'));
         }
 
@@ -749,6 +789,25 @@
             applyFilters();
             updateIntroduction();
         });
+
+        // Dismiss cross-filter popup and hint tooltip on outside interaction or scroll
+        function handleOutsideDismiss(e) {
+            if (crossFilterPopup.style.display !== 'none' &&
+                !crossFilterPopup.contains(e.target) &&
+                Date.now() - popupShownAt > 300) {
+                dismissCrossFilterPopup();
+            }
+            const hint = document.querySelector('.cross-filter-hint');
+            if (hint && !hint.contains(e.target) && Date.now() - hintShownAt > 300) {
+                dismissTooltip();
+            }
+        }
+        document.addEventListener('click', handleOutsideDismiss);
+        document.addEventListener('touchstart', handleOutsideDismiss);
+        window.addEventListener('scroll', function() {
+            if (crossFilterPopup.style.display !== 'none') dismissCrossFilterPopup();
+            if (document.querySelector('.cross-filter-hint')) dismissTooltip();
+        }, { passive: true });
 
     });
 </script>
