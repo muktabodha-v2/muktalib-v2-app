@@ -840,6 +840,11 @@ hr {
         display: none;
     }
 
+    .cross-filter-hint {
+        white-space: normal;
+        max-width: 260px;
+    }
+
     .cross-filter-popup {
         white-space: normal;
         max-width: 90vw;

@@ -425,9 +425,15 @@
             tooltip.textContent = `${action} a ${typeName} to cross-filter against ${activeType}: ${activeValue}`;
             document.body.appendChild(tooltip);
             const rect = anchorEl.getBoundingClientRect();
-            // Position to the right of the header link
-            tooltip.style.left = (rect.right + 6) + 'px';
-            tooltip.style.top = rect.top + 'px';
+            if (window.innerWidth <= 800) {
+                // Position above the header link on mobile so it doesn't obscure filter items
+                tooltip.style.left = rect.left + 'px';
+                tooltip.style.top = (rect.top - tooltip.offsetHeight - 4) + 'px';
+            } else {
+                // Position to the right of the header link on desktop
+                tooltip.style.left = (rect.right + 6) + 'px';
+                tooltip.style.top = rect.top + 'px';
+            }
             hintShownAt = Date.now();
             requestAnimationFrame(() => tooltip.classList.add('visible'));
         }
