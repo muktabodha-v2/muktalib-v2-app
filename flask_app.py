@@ -335,6 +335,26 @@ def handle_exception(e):
     return "Internal Server Error", 500
 
 
+@app.route("/about")
+def about():
+    return render_template(
+        "about.html",
+        app_version=APP_VERSION,
+        data_version=DATA_VERSION,
+    )
+
+# @app.route("/history/etext-library")
+# def history_etext_library():
+#     return render_template("history/etext-library.html")
+#
+# @app.route("/history/ifp-transcripts")
+# def history_ifp_transcripts():
+#     return render_template("history/ifp-transcripts.html")
+#
+# @app.route("/history/gokarna-vedic")
+# def history_gokarna_vedic():
+#     return render_template("history/gokarna-vedic.html")
+
 @app.route("/")
 @log_request(logger)
 def index(**kwargs):

@@ -1,5 +1,8 @@
+{% macro sidenav(links, top_traditions=none, more_traditions=none, genre_counts=none, total_items=0, etext_links=none) %}
 <div class="sidenav">
     <a href="/" class="sidenav-logo"><img src="{{ url_for('static', filename='web/logo_left.png') }}" alt="Muktabodha"></a>
+    {% if top_traditions is not none %}
+    <div class="etext-nav-group">
     <a href="#e-texts">E-Texts</a>
     <div class="sidenav-item expandable no-bottom-margin">
         <a href="#" class="main-link toggle-caret" data-section="tradition">Filter by Tradition</a>
@@ -37,14 +40,21 @@
         </ul>
         <div class="pinned-filter-slot" data-filter-type="genre" style="display: none;"></div>
     </div>
-    <a href="#cumulative-download">Cumulative Download</a>
-    <a href="#license">License</a>
-    <a href="#technical">Technical</a>
-    <a href="#contact">Contact</a>
-    <a href="https://muktabodha.org">muktabodha.org</a>
-
+    {% if etext_links %}
+    {% for link in etext_links %}
+    <a href="{{ link.url }}"{% if link.url.startswith('http') %} target="_blank"{% endif %}>{{ link.text }}{% if link.url.startswith('http') %}<svg class="ext-link-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 9 L9 1 M5 1 L9 1 L9 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>{% endif %}</a>
+    {% endfor %}
+    {% endif %}
+    </div>
+    {% endif %}
+    {% for link in links %}
+    <a href="{{ link.url }}"{% if link.url.startswith('http') %} target="_blank"{% endif %}>{{ link.text }}{% if link.url.startswith('http') %}<svg class="ext-link-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 9 L9 1 M5 1 L9 1 L9 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>{% endif %}</a>
+    {% endfor %}
 </div>
+{% if top_traditions is not none %}
 <div id="cross-filter-popup" class="cross-filter-popup" style="display: none;">
     <span id="cross-filter-popup-text"></span>
     <button id="cross-filter-popup-btn">Apply</button>
 </div>
+{% endif %}
+{% endmacro %}

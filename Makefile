@@ -26,3 +26,6 @@ run-official:
 	  -v $(LOCAL_DATA_PATH):/app/static/data/text_data \
 	  -v $(LOCAL_PDF_PATH):/app/static/data/PDFs/KSTS \
 	  muktabodha/mb-v2-app:$(VERSION)
+
+ngrok:
+	ngrok http --request-header-add="ngrok-skip-browser-warning: true" 5051

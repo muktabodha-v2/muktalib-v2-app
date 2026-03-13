@@ -35,7 +35,8 @@ body {
     font-size: 17px;
     font-weight: 600;
     overflow-y: auto;
-    border-right: 1px solid #e0b568;
+    border-right: 1px solid #f9d36e;
+    z-index: 10;
 }
 
 .sidenav-logo {
@@ -49,12 +50,34 @@ body {
 }
 
 .sidenav-logo img {
-    width: 180px;
+    width: 60%;
     height: auto;
-    border: 1px solid #e0b568;
+    border: 1px solid #f9d36e;
     border-radius: 8px;
     padding: 8px;
     background: #ffffff;
+}
+
+.etext-nav-group {
+    margin: 4px 8px 8px;
+    border: 1px solid #f9d36e;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.sidenav .etext-nav-group > a,
+.sidenav .etext-nav-group > .sidenav-item > .main-link {
+    padding-left: 12px;
+}
+
+.ext-link-icon {
+    width: 0.65em;
+    height: 0.65em;
+    margin-left: 0.3em;
+    vertical-align: middle;
+    position: relative;
+    top: -0.1em;
+    opacity: 0.7;
 }
 
 .sidenav a,
@@ -72,7 +95,7 @@ ul li a {
 .sidenav a:hover,
 ul li a:hover {
     color: #2F4F4F;
-    background-color: rgba(224, 181, 93, 0.25);
+    background-color: rgba(249, 211, 110, 0.25);
 }
 
 /* ---- Header and logo ---- */
@@ -82,24 +105,14 @@ ul li a:hover {
     padding: 10px 15px 5px;
     margin-left: 300px;
     text-align: center;
-    border-bottom: 2px solid #e0b568;
+    border-bottom: 2px solid #f9d36e;
 }
 
 .header img {
-    max-width: 100%;
+    max-width: 90%;
     height: auto;
     display: block;
     margin: 0 auto;
-}
-
-.header-subtitle {
-    font-family: "Cormorant Upright", serif;
-    font-weight: 500;
-    font-style: italic;
-    color: #05533e;
-    font-size: 2.4rem;
-    letter-spacing: 0.05em;
-    margin: 0 0 0.2rem;
 }
 
 /* ---- Main content ---- */
@@ -120,16 +133,23 @@ h2 {
     color: #05533e;
     font-size: 2rem;
     letter-spacing: 0.003em;
-    margin-top: 1rem;
-    margin-bottom: 0.75rem;
+    margin-top: 0.6rem;
+    margin-bottom: 0.2rem;
 }
 
 /* ---- Links ---- */
 ul {
     list-style: none;
     padding-left: 0;
+    margin: 0;
     font-size: 1em;
     color: #252b29;
+}
+
+.main ol li > ul {
+    list-style: disc;
+    padding-left: 1.5em;
+    margin: 0.4em 0;
 }
 
 ul li a {
@@ -156,7 +176,7 @@ ul li a:hover {
 
 .main-link:hover {
     color: #2F4F4F;
-    background-color: rgba(224, 181, 93, 0.25);
+    background-color: rgba(249, 211, 110, 0.25);
 }
 
 /* ---- Paragraphs and body text ---- */
@@ -164,12 +184,13 @@ ul li a:hover {
     color: #252b29;
     font-family: "Noto Sans", sans-serif;
     line-height: 1.7;
+    margin: 0.4em 0;
 }
 
 .main p a {
     color: #4B0082;
     text-decoration: underline;
-    text-decoration-color: #e0b568;
+    text-decoration-color: #f9d36e;
     text-underline-offset: 2px;
     padding: 0;
 }
@@ -180,13 +201,13 @@ ul li a:hover {
 
 hr {
     border: none;
-    border-top: 1px solid #e0b568;
-    margin: 2.5rem 0;
+    border-top: 1px solid #f9d36e;
+    margin: 1.25rem 0;
 }
 
 /* ---- Disclosure triangles / file items ---- */
 .file-item {
-    margin-bottom: 1rem;
+    margin-bottom: 0.35rem;
 }
 
 .file-item.no-bottom-margin {
@@ -202,7 +223,7 @@ hr {
     content: "\276F"; /* ❯ */
     display: inline-block;
     transition: transform 0.2s ease;
-    color: #e0b568;
+    color: #f9d36e;
     margin-left: 1.0em;
 }
 
@@ -235,11 +256,13 @@ hr {
     overflow: hidden;
     position: relative;
     transition: max-height 0.3s ease;
+    cursor: pointer;
 }
 
 .expandable.open .description-collapsed {
     max-height: 2000px;
     transition: max-height 0.4s ease;
+    cursor: auto;
 }
 
 .description-collapsed::after {
@@ -248,7 +271,7 @@ hr {
     bottom: 0;
     left: 0;
     right: 0;
-    height: 1.5em;
+    height: 2.5em;
     background: linear-gradient(to bottom, rgba(255, 255, 255, 0), white);
     pointer-events: none;
 }
@@ -266,7 +289,8 @@ hr {
     font-size: 17px;
     font-family: "Cabin", sans-serif;
     font-weight: 600;
-    margin-top: 0.5em;
+    margin-top: 0.3em;
+    margin-bottom: 0.1em;
     letter-spacing: 0.03em;
 }
 
@@ -280,7 +304,7 @@ hr {
     content: "\276F"; /* ❯ */
     display: inline-block;
     transition: transform 0.2s ease;
-    color: #e0b568;
+    color: #f9d36e;
 }
 
 .expandable.open .description-toggle::after {
@@ -301,12 +325,28 @@ hr {
     content: "\276F"; /* ❯ */
     display: inline-block;
     transition: transform 0.2s ease;
-    color: #e0b568;
+    color: #f9d36e;
     padding-left: 0.3em;
     margin-left: 0.8em;
 }
 
-.file-item.open .toggle-caret::after {
+.caret-details {
+    display: block;
+    margin: 0;
+    padding: 0;
+}
+
+.caret-details > summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+.caret-details summary::-webkit-details-marker {
+    display: none;
+}
+
+.file-item.open .toggle-caret::after,
+.caret-details[open] .toggle-caret::after {
     transform: rotate(90deg);
 }
 
@@ -320,10 +360,17 @@ hr {
     margin: 0;
 }
 
-.file-item.open > .extra-links {
+.file-item.open > .extra-links,
+.file-item:has(.caret-details[open]) > .extra-links {
     max-height: 500px;
     overflow: visible;
     transition: max-height 0.4s ease;
+}
+
+.file-item.open > .item-body,
+.file-item:has(.caret-details[open]) > .item-body {
+    max-height: 250px;
+    transition: max-height 0.25s ease;
 }
 
 .extra-links.no-indent {
@@ -355,7 +402,29 @@ hr {
 
 .extra-links li a:hover {
     color: #2F4F4F;
-    background-color: rgba(224, 181, 93, 0.25);
+    background-color: rgba(249, 211, 110, 0.25);
+}
+
+/* ---- Item body (prose expanded content) ---- */
+.item-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+    padding: 0 0 0 1.5rem;
+    margin: 0;
+    font-size: 17px;
+    color: #252b29;
+}
+
+.item-body a {
+    display: inline;
+    color: #4B0082;
+    text-decoration: underline;
+}
+
+.item-body a:hover {
+    color: #2F4F4F;
+    background-color: rgba(249, 211, 110, 0.25);
 }
 
 /* Reset display for li elements in sidenav extra-links */
@@ -383,7 +452,7 @@ hr {
 /* ---- Active filter highlight ---- */
 .filter-active {
     border-top: 3px solid #05533e;
-    background-color: rgba(224, 181, 93, 0.15);
+    background-color: rgba(249, 211, 110, 0.15);
     font-weight: bold;
 }
 
@@ -406,7 +475,7 @@ hr {
     color: #4B0082;
     text-decoration: none;
     border-top: 3px solid #05533e;
-    background-color: rgba(224, 181, 93, 0.15);
+    background-color: rgba(249, 211, 110, 0.15);
     font-weight: bold;
     font-size: 17px;
     font-family: "Cabin", sans-serif;
@@ -414,7 +483,7 @@ hr {
 
 .pinned-filter-slot a:hover {
     color: #2F4F4F;
-    background-color: rgba(224, 181, 93, 0.25);
+    background-color: rgba(249, 211, 110, 0.25);
 }
 
 /* ---- Cross-filter popup ---- */
@@ -515,7 +584,7 @@ hr {
 }
 
 .desc-pill:hover:not(.active) {
-    background-color: rgba(224, 181, 93, 0.25);
+    background-color: rgba(249, 211, 110, 0.25);
 }
 
 /* ---- Prevent mobile long-press link preview on filter links ---- */
@@ -579,11 +648,7 @@ hr {
     }
 
     .header img {
-        max-width: 85%;
-    }
-
-    .header-subtitle {
-        font-size: 1.6rem;
+        max-width: 100%;
     }
 
     /* Swap logos: show full logo on mobile, hide text-only */
@@ -656,7 +721,7 @@ hr {
         z-index: 1000;
         transition: left 0.3s ease;
         padding-top: 15px;
-        border-right: 1px solid #e0b568;
+        border-right: 1px solid #f9d36e;
     }
 
     .sidenav.open {
@@ -669,7 +734,7 @@ hr {
 
     .sidenav-logo img {
         width: 80px;
-        border: 1px solid #e0b568;
+        border: 1px solid #f9d36e;
         border-radius: 8px;
         padding: 8px;
         background: #ffffff;
@@ -699,7 +764,7 @@ hr {
         width: 52px;
         height: 52px;
         background: #f7f4ee;
-        border: 1px solid #e0b568;
+        border: 1px solid #f9d36e;
         border-radius: 10px;
         cursor: pointer;
         z-index: 900;
@@ -711,7 +776,7 @@ hr {
     .back-to-top::after {
         content: "\276F"; /* ❯ */
         display: block;
-        color: #e0b568;
+        color: #f9d36e;
         font-size: 18px;
         line-height: 1;
         text-align: center;
@@ -736,7 +801,7 @@ hr {
         width: 52px;
         height: 52px;
         background: #f7f4ee;
-        border: 1px solid #e0b568;
+        border: 1px solid #f9d36e;
         border-radius: 10px;
         cursor: pointer;
         z-index: 900;
@@ -749,7 +814,7 @@ hr {
         display: block;
         width: 24px;
         height: 2px;
-        background-color: #e0b568;
+        background-color: #f9d36e;
         border-radius: 1px;
         transition: transform 0.3s ease, opacity 0.3s ease;
     }
@@ -771,8 +836,13 @@ hr {
         pointer-events: auto;
     }
 
-    .cross-filter-tooltip {
+    .cross-filter-tooltip:not(.cross-filter-hint) {
         display: none;
+    }
+
+    .cross-filter-hint {
+        white-space: normal;
+        max-width: 260px;
     }
 
     .cross-filter-popup {
