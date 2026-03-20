@@ -301,6 +301,27 @@ hr {
     top: 0.2em;
 }
 
+.description-hide-link {
+    color: #4B0082;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    font-size: 17px;
+    font-family: "Cabin", sans-serif;
+    font-weight: 600;
+    margin-top: 0.4em;
+    margin-bottom: 1em;
+    letter-spacing: 0.03em;
+}
+
+.description-hide-link::after {
+    content: "\276F";
+    display: inline-block;
+    transform: rotate(-90deg);
+    color: #f9d36e;
+    margin-left: 0.5em;
+}
+
 .expandable.open #description-caret::after {
     transform: rotate(90deg);
 }

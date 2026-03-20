@@ -607,7 +607,8 @@
 
             if (descriptionString && descriptionString.length > 350) {
                 // Always render full content; CSS max-height handles visual truncation
-                descriptionContent.innerHTML = isHtml ? descriptionString : `<p>${descriptionString}</p>`;
+                descriptionContent.innerHTML = (isHtml ? descriptionString : `<p>${descriptionString}</p>`)
+                    + `<div class="description-hide-link"><span>Hide full description</span></div>`;
                 descriptionCaret.style.display = 'inline-flex';
             } else if (descriptionString) {
                 descriptionContent.innerHTML = isHtml ? descriptionString : `<p>${descriptionString}</p>`;
