@@ -553,8 +553,8 @@ hr {
     border: 1px solid #05533e;
     border-radius: 4px;
     overflow: hidden;
-    position: relative;
-    top: -2px;
+    margin-top: 0.6em;
+    margin-bottom: 0;
 }
 
 .desc-pill {
