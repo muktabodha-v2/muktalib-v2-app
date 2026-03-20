@@ -290,6 +290,7 @@ hr {
 .description-header-line {
     display: flex;
     align-items: center;
+    cursor: pointer;
 }
 
 .description-header-line h2 {

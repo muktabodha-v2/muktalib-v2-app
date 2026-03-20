@@ -31,7 +31,7 @@ document.addEventListener("DOMContentLoaded", function() {
             return;
         }
 
-        const toggle = event.target.closest(".toggle-caret, .description-toggle");
+        const toggle = event.target.closest(".toggle-caret, .description-toggle, .description-header-toggle");
         if (toggle) {
             // Inside a native <summary>: let the browser handle <details> toggling
             if (toggle.closest('summary')) return;
