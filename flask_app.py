@@ -7,7 +7,7 @@ import io
 import zipfile
 from functools import wraps
 
-from flask import Flask, request, send_file, render_template, abort
+from flask import Flask, request, send_file, render_template, abort, make_response
 from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -216,8 +216,10 @@ def view_text(scheme, catalog_number, **kwargs):
 
     record = FULL_METADATA[catalog_number]
 
+    download_url = f"/texts/{scheme}/{catalog_number}/download"
+
     try:
-        html_content = combine(record, upper_scheme)
+        html_content = combine(record, upper_scheme, download_url=download_url)
     except FileNotFoundError:
         abort(404, description="Text content not found for the specified scheme.")
 
@@ -245,7 +247,70 @@ def view_text(scheme, catalog_number, **kwargs):
         f"in {processing_time:.2f} seconds"
     )
 
-    return html_content
+    from urllib.parse import quote
+    response = make_response(html_content)
+    response.headers['Content-Type'] = 'text/html; charset=utf-8'
+    ascii_filename = filename.encode('ascii', 'replace').decode('ascii')
+    utf8_filename = quote(filename)
+    response.headers['Content-Disposition'] = (
+        f"inline; filename=\"{ascii_filename}\"; filename*=UTF-8''{utf8_filename}"
+    )
+    return response
+
+
+@app.route("/texts/<scheme>/<catalog_number>/download")
+@log_request(logger)
+def download_text(scheme, catalog_number, **kwargs):
+    """
+    Serves a single text file as a download.
+    """
+    if catalog_number not in FULL_METADATA:
+        abort(404, description="Text not found for this catalog number.")
+
+    upper_scheme = scheme.upper()
+    if upper_scheme not in ['DEV', 'HK', 'IAST', 'VH']:
+        abort(400, "Invalid scheme specified. Must be one of DEV, HK, IAST, VH.")
+
+    record = FULL_METADATA[catalog_number]
+
+    try:
+        html_content = combine(record, upper_scheme, for_download=True)
+    except FileNotFoundError:
+        abort(404, description="Text content not found for the specified scheme.")
+
+    client_ip = kwargs['client_ip']
+    country = kwargs['country']
+    region = kwargs['region']
+    city = kwargs['city']
+    processing_time = time.time() - kwargs['start_time']
+
+    filename = record['filename']
+    file_size = len(html_content.encode('utf-8'))
+    log_download(
+        filename,
+        client_ip,
+        country,
+        region,
+        city,
+        file_size,
+        processing_time
+    )
+
+    logger.info(
+        f"Downloaded text {catalog_number} (scheme {upper_scheme}) "
+        f"by {client_ip} from {city}, {region}, {country} "
+        f"in {processing_time:.2f} seconds"
+    )
+
+    from urllib.parse import quote
+    response = make_response(html_content)
+    response.headers['Content-Type'] = 'text/html; charset=utf-8'
+    ascii_filename = filename.encode('ascii', 'replace').decode('ascii')
+    utf8_filename = quote(filename)
+    response.headers['Content-Disposition'] = (
+        f"attachment; filename=\"{ascii_filename}\"; filename*=UTF-8''{utf8_filename}"
+    )
+    return response
 
 
 @app.errorhandler(Exception)
@@ -269,6 +334,26 @@ def handle_exception(e):
     )
     return "Internal Server Error", 500
 
+
+@app.route("/about")
+def about():
+    return render_template(
+        "about.html",
+        app_version=APP_VERSION,
+        data_version=DATA_VERSION,
+    )
+
+# @app.route("/history/etext-library")
+# def history_etext_library():
+#     return render_template("history/etext-library.html")
+#
+# @app.route("/history/ifp-transcripts")
+# def history_ifp_transcripts():
+#     return render_template("history/ifp-transcripts.html")
+#
+# @app.route("/history/gokarna-vedic")
+# def history_gokarna_vedic():
+#     return render_template("history/gokarna-vedic.html")
 
 @app.route("/")
 @log_request(logger)

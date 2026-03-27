@@ -1,11 +1,5 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Muktabodha - E-Texts</title>
-    <link href="{{ url_for('static', filename='web/style.css') }}" rel="stylesheet" type="text/css">
-</head>
+{% from 'components/shared_head.html' import shared_head %}
+{{ shared_head('Muktabodha - E-Texts') }}
 <body>
 <div id="content">
 
@@ -17,22 +11,45 @@
 
 
 
-    {% include 'components/sidenav.html' %}
+    <div class="sidenav-overlay" id="sidenav-overlay"></div>
+
+    {% from 'components/sidenav.html' import sidenav %}
+    {% set etext_links = [
+        {'url': '#cumulative-download', 'text': 'Cumulative Download'}
+    ] %}
+    {% set nav_links = [
+        {'url': 'https://muktalib7.com/DL_CATALOG_ROOT/IFP_CATALOG/access_page.htm', 'text': 'IFP Paper Transcripts'},
+        {'url': 'https://muktalib7.com/DL_CATALOG_ROOT/gokarna_collection_secure_entry.htm', 'text': 'Gokarna Vedic Collection'},
+        {'url': '/about', 'text': 'About'}
+    ] %}
+    {{ sidenav(nav_links, top_traditions=top_traditions, more_traditions=more_traditions, genre_counts=genre_counts, total_items=total_items, etext_links=etext_links) }}
 
     <div id="top" class="header">
-        <a href="/">
-            <img src="{{ url_for('static', filename='web/logo.png') }}" alt="Muktabodha Logo">
-        </a>
+        <div class="header-top-row">
+            <a href="/">
+                <img class="logo-desktop" src="{{ url_for('static', filename='web/logo_right_2.png') }}" alt="Muktabodha Indological Research Institute">
+                <img class="logo-mobile" src="{{ url_for('static', filename='web/logo_2.png') }}" alt="Muktabodha Indological Research Institute">
+            </a>
+            <button class="burger-menu" id="burger-menu" aria-label="Toggle navigation">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
     </div>
 
     <div class="main">
 
-        <div id="introduction" class="expandable">
-            <h2 id="introduction-header">Introduction</h2>
-            <div id="description-toggle" class="description-toggle" style="display: none;">
-                <span>Show full description</span>
+        <div id="descriptionSection" class="expandable">
+            <div id="description-header-row" class="description-header-row">
+                <div id="desc-type-toggle" class="desc-type-pills" style="display: none;">
+                    <button id="desc-pill-tradition" class="desc-pill active"></button>
+                    <button id="desc-pill-genre" class="desc-pill"></button>
+                </div>
+                <div class="description-header-line description-header-toggle">
+                    <h2 id="description-header">Introduction</h2>
+                    <span class="toggle-caret" id="description-caret" style="display: none;"></span>
+                </div>
             </div>
-            <div id="introduction-content"></div>
+            <div id="description-content"></div>
         </div>
 
         <div id="e-texts">
@@ -75,8 +92,8 @@
                         {% if file.panditya_url %}
                         <li>
                             View Network on Pāṇḍitya:
-                            <a href="{{ file.panditya_url }}" target="_blank" class="icon-link">{{ file.panditya_str }}</a>
-                            <a href="https://panditya.info/seti/by_collection/Muktabodha%20KSTS/visualize" target="_blank" class="icon-link">Entire KSTS subcollection</a>
+                            <a href="{{ file.panditya_url }}" target="_blank" class="icon-link">{{ file.panditya_str }}<svg class="ext-link-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 9 L9 1 M5 1 L9 1 L9 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                            <a href="https://panditya.info/seti/by_collection/Muktabodha%20KSTS/visualize" target="_blank" class="icon-link">Entire KSTS subcollection<svg class="ext-link-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 9 L9 1 M5 1 L9 1 L9 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
                         </li>
                         {% endif %}
 
@@ -124,37 +141,24 @@
             </ul>
         </div>
 
-        <div id="license">
-            <h2>License</h2>
-            <p>
-                Use of this material (e-texts) is covered by Creative Commons license BY-NC 4.0. For the full text of the license see <a href="https://creativecommons.org/licenses/by-nc/4.0">https://creativecommons.org/licenses/by-nc/4.0</a>. The work may be shared and adapted. The work may not be used for commercial purposes and you may not apply legal terms or technical measures that legally prevent others from doing anything this licence permits. You must give appropriate credit to Muktabodha Indological Research Institute in any reasonable manner, but not in any way that suggests the licensor endorses you or your use. Any use of the material not covered by this Creative Commons license must be authorized by Muktabodha Indological Research Institute in writing.
-            </p>
-        </div>
+        <hr>
 
-        <div id="technical">
-            <h2>Technical</h2>
-            <p>Web app: v{{ app_version }}</p>
-            <p>Data updated: {{ data_version }}</p>
-<!--            <p>Data repo code version: {{ data_repo_code_version }}</p>-->
-
-        </div>
-
-        <div id="contact">
-            <h2>Contact</h2>
-            <p>
-                For inquiries or contributions, please <a href="mailto:info@muktabodha.org">email us</a>.
-            </p>
-        </div>
-
-        <div id="main-page">
-            <h2>Main page</h2>
-            <p>
-                <a href="https://muktabodha.org">muktabodha.org</a>
-            </p>
+        {% from 'components/site_info.html' import site_info %}
+        <div id="about-info">
+            <h2 id="more-info">More Info</h2>
+            <p>Find <strong>overview</strong>, <strong>history</strong>, and <strong>license</strong> info on the <strong><a href="/about">About Page</a></strong>.</p>
+            {{ site_info(app_version, data_version) }}
         </div>
 
     </div>
 </div>
+
+<button class="back-to-top" id="back-to-top" aria-label="Back to top"></button>
+<button class="floating-burger" id="floating-burger" aria-label="Toggle navigation">
+    <span></span><span></span><span></span>
+</button>
+
+<script src="{{ url_for('static', filename='web/site-ui.js') }}"></script>
 <script>
     function downloadBundle(scheme) {
         const form = document.createElement('form');
@@ -174,82 +178,328 @@
     }
 
     document.addEventListener("DOMContentLoaded", function() {
-        document.body.addEventListener("click", function(event) {
-            const toggle = event.target.closest(".toggle-caret, .description-toggle");
-            if (toggle) {
-                event.preventDefault();
-                const expandable = toggle.closest(".expandable");
-
-                if (toggle.id === 'more-traditions-link') {
-                    if (expandable) {
-                        expandable.classList.add('open');
-                    }
-                    toggle.style.display = 'none';
-                } else {
-                    if (expandable) {
-                        expandable.classList.toggle("open");
-
-                        // If the item is now open, update its extra-links content
-                        if (expandable.classList.contains("open") && expandable.classList.contains("file-item")) {
-                            const extraLinksUl = expandable.querySelector('.extra-links');
-                            const itemTraditions = JSON.parse(expandable.dataset.traditions || '[]');
-                            const itemGenre = expandable.dataset.genre;
-
-                            const dynamicTraditionsLi = extraLinksUl.querySelector('.dynamic-traditions');
-                            const dynamicGenreLi = extraLinksUl.querySelector('.dynamic-genre');
-
-                            if (dynamicTraditionsLi && dynamicGenreLi) {
-                                // Always clear the content first
-                                dynamicTraditionsLi.textContent = '';
-                                dynamicTraditionsLi.style.display = 'none';
-                                dynamicGenreLi.textContent = '';
-                                dynamicGenreLi.style.display = 'none';
-
-                                // Handle Traditions
-                                if (itemTraditions.length > 0) {
-                                    if (currentTradition === 'All') {
-                                        dynamicTraditionsLi.textContent = `Traditions: ${itemTraditions.join(', ')}`;
-                                        dynamicTraditionsLi.style.display = 'list-item';
-                                    } else {
-                                        const additionalTraditions = itemTraditions.filter(s => s !== currentTradition);
-                                        if (additionalTraditions.length > 0) {
-                                            dynamicTraditionsLi.textContent = `Additional Traditions: ${additionalTraditions.join(', ')}`;
-                                            dynamicTraditionsLi.style.display = 'list-item';
-                                        } else {
-                                            dynamicTraditionsLi.style.display = 'none';
-                                        }
-                                    }
-                                }
-
-                                // Handle Genre
-                                if (itemGenre && itemGenre !== 'None') {
-                                    if (currentGenre === 'All') {
-                                        dynamicGenreLi.textContent = `Genre: ${itemGenre}`;
-                                        dynamicGenreLi.style.display = 'list-item';
-                                    } else {
-                                        dynamicGenreLi.style.display = 'none'; // Hide if a specific genre is filtered
-                                    }
-                                } else {
-                                    dynamicGenreLi.style.display = 'none'; // Hide if no genre or genre is "None"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        });
-
         const fileItems = document.querySelectorAll('#e-texts .file-item');
         const eTextsHeader = document.querySelector('#e-texts h2');
-        const introductionDiv = document.getElementById('introduction');
-        const introductionHeader = document.getElementById('introduction-header');
-        const introductionContent = document.getElementById('introduction-content');
-        const descriptionToggle = document.getElementById('description-toggle');
+        const descriptionDiv = document.getElementById('descriptionSection');
+        const descriptionHeader = document.getElementById('description-header');
+        const descriptionContent = document.getElementById('description-content');
+        const descriptionCaret = document.getElementById('description-caret');
+        const descTypeToggle = document.getElementById('desc-type-toggle');
+        const descPillTradition = document.getElementById('desc-pill-tradition');
+        const descPillGenre = document.getElementById('desc-pill-genre');
+
+        descPillTradition.addEventListener('click', function() {
+            showDescriptionForType('tradition');
+        });
+        descPillGenre.addEventListener('click', function() {
+            showDescriptionForType('genre');
+        });
 
         const totalItems = document.getElementById('show-all-traditions').dataset.count;
 
         let currentTradition = 'All';
         let currentGenre = 'All';
+        let crossFilterActive = false;
+        let activeFilterType = null;
+        let pendingCrossFilter = null;
+        let longPressFired = false;
+        let isTouchUser = false;
+        window.addEventListener('touchstart', () => { isTouchUser = true; }, { once: true });
+        let popupShownAt = 0;
+        let hintShownAt = 0;
+        let activeDescType = null; // 'tradition' or 'genre' — which description is shown
+
+        const crossFilterPopup = document.getElementById('cross-filter-popup');
+        const crossFilterPopupText = document.getElementById('cross-filter-popup-text');
+        const crossFilterPopupBtn = document.getElementById('cross-filter-popup-btn');
+        const sidenavEl = document.querySelector('.sidenav');
+
+        window.expandableHooks.onCollapsedContentClick = function(collapsedContent) {
+            const expandable = collapsedContent.closest(".expandable");
+            if (expandable && !expandable.classList.contains('open')) {
+                expandable.classList.add('open');
+                sessionStorage.setItem('descriptionOpen', true);
+            }
+        };
+
+        window.expandableHooks.onToggle = function(expandable, toggle) {
+            if (expandable.id === 'descriptionSection') {
+                const isOpening = expandable.classList.contains('open');
+                sessionStorage.setItem('descriptionOpen', isOpening);
+            }
+            // Show cross-filter hint when opening a filter section while the other filter is active
+            if (toggle.dataset.section) {
+                if (expandable.classList.contains('open') && !crossFilterActive) {
+                    if (toggle.dataset.section === 'tradition' && currentGenre !== 'All') {
+                        showCrossFilterHint(toggle, 'tradition');
+                    } else if (toggle.dataset.section === 'genre' && currentTradition !== 'All') {
+                        showCrossFilterHint(toggle, 'genre');
+                    }
+                } else {
+                    dismissTooltip();
+                }
+            }
+            if (expandable.classList.contains("open") && expandable.classList.contains("file-item")) {
+                const extraLinksUl = expandable.querySelector('.extra-links');
+                const itemTraditions = JSON.parse(expandable.dataset.traditions || '[]');
+                const itemGenre = expandable.dataset.genre;
+                const dynamicTraditionsLi = extraLinksUl.querySelector('.dynamic-traditions');
+                const dynamicGenreLi = extraLinksUl.querySelector('.dynamic-genre');
+                if (dynamicTraditionsLi && dynamicGenreLi) {
+                    dynamicTraditionsLi.textContent = '';
+                    dynamicTraditionsLi.style.display = 'none';
+                    dynamicGenreLi.textContent = '';
+                    dynamicGenreLi.style.display = 'none';
+                    if (itemTraditions.length > 0) {
+                        if (currentTradition === 'All') {
+                            dynamicTraditionsLi.textContent = `Traditions: ${itemTraditions.join(', ')}`;
+                            dynamicTraditionsLi.style.display = 'list-item';
+                        } else {
+                            const additionalTraditions = itemTraditions.filter(s => s !== currentTradition);
+                            if (additionalTraditions.length > 0) {
+                                dynamicTraditionsLi.textContent = `Additional Traditions: ${additionalTraditions.join(', ')}`;
+                                dynamicTraditionsLi.style.display = 'list-item';
+                            }
+                        }
+                    }
+                    if (itemGenre && itemGenre !== 'None') {
+                        if (currentGenre === 'All') {
+                            dynamicGenreLi.textContent = `Genre: ${itemGenre}`;
+                            dynamicGenreLi.style.display = 'list-item';
+                        }
+                    }
+                }
+            }
+        };
+
+        crossFilterPopupBtn.addEventListener('click', function() {
+            if (!pendingCrossFilter) return;
+            crossFilterActive = true;
+            if (pendingCrossFilter.type === 'tradition') {
+                currentTradition = pendingCrossFilter.value;
+            } else {
+                currentGenre = pendingCrossFilter.value;
+            }
+            applyFilters();
+            updateIntroduction(pendingCrossFilter.type);
+            dismissCrossFilterPopup();
+        });
+
+        function clearFilterHighlights() {
+            document.querySelectorAll('.sidenav .filter-active').forEach(el => {
+                el.classList.remove('filter-active');
+            });
+        }
+
+        function highlightActiveFilters() {
+            clearFilterHighlights();
+            if (currentTradition !== 'All') {
+                document.querySelectorAll('.tradition-link').forEach(link => {
+                    if (link.dataset.tradition === currentTradition) {
+                        link.classList.add('filter-active');
+                    }
+                });
+            }
+            if (currentGenre !== 'All') {
+                document.querySelectorAll('.genre-link').forEach(link => {
+                    if (link.dataset.genre === currentGenre) {
+                        link.classList.add('filter-active');
+                    }
+                });
+            }
+        }
+
+        function managePinnedFilters() {
+            // Tradition pinned slot — CSS max-height transition handles show/hide timing
+            const traditionSlot = document.querySelector('.pinned-filter-slot[data-filter-type="tradition"]');
+            const traditionSection = traditionSlot.closest('.sidenav-item');
+
+            if (currentTradition !== 'All') {
+                const tradSource = document.querySelector(`.tradition-link[data-tradition="${CSS.escape(currentTradition)}"]`);
+                const tradCount = tradSource ? tradSource.dataset.count : '';
+                // Update content without clearing — avoids display:none flicker
+                let pinLink = traditionSlot.querySelector('a');
+                if (!pinLink) {
+                    traditionSlot.innerHTML = '';
+                    pinLink = document.createElement('a');
+                    pinLink.href = '#';
+                    pinLink.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        traditionSection.classList.add('open');
+                        managePinnedFilters();
+                    });
+                    traditionSlot.appendChild(pinLink);
+                }
+                pinLink.textContent = tradCount ? `${currentTradition} (${tradCount})` : currentTradition;
+                traditionSlot.style.display = 'block';
+
+                // If section is open, check "Show More" sub-section
+                if (traditionSection.classList.contains('open')) {
+                    const moreTraditionsLi = document.getElementById('more-traditions-li');
+                    if (moreTraditionsLi && !moreTraditionsLi.classList.contains('open')) {
+                        const moreLinks = moreTraditionsLi.querySelectorAll('.tradition-link');
+                        for (const link of moreLinks) {
+                            if (link.dataset.tradition === currentTradition) {
+                                moreTraditionsLi.classList.add('open');
+                                const moreLink = document.getElementById('more-traditions-link');
+                                if (moreLink) moreLink.style.display = 'none';
+                                break;
+                            }
+                        }
+                    }
+                }
+            } else {
+                traditionSlot.innerHTML = '';
+                traditionSlot.style.display = 'none';
+            }
+
+            // Genre pinned slot
+            const genreSlot = document.querySelector('.pinned-filter-slot[data-filter-type="genre"]');
+
+            if (currentGenre !== 'All') {
+                const genreSection = genreSlot.closest('.sidenav-item');
+                const genreSource = document.querySelector(`.genre-link[data-genre="${CSS.escape(currentGenre)}"]`);
+                const genreCount = genreSource ? genreSource.dataset.count : '';
+                let pinLink = genreSlot.querySelector('a');
+                if (!pinLink) {
+                    genreSlot.innerHTML = '';
+                    pinLink = document.createElement('a');
+                    pinLink.href = '#';
+                    pinLink.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        genreSection.classList.add('open');
+                        managePinnedFilters();
+                    });
+                    genreSlot.appendChild(pinLink);
+                }
+                pinLink.textContent = genreCount ? `${currentGenre} (${genreCount})` : currentGenre;
+                genreSlot.style.display = 'block';
+            } else {
+                genreSlot.innerHTML = '';
+                genreSlot.style.display = 'none';
+            }
+        }
+
+        function dismissCrossFilterPopup() {
+            crossFilterPopup.style.display = 'none';
+            pendingCrossFilter = null;
+        }
+
+        let tooltipTimer = null;
+
+        function dismissTooltip() {
+            clearTimeout(tooltipTimer);
+            tooltipTimer = null;
+            const existing = document.querySelector('.cross-filter-tooltip');
+            if (existing) existing.remove();
+        }
+
+        function showCrossFilterTooltip(link, filterType, filterValue) {
+            if (isTouchUser) return;
+            dismissTooltip();
+            tooltipTimer = setTimeout(() => {
+                const typeName = filterType === 'tradition' ? 'Tradition' : 'Genre';
+                const tooltip = document.createElement('div');
+                tooltip.className = 'cross-filter-tooltip';
+                tooltip.textContent = `Right-click to cross-filter by ${typeName}: ${filterValue}`;
+                document.body.appendChild(tooltip);
+                const rect = link.getBoundingClientRect();
+                tooltip.style.left = (rect.right + 6) + 'px';
+                tooltip.style.top = rect.top + 'px';
+                requestAnimationFrame(() => tooltip.classList.add('visible'));
+            }, 500);
+        }
+
+        function showCrossFilterHint(anchorEl, filterType) {
+            dismissTooltip();
+            const typeName = filterType === 'tradition' ? 'tradition' : 'genre';
+            const activeType = filterType === 'tradition' ? 'Genre' : 'Tradition';
+            const activeValue = filterType === 'tradition' ? currentGenre : currentTradition;
+            const action = isTouchUser ? 'Long-press' : 'Right-click';
+            const tooltip = document.createElement('div');
+            tooltip.className = 'cross-filter-tooltip cross-filter-hint';
+            tooltip.textContent = `${action} a ${typeName} to cross-filter against ${activeType}: ${activeValue}`;
+            document.body.appendChild(tooltip);
+            const rect = anchorEl.getBoundingClientRect();
+            if (window.innerWidth <= 800) {
+                // Position above the header link on mobile so it doesn't obscure filter items
+                tooltip.style.left = rect.left + 'px';
+                tooltip.style.top = (rect.top - tooltip.offsetHeight - 4) + 'px';
+            } else {
+                // Position to the right of the header link on desktop
+                tooltip.style.left = (rect.right + 6) + 'px';
+                tooltip.style.top = rect.top + 'px';
+            }
+            hintShownAt = Date.now();
+            requestAnimationFrame(() => tooltip.classList.add('visible'));
+        }
+
+        function showCrossFilterPopup(link, filterType, filterValue) {
+            const rect = link.getBoundingClientRect();
+            const typeName = filterType === 'tradition' ? 'Tradition' : 'Genre';
+            const margin = 10;
+
+            crossFilterPopupText.textContent = `Also filter by ${typeName}: ${filterValue}?`;
+            // Render offscreen first to measure
+            crossFilterPopup.style.display = 'flex';
+            crossFilterPopup.style.left = '-9999px';
+            crossFilterPopup.style.top = '-9999px';
+            crossFilterPopup.style.transform = '';
+            const popupRect = crossFilterPopup.getBoundingClientRect();
+            const pw = popupRect.width;
+            const ph = popupRect.height;
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+
+            // Vertical: align with top of link (same as tooltip), clamp to viewport
+            let top = rect.top;
+            if (top + ph > vh - margin) {
+                top = vh - ph - margin;
+            }
+            top = Math.max(margin, top);
+
+            // Horizontal: prefer right of link (desktop) or centered (mobile)
+            let left;
+            if (window.innerWidth <= 800) {
+                left = (vw - pw) / 2;
+            } else {
+                left = rect.right + 6;
+                if (left + pw > vw - margin) {
+                    left = rect.left - pw - 6;
+                }
+            }
+            // Clamp to viewport
+            left = Math.max(margin, Math.min(left, vw - pw - margin));
+
+            crossFilterPopup.style.top = top + 'px';
+            crossFilterPopup.style.left = left + 'px';
+
+            pendingCrossFilter = { type: filterType, value: filterValue, link: link };
+            popupShownAt = Date.now();
+        }
+
+        function setupLongPress(link, filterType, filterValue, canActivate) {
+            let pressTimer = null;
+            link.addEventListener('contextmenu', function(e) {
+                if (longPressFired) e.preventDefault();
+            });
+            link.addEventListener('touchstart', function(e) {
+                if (!canActivate()) return;
+                pressTimer = setTimeout(() => {
+                    longPressFired = true;
+                    showCrossFilterPopup(link, filterType, filterValue());
+                }, 500);
+            }, { passive: true });
+            link.addEventListener('touchend', function() {
+                clearTimeout(pressTimer);
+            });
+            link.addEventListener('touchmove', function() {
+                clearTimeout(pressTimer);
+            });
+            link.addEventListener('touchcancel', function() {
+                clearTimeout(pressTimer);
+            });
+        }
 
         function applyFilters() {
             let visibleCount = 0;
@@ -277,19 +527,25 @@
                 }
             }
 
-            let headerText = 'E-Texts';
+            let headerText;
             if (currentTradition !== 'All' && currentGenre !== 'All') {
-                headerText += ` (${currentTradition}, ${currentGenre}: ${visibleCount})`;
+                const tradLink = document.querySelector(`.tradition-link[data-tradition="${CSS.escape(currentTradition)}"]`);
+                const genreLink = document.querySelector(`.genre-link[data-genre="${CSS.escape(currentGenre)}"]`);
+                const tradCount = tradLink ? tradLink.dataset.count : '?';
+                const genreCount = genreLink ? genreLink.dataset.count : '?';
+                headerText = `E-Texts: ${currentTradition} (${tradCount}) \u00D7 ${currentGenre} (${genreCount}) \u21D2 ${visibleCount} items`;
             } else if (currentTradition !== 'All') {
-                headerText += ` (${currentTradition}: ${visibleCount})`;
+                headerText = `E-Texts: ${currentTradition} (${visibleCount} items)`;
             } else if (currentGenre !== 'All') {
-                headerText += ` (${currentGenre}: ${visibleCount})`;
+                headerText = `E-Texts: ${currentGenre} (${visibleCount} items)`;
             } else {
-                headerText += ` (All: ${totalItems})`;
+                headerText = `E-Texts: All (${totalItems} items)`;
             }
             eTextsHeader.textContent = headerText;
 
             updateExpandedViews();
+            highlightActiveFilters();
+            managePinnedFilters();
         }
 
         function updateExpandedViews() {
@@ -342,37 +598,26 @@
         }
 
         function displayDescription(fullDescription, type, name) {
-            introductionContent.dataset.fullDescription = fullDescription;
-            introductionHeader.textContent = type ? `${type} Description: ${name}` : 'Introduction';
-            introductionDiv.classList.remove('open'); // Reset to collapsed state
+            descriptionContent.dataset.fullDescription = fullDescription;
+            descriptionHeader.textContent = type ? `${type} Description: ${name}` : 'Introduction';
 
-            let contentToDisplay;
             // Ensure fullDescription is a string for consistent handling, or null/undefined
             const descriptionString = typeof fullDescription === 'string' ? fullDescription : '';
-
             const isHtml = descriptionString && (/^\s*<[^>]+>/.test(descriptionString) || /&[a-z]+;/i.test(descriptionString));
 
-            if (descriptionString && descriptionString.length > 350) { // Truncation length
-                if (isHtml) {
-                    const tempDiv = document.createElement('div');
-                    tempDiv.innerHTML = descriptionString;
-                    const truncatedText = tempDiv.textContent.substring(0, 350) + "...";
-                    contentToDisplay = `<p>${truncatedText}</p>`;
-                } else {
-                    const truncatedDescription = descriptionString.substring(0, 350) + "...";
-                    contentToDisplay = `<p>${truncatedDescription}</p>`;
-                }
-                descriptionToggle.style.display = 'flex';
-                descriptionToggle.querySelector('span').textContent = 'Show full description';
-            } else if (descriptionString) { // If it's a non-empty string
-                contentToDisplay = isHtml ? descriptionString : `<p>${descriptionString}</p>`;
-                descriptionToggle.style.display = 'none';
-            } else { // If it's an empty string or was not a string
-                contentToDisplay = `<p>No description available.</p>`;
-                descriptionToggle.style.display = 'none';
+            if (descriptionString && descriptionString.length > 350) {
+                // Always render full content; CSS max-height handles visual truncation
+                descriptionContent.innerHTML = (isHtml ? descriptionString : `<p>${descriptionString}</p>`)
+                    + `<div class="description-hide-link"><span>Hide full description</span></div>`;
+                descriptionCaret.style.display = 'inline-flex';
+            } else if (descriptionString) {
+                descriptionContent.innerHTML = isHtml ? descriptionString : `<p>${descriptionString}</p>`;
+                descriptionCaret.style.display = 'none';
+            } else {
+                descriptionContent.innerHTML = `<p>No description available.</p>`;
+                descriptionCaret.style.display = 'none';
             }
-            introductionContent.innerHTML = contentToDisplay;
-            introductionContent.classList.add('description-collapsed');
+            descriptionContent.classList.add('description-collapsed');
         }
 
         function findCaseInsensitiveKey(obj, key) {
@@ -386,36 +631,53 @@
             return undefined;
         }
 
-        function updateIntroduction(clickedType) {
+        function showDescriptionForType(descType) {
             let description, type, name;
-
-            // Determine which description to show based on the last clicked filter
-            if (clickedType === 'tradition' && currentTradition !== 'All') {
+            if (descType === 'tradition' && currentTradition !== 'All') {
                 const traditionKey = findCaseInsensitiveKey(traditionDescriptions, currentTradition);
                 description = traditionKey ? traditionDescriptions[traditionKey] : null;
                 type = 'Tradition';
                 name = traditionKey || currentTradition;
-                displayDescription(description, type, name);
-            } else if (clickedType === 'genre' && currentGenre !== 'All') {
+            } else if (descType === 'genre' && currentGenre !== 'All') {
                 const genreKey = findCaseInsensitiveKey(genreDescriptions, currentGenre);
                 description = genreKey ? genreDescriptions[genreKey] : null;
                 type = 'Genre';
                 name = genreKey || currentGenre;
+            }
+            if (type) {
+                activeDescType = descType;
                 displayDescription(description, type, name);
+                // Update pill states
+                descPillTradition.classList.toggle('active', descType === 'tradition');
+                descPillGenre.classList.toggle('active', descType === 'genre');
+            }
+        }
+
+        function updateIntroduction(clickedType) {
+            const bothActive = currentTradition !== 'All' && currentGenre !== 'All';
+
+            if (bothActive) {
+                // Show the pill toggle with type prefix and quoted name
+                descPillTradition.textContent = `\u201C${currentTradition}\u201D Tradition`;
+                descPillGenre.textContent = `\u201C${currentGenre}\u201D Genre`;
+                descTypeToggle.style.display = 'inline-flex';
+
+                // Show description for the just-clicked type, or default to tradition
+                const showType = clickedType || activeDescType || 'tradition';
+                showDescriptionForType(showType);
             } else {
-                // Fallback for 'show-all' or if the clicked filter was cleared
+                // Single filter or none — hide the toggle
+                descTypeToggle.style.display = 'none';
+                activeDescType = null;
+
                 if (currentTradition !== 'All') {
                     const traditionKey = findCaseInsensitiveKey(traditionDescriptions, currentTradition);
-                    description = traditionKey ? traditionDescriptions[traditionKey] : null;
-                    type = 'Tradition';
-                    name = traditionKey || currentTradition;
-                    displayDescription(description, type, name);
+                    const description = traditionKey ? traditionDescriptions[traditionKey] : null;
+                    displayDescription(description, 'Tradition', traditionKey || currentTradition);
                 } else if (currentGenre !== 'All') {
                     const genreKey = findCaseInsensitiveKey(genreDescriptions, currentGenre);
-                    description = genreKey ? genreDescriptions[genreKey] : null;
-                    type = 'Genre';
-                    name = genreKey || currentGenre;
-                    displayDescription(description, type, name);
+                    const description = genreKey ? genreDescriptions[genreKey] : null;
+                    displayDescription(description, 'Genre', genreKey || currentGenre);
                 } else {
                     displayDescription(libraryDescription, null, null);
                 }
@@ -423,22 +685,58 @@
         }
 
         // Set initial E-Texts header count
-        eTextsHeader.textContent = `E-Texts (All: ${totalItems})`
-        // Initialize the introduction display with the library description
+        eTextsHeader.textContent = `E-Texts: All (${totalItems} items)`
+        // Initialize the description display with the library description
         displayDescription(libraryDescription, null, null);
 
         document.querySelectorAll('.tradition-link').forEach(link => {
             link.addEventListener('click', function(event) {
                 event.preventDefault();
-                currentTradition = this.dataset.tradition;
+                if (longPressFired) { longPressFired = false; return; }
+                dismissCrossFilterPopup();
+                dismissTooltip();
+
+                // Cmd/Ctrl+click: show cross-filter popup if another filter type is active
+                if ((event.metaKey || event.ctrlKey) && currentGenre !== 'All' && !crossFilterActive) {
+                    showCrossFilterPopup(this, 'tradition', this.dataset.tradition);
+                    return;
+                }
+
+                if (crossFilterActive) {
+                    // Already cross-filtering — just switch the tradition
+                    currentTradition = this.dataset.tradition;
+                } else if (currentGenre !== 'All') {
+                    // A genre is active — replace it (single-filter default)
+                    currentGenre = 'All';
+                    currentTradition = this.dataset.tradition;
+                    activeFilterType = 'tradition';
+                } else {
+                    currentTradition = this.dataset.tradition;
+                    activeFilterType = 'tradition';
+                }
                 applyFilters();
                 updateIntroduction('tradition');
             });
+            link.addEventListener('mouseenter', function() {
+                if (currentGenre !== 'All' && !crossFilterActive) {
+                    showCrossFilterTooltip(this, 'tradition', this.dataset.tradition);
+                }
+            });
+            link.addEventListener('mouseleave', dismissTooltip);
+            setupLongPress(link, 'tradition', () => link.dataset.tradition, () => currentGenre !== 'All' && !crossFilterActive);
         });
 
         document.getElementById('show-all-traditions').addEventListener('click', function(event) {
             event.preventDefault();
+            dismissCrossFilterPopup();
+            dismissTooltip();
             currentTradition = 'All';
+            crossFilterActive = false;
+            if (currentGenre !== 'All') {
+                activeFilterType = 'genre';
+            } else {
+                activeFilterType = null;
+            }
             applyFilters();
             updateIntroduction();
         });
@@ -446,46 +744,74 @@
         document.querySelectorAll('.genre-link').forEach(link => {
             link.addEventListener('click', function(event) {
                 event.preventDefault();
-                currentGenre = this.dataset.genre;
+                if (longPressFired) { longPressFired = false; return; }
+                dismissCrossFilterPopup();
+                dismissTooltip();
+
+                // Cmd/Ctrl+click: show cross-filter popup if another filter type is active
+                if ((event.metaKey || event.ctrlKey) && currentTradition !== 'All' && !crossFilterActive) {
+                    showCrossFilterPopup(this, 'genre', this.dataset.genre);
+                    return;
+                }
+
+                if (crossFilterActive) {
+                    // Already cross-filtering — just switch the genre
+                    currentGenre = this.dataset.genre;
+                } else if (currentTradition !== 'All') {
+                    // A tradition is active — replace it (single-filter default)
+                    currentTradition = 'All';
+                    currentGenre = this.dataset.genre;
+                    activeFilterType = 'genre';
+                } else {
+                    currentGenre = this.dataset.genre;
+                    activeFilterType = 'genre';
+                }
                 applyFilters();
                 updateIntroduction('genre');
             });
+            link.addEventListener('mouseenter', function() {
+                if (currentTradition !== 'All' && !crossFilterActive) {
+                    showCrossFilterTooltip(this, 'genre', this.dataset.genre);
+                }
+            });
+            link.addEventListener('mouseleave', dismissTooltip);
+            setupLongPress(link, 'genre', () => link.dataset.genre, () => currentTradition !== 'All' && !crossFilterActive);
         });
 
         document.getElementById('show-all-genres').addEventListener('click', function(event) {
             event.preventDefault();
+            dismissCrossFilterPopup();
+            dismissTooltip();
             currentGenre = 'All';
+            crossFilterActive = false;
+            if (currentTradition !== 'All') {
+                activeFilterType = 'tradition';
+            } else {
+                activeFilterType = null;
+            }
             applyFilters();
             updateIntroduction();
         });
 
-        descriptionToggle.addEventListener('click', function() {
-            const isOpening = !introductionDiv.classList.contains('open');
-            const toggleText = descriptionToggle.querySelector('span');
-            const fullDescription = introductionContent.dataset.fullDescription;
-            const descriptionString = typeof fullDescription === 'string' ? fullDescription : ''; // Ensure it's a string
-
-            const isHtml = descriptionString && (/^\s*<[^>]+>/.test(descriptionString) || /&[a-z]+;/i.test(descriptionString));
-
-
-            if (isOpening) {
-                introductionContent.innerHTML = isHtml ? descriptionString : `<p>${descriptionString}</p>`;
-                toggleText.textContent = 'Hide full description';
-            } else {
-                if (descriptionString.length > 350) {
-                    if (isHtml) {
-                        const tempDiv = document.createElement('div');
-                        tempDiv.innerHTML = descriptionString;
-                        const truncatedText = tempDiv.textContent.substring(0, 350) + "...";
-                        introductionContent.innerHTML = `<p>${truncatedText}</p>`;
-                    } else {
-                        const truncatedDescription = descriptionString.substring(0, 350) + "...";
-                        introductionContent.innerHTML = `<p>${truncatedDescription}</p>`;
-                    }
-                }
-                toggleText.textContent = 'Show full description';
+        // Dismiss cross-filter popup and hint tooltip on outside interaction or scroll
+        function handleOutsideDismiss(e) {
+            if (crossFilterPopup.style.display !== 'none' &&
+                !crossFilterPopup.contains(e.target) &&
+                Date.now() - popupShownAt > 300) {
+                dismissCrossFilterPopup();
             }
-        });
+            const hint = document.querySelector('.cross-filter-hint');
+            if (hint && !hint.contains(e.target) && Date.now() - hintShownAt > 300) {
+                dismissTooltip();
+            }
+        }
+        document.addEventListener('click', handleOutsideDismiss);
+        document.addEventListener('touchstart', handleOutsideDismiss);
+        window.addEventListener('scroll', function() {
+            if (crossFilterPopup.style.display !== 'none') dismissCrossFilterPopup();
+            if (document.querySelector('.cross-filter-hint')) dismissTooltip();
+        }, { passive: true });
+
     });
 </script>
 </body>
