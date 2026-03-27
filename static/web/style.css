@@ -132,6 +132,7 @@ h2 {
     font-weight: 700;
     color: #05533e;
     font-size: 2rem;
+    line-height: 1.15;
     letter-spacing: 0.003em;
     margin-top: 0.6rem;
     margin-bottom: 0.2rem;
@@ -281,7 +282,28 @@ hr {
     transition: opacity 0.1s ease-out;
 }
 
-.description-toggle {
+.description-header-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.description-header-line {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.description-header-line h2 {
+    margin-top: 0.2em;
+}
+
+#description-caret {
+    position: relative;
+    top: 0.2em;
+}
+
+.description-hide-link {
     color: #4B0082;
     cursor: pointer;
     display: flex;
@@ -289,25 +311,20 @@ hr {
     font-size: 17px;
     font-family: "Cabin", sans-serif;
     font-weight: 600;
-    margin-top: 0.3em;
-    margin-bottom: 0.1em;
+    margin-top: 0.4em;
+    margin-bottom: 1em;
     letter-spacing: 0.03em;
 }
 
-.description-toggle span {
+.description-hide-link::after {
+    content: "\276F";
     display: inline-block;
-    min-width: 10em;
-    margin-right: 0.5em;
-}
-
-.description-toggle::after {
-    content: "\276F"; /* ❯ */
-    display: inline-block;
-    transition: transform 0.2s ease;
+    transform: rotate(-90deg);
     color: #f9d36e;
+    margin-left: 0.5em;
 }
 
-.expandable.open .description-toggle::after {
+.expandable.open #description-caret::after {
     transform: rotate(90deg);
 }
 
@@ -559,8 +576,8 @@ hr {
     border: 1px solid #05533e;
     border-radius: 4px;
     overflow: hidden;
-    position: relative;
-    top: -2px;
+    margin-top: 0.6em;
+    margin-bottom: 0;
 }
 
 .desc-pill {

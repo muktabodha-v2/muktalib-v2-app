@@ -28,4 +28,4 @@ run-official:
 	  muktabodha/mb-v2-app:$(VERSION)
 
 ngrok:
-	ngrok http --request-header-add="ngrok-skip-browser-warning: true" 5051
+	ngrok http 5051

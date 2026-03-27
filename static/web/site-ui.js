@@ -6,6 +6,22 @@ document.addEventListener("DOMContentLoaded", function() {
 
     // === Click delegation for expandable items ===
     document.body.addEventListener("click", function(event) {
+        // Clicking "Hide full description" collapses the description section
+        const hideLink = event.target.closest(".description-hide-link");
+        if (hideLink) {
+            event.preventDefault();
+            event.stopPropagation();
+            const expandable = document.getElementById('descriptionSection');
+            if (expandable) {
+                expandable.classList.remove('open');
+                if (window.expandableHooks.onToggle) {
+                    window.expandableHooks.onToggle(expandable, hideLink);
+                }
+                expandable.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            return;
+        }
+
         // Clicking on a partly-obscured collapsed description opens it
         const collapsedContent = event.target.closest("#description-content.description-collapsed");
         if (collapsedContent) {
@@ -15,7 +31,7 @@ document.addEventListener("DOMContentLoaded", function() {
             return;
         }
 
-        const toggle = event.target.closest(".toggle-caret, .description-toggle");
+        const toggle = event.target.closest(".toggle-caret, .description-toggle, .description-header-toggle");
         if (toggle) {
             // Inside a native <summary>: let the browser handle <details> toggling
             if (toggle.closest('summary')) return;
