@@ -16,6 +16,7 @@ TEXT_DATA_PATH = Path('static/data/text_data')
 METADATA_JSON_PATH = TEXT_DATA_PATH / 'metadata.json'
 METADATA_DIR = TEXT_DATA_PATH / "metadata"
 CONTENT_DIR = TEXT_DATA_PATH / "content"
+CURATORS_OVERVIEWS_DIR = TEXT_DATA_PATH / "curators_overviews"
 
 T = Transliterator(from_scheme='IAST', to_scheme='HK')
 
@@ -128,6 +129,17 @@ def get_panditya_str_and_url(record):
     return panditya_str, panditya_url
 
 
+def get_curator_overview_path(record) -> Path:
+    htm_filename = Path(record['filename']).stem + '.htm'
+    return CURATORS_OVERVIEWS_DIR / htm_filename
+
+
+def load_curator_overview(record) -> str:
+    path = get_curator_overview_path(record)
+    with open(path, 'r', encoding='utf-8') as f:
+        return f.read()
+
+
 def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
     """
     :param full_metadata: mapping with unique id (mostly = catalog num) to full record (~18 fields)
@@ -152,6 +164,7 @@ def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
             'genre': record['Genre'] if 'Genre' in record else None,
             'panditya_str': panditya_str,
             'panditya_url': panditya_url,
+            'curator_overview': record.get('curator_overview', False),
         })
     sorted_metadata_subset = sorted(metadata_subset, key=lambda x: custom_sort_key(x['title']))
     return sorted_metadata_subset

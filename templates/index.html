@@ -97,6 +97,13 @@
                         </li>
                         {% endif %}
 
+                        {% if file.curator_overview %}
+                        <li>
+                            Curator's Overview:
+                            <a href="{{ url_for('view_curator_overview', catalog_number=file.catalog_number) }}">View</a>
+                        </li>
+                        {% endif %}
+
                     </ul>
                 </li>
                 {% endfor %}
