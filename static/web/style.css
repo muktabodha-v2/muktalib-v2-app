@@ -313,7 +313,7 @@ hr {
 }
 
 .expandable.open .description-collapsed {
-    max-height: 2000px;
+    max-height: 100000px;
     transition: max-height 0.4s ease;
     cursor: auto;
 }
