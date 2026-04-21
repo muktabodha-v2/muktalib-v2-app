@@ -1,0 +1,47 @@
+{% from 'components/shared_head.html' import shared_head %}
+{{ shared_head("Curator's Overview: " + title) }}
+<body>
+<div id="content">
+
+    <div class="sidenav-overlay" id="sidenav-overlay"></div>
+
+    {% from 'components/sidenav.html' import sidenav %}
+    {% set nav_links = [
+        {'url': '/', 'text': 'Back to E-Text Library'},
+    ] %}
+    {{ sidenav(nav_links) }}
+
+    <div id="top" class="header">
+        <div class="header-top-row">
+            <a href="/">
+                <img class="logo-desktop" src="{{ url_for('static', filename='web/logo_right_2.png') }}" alt="Muktabodha Indological Research Institute">
+                <img class="logo-mobile" src="{{ url_for('static', filename='web/logo_2.png') }}" alt="Muktabodha Indological Research Institute">
+            </a>
+            <button class="burger-menu" id="burger-menu" aria-label="Toggle navigation">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </div>
+
+    <div class="main curator-overview-main">
+        <div class="curator-overview-header">
+            <p class="curator-overview-label">Curator's Overview</p>
+            <h2>{{ title }}</h2>
+            {% if author %}<p class="curator-overview-author">{{ author }}</p>{% endif %}
+        </div>
+        <div class="curator-overview-body">
+            {{ body_html | safe }}
+        </div>
+        <p class="curator-overview-back"><a href="/">← Back to E-Text Library</a></p>
+    </div>
+
+</div>
+
+<button class="back-to-top" id="back-to-top" aria-label="Back to top"></button>
+<button class="floating-burger" id="floating-burger" aria-label="Toggle navigation">
+    <span></span><span></span><span></span>
+</button>
+
+<script src="{{ url_for('static', filename='web/site-ui.js') }}"></script>
+</body>
+</html>

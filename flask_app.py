@@ -313,7 +313,7 @@ def download_text(scheme, catalog_number, **kwargs):
     return response
 
 
-@app.route("/overview/<catalog_number>")
+@app.route("/curators-overview/<catalog_number>")
 def view_curator_overview(catalog_number):
     if catalog_number not in FULL_METADATA:
         abort(404, description="Text not found for this catalog number.")
@@ -323,13 +323,19 @@ def view_curator_overview(catalog_number):
         abort(404, description="No curator's overview available for this text.")
 
     try:
-        html = load_curator_overview(record)
+        body_html = load_curator_overview(record)
     except FileNotFoundError:
         abort(404, description="Curator's overview file not found.")
 
-    response = make_response(html)
-    response.headers['Content-Type'] = 'text/html; charset=utf-8'
-    return response
+    title = record.get('Uniform title', catalog_number)
+    author = record.get('Author') or record.get('Commentator', '')
+    return render_template(
+        'curator_overview.html',
+        title=title,
+        author=author,
+        catalog_number=catalog_number,
+        body_html=body_html,
+    )
 
 
 @app.errorhandler(Exception)

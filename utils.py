@@ -137,7 +137,11 @@ def get_curator_overview_path(record) -> Path:
 def load_curator_overview(record) -> str:
     path = get_curator_overview_path(record)
     with open(path, 'r', encoding='utf-8') as f:
-        return f.read()
+        html = f.read()
+    # Extract just the <body> content
+    import re
+    body_match = re.search(r'<body[^>]*>(.*?)</body>', html, re.DOTALL | re.IGNORECASE)
+    return body_match.group(1).strip() if body_match else html
 
 
 def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
