@@ -15,7 +15,7 @@ from utils import (
     find_app_version, find_data_version, find_data_repo_code_version,
     get_geolocation, log_download,
     load_metadata, get_custom_metadata_subset, get_normalized_filename,
-    combine,
+    combine, load_curator_overview,
     get_tradition_counts, load_priority_traditions, load_tradition_descriptions, load_library_description,
     load_genre_descriptions, get_genres, get_genre_counts,
     process_and_export_metadata,
@@ -311,6 +311,31 @@ def download_text(scheme, catalog_number, **kwargs):
         f"attachment; filename=\"{ascii_filename}\"; filename*=UTF-8''{utf8_filename}"
     )
     return response
+
+
+@app.route("/curators-overview/<catalog_number>")
+def view_curator_overview(catalog_number):
+    if catalog_number not in FULL_METADATA:
+        abort(404, description="Text not found for this catalog number.")
+
+    record = FULL_METADATA[catalog_number]
+    if not record.get('curator_overview'):
+        abort(404, description="No curator's overview available for this text.")
+
+    try:
+        body_html = load_curator_overview(record)
+    except FileNotFoundError:
+        abort(404, description="Curator's overview file not found.")
+
+    title = record.get('Uniform title', catalog_number)
+    author = record.get('Author') or record.get('Commentator', '')
+    return render_template(
+        'curator_overview.html',
+        title=title,
+        author=author,
+        catalog_number=catalog_number,
+        body_html=body_html,
+    )
 
 
 @app.errorhandler(Exception)
