@@ -59,6 +59,7 @@
             padding: 0;
             font-size: inherit;
             font-weight: inherit;
+            font-family: inherit;
             letter-spacing: inherit;
         }
 
@@ -126,7 +127,7 @@
                 <img src="{{ url_for('static', filename='web/art_images/nandi.jpg') }}" alt="nandi">
                 <figcaption>dvārapāla</figcaption>
             </figure>
-            <p style="margin: 0; font-size: 0.92em;">neha kaiścit praveṣṭavyam ity uktena tayā svayam /<br>niruddhe nandinā dvāre haro vaktuṃ pracakrame //<br>- KSS 1.1.46</p>
+            <p style="margin: 0; font-size: 0.92em;">neha kaiścit praveṣṭavyam ity uktena tayā svayam /<br>niruddhe nandinā dvāre haro vaktuṃ pracakrame //<br><em>Kathāsaritsāgara</em> 1.1.46</p>
         </div>
         <form id="turnstile-form" action="/turnstile/verify" method="POST">
             {% if site_key %}
