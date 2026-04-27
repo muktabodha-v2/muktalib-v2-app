@@ -52,6 +52,7 @@ TURNSTILE_WHITELIST = {'/turnstile', '/turnstile/verify', '/about'}
 
 app = Flask(__name__)
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+app.secret_key = os.getenv("SECRET_KEY")
 app.cache = {}  # In-memory cache for generated zip files
 
 # Configure logging
