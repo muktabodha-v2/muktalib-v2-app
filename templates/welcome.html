@@ -4,7 +4,7 @@
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <script>
         function onTurnstileSuccess() {
-            document.getElementById('turnstile-form').submit();
+            document.getElementById('enter-btn').disabled = false;
         }
     </script>
     <style>
@@ -63,6 +63,24 @@
             display: inline-block;
             margin-top: 1em;
         }
+        #enter-btn {
+            display: block;
+            margin: 1em auto 0;
+            padding: 0.5em 1.8em;
+            font-size: 1em;
+            background: #2F4F4F;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        #enter-btn:disabled {
+            background: #bbb;
+            cursor: not-allowed;
+        }
+        #enter-btn:not(:disabled):hover {
+            background: #1a3333;
+        }
     </style>
 </head>
 <body>
@@ -107,7 +125,10 @@
 
         <p>Please complete the check below to access the Muktabodha Digital Library.</p>
         <form id="turnstile-form" action="/turnstile/verify" method="POST">
+            {% if site_key %}
             <div class="cf-turnstile" data-sitekey="{{ site_key }}" data-callback="onTurnstileSuccess"></div>
+            {% endif %}
+            <button id="enter-btn" type="submit" {% if site_key %}disabled{% endif %}>Enter Library</button>
         </form>
     </div>
 </div>
