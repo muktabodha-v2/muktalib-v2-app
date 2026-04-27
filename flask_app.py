@@ -110,7 +110,9 @@ def require_turnstile():
     if request.path.startswith('/static/'):
         return
     if not session.get('turnstile_passed'):
-        session['turnstile_next'] = request.url
+        accept = request.headers.get('Accept', '')
+        if 'text/html' in accept:
+            session['turnstile_next'] = request.url
         return redirect(url_for('turnstile_challenge'))
     # TODO: currently turnstile_passed lives in a browser-session cookie (no Max-Age),
     # so users are re-prompted on fresh browser open. Could add app.permanent_session_lifetime
