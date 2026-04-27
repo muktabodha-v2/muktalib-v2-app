@@ -52,7 +52,7 @@ TURNSTILE_WHITELIST = {'/turnstile', '/turnstile/verify', '/about'}
 
 app = Flask(__name__)
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
-app.secret_key = os.getenv("SECRET_KEY")
+app.secret_key = os.getenv("SECRET_KEY", "dev-only-insecure-key")
 app.cache = {}  # In-memory cache for generated zip files
 
 # Configure logging
@@ -126,6 +126,9 @@ def turnstile_challenge():
 
 @app.route('/turnstile/verify', methods=['POST'])
 def turnstile_verify():
+    if not TURNSTILE_ENABLED:
+        next_url = session.pop('turnstile_next', None) or url_for('index')
+        return redirect(next_url)
     token = request.form.get('cf-turnstile-response', '')
     resp = http_requests.post(
         'https://challenges.cloudflare.com/turnstile/v0/siteverify',
