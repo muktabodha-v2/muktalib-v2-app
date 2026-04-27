@@ -99,10 +99,10 @@
 
         <h2 id="license">Licenses</h2>
         <ul>
-            <li class="file-item expandable">
+            <li id="license-etext" class="file-item expandable">
                 <details class="caret-details">
                     <summary class="link-and-caret">
-                        <a class="main-link">E-Text Library</a>
+                        <a class="main-link" href="#license-etext">E-Text Library</a>
                         <span class="toggle-caret"></span>
                     </summary>
                 </details>
@@ -149,5 +149,20 @@
 </button>
 
 <script src="{{ url_for('static', filename='web/site-ui.js') }}"></script>
+<script>
+    (function () {
+        function openForHash() {
+            const id = location.hash.slice(1);
+            if (!id) return;
+            const el = document.getElementById(id);
+            if (!el) return;
+            const details = el.querySelector('.caret-details');
+            if (details) details.open = true;
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        document.addEventListener('DOMContentLoaded', openForHash);
+        window.addEventListener('hashchange', openForHash);
+    })();
+</script>
 </body>
 </html>
