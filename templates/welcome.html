@@ -1,0 +1,84 @@
+{% from 'components/shared_head.html' import shared_head %}
+{{ shared_head('Muktabodha - Welcome') }}
+<head>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <script>
+        function onTurnstileSuccess() {
+            document.getElementById('turnstile-form').submit();
+        }
+    </script>
+    <style>
+        .welcome-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .welcome-card {
+            background: #fff;
+            border-radius: 6px;
+            padding: 2.5em 3em;
+            max-width: 480px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+        }
+        .welcome-card img {
+            width: 140px;
+        }
+        .welcome-card h2 {
+            margin-top: 0;
+        }
+        .cf-turnstile {
+            display: inline-block;
+            margin-top: 1.5em;
+        }
+    </style>
+</head>
+<body>
+<div id="content">
+
+    <div class="sidenav-overlay" id="sidenav-overlay"></div>
+
+    {% from 'components/sidenav.html' import sidenav %}
+    {% set nav_links = [
+        {'url': '/about', 'text': 'About'}
+    ] %}
+    {{ sidenav(nav_links) }}
+
+    <div id="top" class="header">
+        <div class="header-top-row">
+            <a href="/">
+                <img class="logo-desktop" src="{{ url_for('static', filename='web/logo_right_2.png') }}" alt="Muktabodha Indological Research Institute">
+                <img class="logo-mobile" src="{{ url_for('static', filename='web/logo_2.png') }}" alt="Muktabodha Indological Research Institute">
+            </a>
+            <button class="burger-menu" id="burger-menu" aria-label="Toggle navigation">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </div>
+
+    <div class="main"></div>
+
+</div>
+
+<div class="welcome-overlay">
+    <div class="welcome-card">
+        <figure style="margin: 0 0 0.75em;">
+            <img src="{{ url_for('static', filename='web/art_images/dvarapala.png') }}" alt="Dvārapāla">
+            <figcaption style="font-size: 0.85em; color: #666; margin-top: 0.3em;">dvārapāla</figcaption>
+        </figure>
+        <h2>Welcome</h2>
+        <p>Please complete the check below to access the Muktabodha Digital Library.</p>
+        <form id="turnstile-form" action="/turnstile/verify" method="POST">
+            <div class="cf-turnstile" data-sitekey="{{ site_key }}" data-callback="onTurnstileSuccess"></div>
+        </form>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='web/site-ui.js') }}"></script>
+</body>
+</html>
