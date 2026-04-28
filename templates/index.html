@@ -14,6 +14,9 @@
     <div class="sidenav-overlay" id="sidenav-overlay"></div>
 
     {% from 'components/sidenav.html' import sidenav %}
+    {% set top_links = [
+        {'url': '/overview_and_histories', 'text': 'Library Overview'}
+    ] %}
     {% set etext_links = [
         {'url': '#cumulative-download', 'text': 'Cumulative Download'}
     ] %}
@@ -22,7 +25,7 @@
         {'url': 'https://muktalib7.com/DL_CATALOG_ROOT/gokarna_collection_secure_entry.htm', 'text': 'Gokarna Vedic Collection'},
         {'url': '/about', 'text': 'About'}
     ] %}
-    {{ sidenav(nav_links, top_traditions=top_traditions, more_traditions=more_traditions, genre_counts=genre_counts, total_items=total_items, etext_links=etext_links) }}
+    {{ sidenav(nav_links, top_traditions=top_traditions, more_traditions=more_traditions, genre_counts=genre_counts, total_items=total_items, etext_links=etext_links, top_links=top_links) }}
 
     <div id="top" class="header">
         <div class="header-top-row">
@@ -612,16 +615,23 @@
             const descriptionString = typeof fullDescription === 'string' ? fullDescription : '';
             const isHtml = descriptionString && (/^\s*<[^>]+>/.test(descriptionString) || /&[a-z]+;/i.test(descriptionString));
 
+            const overviewLinks = `<div class="description-overview-links">` +
+                `<a href="/overview_and_histories#overview">Library Overview</a>` +
+                `<a href="/overview_and_histories#history">Collection Histories</a>` +
+                `</div>`;
+
             if (descriptionString && descriptionString.length > 350) {
                 // Always render full content; CSS max-height handles visual truncation
                 descriptionContent.innerHTML = (isHtml ? descriptionString : `<p>${descriptionString}</p>`)
+                    + overviewLinks
                     + `<div class="description-hide-link"><span>Hide full description</span></div>`;
                 descriptionCaret.style.display = 'inline-flex';
             } else if (descriptionString) {
-                descriptionContent.innerHTML = isHtml ? descriptionString : `<p>${descriptionString}</p>`;
+                descriptionContent.innerHTML = (isHtml ? descriptionString : `<p>${descriptionString}</p>`)
+                    + overviewLinks;
                 descriptionCaret.style.display = 'none';
             } else {
-                descriptionContent.innerHTML = `<p>No description available.</p>`;
+                descriptionContent.innerHTML = `<p>No description available.</p>` + overviewLinks;
                 descriptionCaret.style.display = 'none';
             }
             descriptionContent.classList.add('description-collapsed');
