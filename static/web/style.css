@@ -240,15 +240,18 @@ ul li a:hover {
     margin: 0.4em 0;
 }
 
-.main p a {
+.main p a,
+.main li a:not(.main-link) {
     color: #4B0082;
     text-decoration: underline;
     text-decoration-color: #f9d36e;
     text-underline-offset: 2px;
+    font-weight: 700;
     padding: 0;
 }
 
-.main p a:hover {
+.main p a:hover,
+.main li a:not(.main-link):hover {
     color: #2F4F4F;
 }
 
@@ -332,6 +335,27 @@ hr {
 .expandable.open .description-collapsed::after {
     opacity: 0;
     transition: opacity 0.1s ease-out;
+}
+
+.description-overview-links {
+    display: flex;
+    flex-direction: column;
+    padding: 0.4em 0 0.2em 1.5em;
+}
+
+.description-overview-links a {
+    display: inline;
+    font-size: 0.95em;
+    padding: 0.15em 0;
+    color: #4B0082;
+    text-decoration: underline;
+    text-decoration-color: #f9d36e;
+    text-underline-offset: 2px;
+    font-weight: 700;
+}
+
+.description-overview-links a:hover {
+    color: #2F4F4F;
 }
 
 .description-header-row {
@@ -489,6 +513,9 @@ hr {
     display: inline;
     color: #4B0082;
     text-decoration: underline;
+    text-decoration-color: #f9d36e;
+    text-underline-offset: 2px;
+    font-weight: 700;
 }
 
 .item-body a:hover {
