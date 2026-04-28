@@ -29,7 +29,7 @@
             box-shadow: 0 8px 32px rgba(0,0,0,0.35);
         }
         .welcome-card img {
-            width: 100px;
+            width: 200px;
         }
         .welcome-card figcaption {
             font-size: 0.8em;
@@ -46,9 +46,9 @@
             margin: 0.4em 0 0.6em;
         }
         .welcome-card ul {
-            list-style: disc;
+            list-style: none;
             text-align: left;
-            margin: 0 0 1em 1.2em;
+            margin: 0 0 1em 0;
             padding: 0;
             font-size: 1.3em;
             line-height: 1.5;
@@ -60,9 +60,12 @@
             display: inline;
             padding: 0;
             font-size: inherit;
-            font-weight: inherit;
+            font-weight: 700;
             font-family: inherit;
             letter-spacing: inherit;
+            text-decoration: underline;
+            text-decoration-color: #f9d36e;
+            text-underline-offset: 2px;
         }
 
         .cf-turnstile {
@@ -139,16 +142,18 @@
     <div class="welcome-card">
         <h1>Welcome to the Muktabodha E-Text Library</h1>
         <ul>
-            <li>For terms of use for e-text data, see <a href="/about#license-etext">license info</a>.</li>
-            <li>Muktabodha is a volunteer, non-profit organization reliant on <a href="https://muktabodha.org/support-3-2/" target="_blank">donations</a> from users like you.</li>
-            <li><a href="https://muktabodha.org/contact-2/contact-2-2/" target="_blank">Join the Muktabodha mailing list</a> to stay informed with occasional newsletters.</li>
+            <li>See this <a href="/overview_and_histories">overview</a> of the Muktabodha text collections and their <a href="/overview_and_histories/#histories">histories</a>.</li>
+            <li>On terms of use for Muktabodha text data, please see <a href="/about#license-etext">license info</a>.</li>
+            <li>Muktabodha is a volunteer, non-profit organization that relies on donations from users like you. Please consider making a <a href="https://muktabodha.org/support-3-2/" target="_blank">contribution</a>.</li>
+            <li><a href="https://muktabodha.org/contact-2/contact-2-2/" target="_blank">Join the Muktabodha mailing list</a> to stay informed through periodic newsletters.</li>
         </ul>
         <div style="display: flex; align-items: center; justify-content: center; gap: 1.5em; margin-bottom: 0.5em;">
             <figure style="margin: 0; flex-shrink: 0;">
                 <img src="{{ url_for('static', filename='web/art_images/nandi.jpg') }}" alt="nandi">
-                <figcaption>dvārapāla</figcaption>
+                <figcaption>Nandi, Śiva's gatekeeper (<em>dvārapāla</em>)</figcaption>
             </figure>
-            <p style="margin: 0; font-size: 0.92em;">neha kaiścit praveṣṭavyam ity uktena tayā svayam /<br>niruddhe nandinā dvāre haro vaktuṃ pracakrame //<br><em>Kathāsaritsāgara</em> 1.1.46</p>
+            <p style="margin: 0; font-size: 0.92em;" title="or translation could go here...">neha kaiścit praveṣṭavyam ity uktena tayā svayam /<br>niruddhe nandinā dvāre haro vaktuṃ pracakrame //<br><em>Kathāsaritsāgara</em> 1.1.46</p>
+            <p>(English translation could go here...)</p>
         </div>
         <form id="turnstile-form" action="/turnstile/verify" method="POST">
             {% if site_key %}
