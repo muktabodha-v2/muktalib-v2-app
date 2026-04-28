@@ -117,6 +117,7 @@
 
         <div id="cumulative-download">
             <h2>Cumulative Download</h2>
+            <p>Download the entire e-text collection and associated metadata.</p>
             <ul>
                 <li class="file-item expandable">
                     <div class="link-and-caret">
@@ -615,10 +616,7 @@
             const descriptionString = typeof fullDescription === 'string' ? fullDescription : '';
             const isHtml = descriptionString && (/^\s*<[^>]+>/.test(descriptionString) || /&[a-z]+;/i.test(descriptionString));
 
-            const overviewLinks = `<div class="description-overview-links">` +
-                `<a href="/overview_and_histories#overview">Library Overview</a>` +
-                `<a href="/overview_and_histories#history">Collection Histories</a>` +
-                `</div>`;
+            const overviewLinks = `<br><p style="text-align: center;">See also: <a class="inline-link" href="/overview_and_histories">Library Overview</a> and <a class="inline-link" href="/overview_and_histories#histories">Collection Histories</a>.</p><br>`;
 
             if (descriptionString && descriptionString.length > 350) {
                 // Always render full content; CSS max-height handles visual truncation
