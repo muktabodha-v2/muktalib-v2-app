@@ -48,7 +48,7 @@ MORE_TRADITIONS = [
 TURNSTILE_SITE_KEY = os.getenv("TURNSTILE_SITE_KEY")
 TURNSTILE_SECRET_KEY = os.getenv("TURNSTILE_SECRET_KEY")
 TURNSTILE_ENABLED = bool(TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY)
-TURNSTILE_WHITELIST = {'/turnstile', '/turnstile/verify', '/about'}
+TURNSTILE_WHITELIST = {'/turnstile', '/turnstile/verify', '/about', '/overview_and_histories'}
 
 app = Flask(__name__)
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
@@ -422,6 +422,11 @@ def about():
         app_version=APP_VERSION,
         data_version=DATA_VERSION,
     )
+
+
+@app.route("/overview_and_histories")
+def overview_and_histories():
+    return render_template("overview_and_histories.html")
 
 # @app.route("/history/etext-library")
 # def history_etext_library():
