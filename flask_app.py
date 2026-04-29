@@ -48,7 +48,7 @@ MORE_TRADITIONS = [
 TURNSTILE_SITE_KEY = os.getenv("TURNSTILE_SITE_KEY")
 TURNSTILE_SECRET_KEY = os.getenv("TURNSTILE_SECRET_KEY")
 TURNSTILE_ENABLED = bool(TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY)
-TURNSTILE_WHITELIST = {'/turnstile', '/turnstile/verify', '/about', '/overview_and_histories'}
+TURNSTILE_WHITELIST = {'/welcome', '/turnstile/verify', '/about', '/overview_and_histories'}
 
 app = Flask(__name__)
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
@@ -113,14 +113,14 @@ def require_turnstile():
         accept = request.headers.get('Accept', '')
         if 'text/html' in accept:
             session['turnstile_next'] = request.url
-        return redirect(url_for('turnstile_challenge'))
+        return redirect(url_for('welcome'))
     # TODO: currently turnstile_passed lives in a browser-session cookie (no Max-Age),
     # so users are re-prompted on fresh browser open. Could add app.permanent_session_lifetime
     # + session.permanent = True on verify to extend, or a server-side nonce for revocation.
 
 
-@app.route('/turnstile')
-def turnstile_challenge():
+@app.route('/welcome')
+def welcome():
     if session.get('turnstile_passed'):
         return redirect(url_for('index'))
     return render_template('welcome.html', site_key=TURNSTILE_SITE_KEY)
@@ -141,7 +141,7 @@ def turnstile_verify():
         session['turnstile_passed'] = True
         next_url = session.pop('turnstile_next', None) or url_for('index')
         return redirect(next_url)
-    return redirect(url_for('turnstile_challenge'))
+    return redirect(url_for('welcome'))
 
 
 @app.route(f"/{STATIC_FILES_PATH}/<path:filename>")

@@ -52,7 +52,7 @@
             </figure>
             <p class="welcome-translation"><em>Pārvatī told Nandi not to let anyone in. The door was shut, and Śiva began to speak.</em></p>
         </div>
-        <form id="turnstile-form" action="/turnstile/verify" method="POST">
+        <form id="turnstile-form" action="{{ url_for('turnstile_verify') }}" method="POST">
             {% if site_key %}
             <div class="cf-turnstile" data-sitekey="{{ site_key }}" data-callback="onTurnstileSuccess"></div>
             {% endif %}
