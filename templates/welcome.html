@@ -39,18 +39,18 @@
     <div class="welcome-card">
         <h1>Welcome to the Muktabodha Digital Library</h1>
         <ul>
-            <li>For contextual understanding, see <a class="inline-link" href="/overview_and_histories">Library Overview</a> and <a class="inline-link" href="/overview_and_histories/#histories">Collection Histories</a>.</li>
+            <li>For an overview of the Muktabodha Library holdings, see <a class="inline-link" href="/overview_and_histories">Library Overview</a> and <a class="inline-link" href="/overview_and_histories/#histories">Collection Histories</a>.</li>
             <li>For library data terms of use, please see <a class="inline-link" href="/about#license-etext">License Info</a>.</li>
-            <li>Muktabodha is a volunteer, non-profit organization that relies on donations from users like you. Please consider making a <a class="inline-link" href="https://muktabodha.org/support-3-2/" target="_blank">contribution<svg class="ext-link-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 9 L9 1 M5 1 L9 1 L9 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>.</li>
-            <li>Stay informed through periodic newsletters on the <a class="inline-link" href="https://muktabodha.org/contact-2/contact-2-2/" target="_blank">Muktabodha mailing list<svg class="ext-link-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 9 L9 1 M5 1 L9 1 L9 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>.</li>
+            <li>Stay informed through periodic newsletters by joining the <a class="inline-link" href="https://muktabodha.org/contact-2/contact-2-2/" target="_blank">Muktabodha mailing list<svg class="ext-link-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 9 L9 1 M5 1 L9 1 L9 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>.</li>
+            <li>Please consider making a <a class="inline-link" href="https://muktabodha.org/support-3-2/" target="_blank">contribution<svg class="ext-link-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 9 L9 1 M5 1 L9 1 L9 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a> to the Muktabodha Institute. We are a non-profit organization that relies on donations from users like you.</li>
         </ul>
-        <div style="display: flex; align-items: center; justify-content: center; gap: 1.5em; margin-bottom: 0.5em;">
-            <p style="margin: 0; font-size: 0.92em;" title="or translation could go here...">neha kaiścit praveṣṭavyam<br>ity uktena tayā svayam /<br>niruddhe nandinā dvāre<br>haro vaktuṃ pracakrame //<br><br><em>Kathāsaritsāgara</em> 1.1.46</p>
-            <figure style="margin: 0; flex-shrink: 0;">
-                <img src="{{ url_for('static', filename='web/art_images/nandi.jpg') }}" alt="nandi">
-                <figcaption>Nandi the bull, Śiva's gatekeeper</figcaption>
+        <div class="welcome-nandi">
+            <p class="welcome-verse">neha kaiścit praveṣṭavyam<br>ity uktena tayā svayam /<br>niruddhe nandinā dvāre<br>haro vaktuṃ pracakrame //<br><span class="welcome-verse-source"><em>Kathāsaritsāgara</em> 1.1.46</span></p>
+            <figure class="welcome-figure">
+                <img src="{{ url_for('static', filename='web/art_images/nandi.jpg') }}" alt="Nandi the bull, Śiva's gatekeeper">
+                <figcaption>Nandi, Śiva's gatekeeper</figcaption>
             </figure>
-            <p><em>Pārvatī told Nandi<br>not to let anyone in.<br>The door was shut,<br>and Śiva began to speak.</em><br><br></p>
+            <p class="welcome-translation"><em>Pārvatī told Nandi not to let anyone in. The door was shut, and Śiva began to speak.</em></p>
         </div>
         <form id="turnstile-form" action="/turnstile/verify" method="POST">
             {% if site_key %}
