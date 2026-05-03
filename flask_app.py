@@ -7,7 +7,8 @@ import io
 import zipfile
 from functools import wraps
 
-from flask import Flask, request, send_file, render_template, abort, make_response
+import requests as http_requests
+from flask import Flask, request, send_file, render_template, abort, make_response, redirect, session, url_for
 from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -44,8 +45,14 @@ MORE_TRADITIONS = [
     if item[1] < 30 and item[0] not in PRIORITY_TRADITIONS
 ]
 
+TURNSTILE_SITE_KEY = os.getenv("TURNSTILE_SITE_KEY")
+TURNSTILE_SECRET_KEY = os.getenv("TURNSTILE_SECRET_KEY")
+TURNSTILE_ENABLED = bool(TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY)
+TURNSTILE_WHITELIST = {'/welcome', '/turnstile/verify', '/about'}
+
 app = Flask(__name__)
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+app.secret_key = os.getenv("SECRET_KEY", "dev-only-insecure-key")
 app.cache = {}  # In-memory cache for generated zip files
 
 # Configure logging
@@ -88,6 +95,54 @@ root_logger.addHandler(stdout_handler)
 
 # prep filtered metadata for download
 process_and_export_metadata()
+
+if not TURNSTILE_ENABLED:
+    logger.warning("TURNSTILE_SITE_KEY / TURNSTILE_SECRET_KEY not set — turnstile gate disabled")
+if not app.secret_key:
+    logger.warning("SECRET_KEY not set — Flask sessions will error if used")
+
+@app.before_request
+def require_turnstile():
+    if not TURNSTILE_ENABLED:
+        return
+    if request.path in TURNSTILE_WHITELIST:
+        return
+    if request.path.startswith('/static/'):
+        return
+    if not session.get('turnstile_passed'):
+        accept = request.headers.get('Accept', '')
+        if 'text/html' in accept:
+            session['turnstile_next'] = request.url
+        return redirect(url_for('welcome'))
+    # TODO: currently turnstile_passed lives in a browser-session cookie (no Max-Age),
+    # so users are re-prompted on fresh browser open. Could add app.permanent_session_lifetime
+    # + session.permanent = True on verify to extend, or a server-side nonce for revocation.
+
+
+@app.route('/welcome')
+def welcome():
+    if session.get('turnstile_passed'):
+        return redirect(url_for('index'))
+    return render_template('welcome.html', site_key=TURNSTILE_SITE_KEY)
+
+
+@app.route('/turnstile/verify', methods=['POST'])
+def turnstile_verify():
+    if not TURNSTILE_ENABLED:
+        next_url = session.pop('turnstile_next', None) or url_for('index')
+        return redirect(next_url)
+    token = request.form.get('cf-turnstile-response', '')
+    resp = http_requests.post(
+        'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+        data={'secret': TURNSTILE_SECRET_KEY, 'response': token},
+        timeout=5,
+    )
+    if resp.json().get('success'):
+        session['turnstile_passed'] = True
+        next_url = session.pop('turnstile_next', None) or url_for('index')
+        return redirect(next_url)
+    return redirect(url_for('welcome'))
+
 
 @app.route(f"/{STATIC_FILES_PATH}/<path:filename>")
 @log_request(logger)

@@ -57,3 +57,6 @@ venv*/
 logging/
 
 static/data/text_data/muktabodha_metadata*
+
+# claude
+settings.local.json

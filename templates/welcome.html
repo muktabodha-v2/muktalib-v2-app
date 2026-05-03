@@ -1,0 +1,66 @@
+{% from 'components/shared_head.html' import shared_head %}
+{{ shared_head('Muktabodha - Welcome') }}
+<head xmlns="http://www.w3.org/1999/html" xmlns="http://www.w3.org/1999/html">
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <script>
+        function onTurnstileSuccess() {
+            document.getElementById('enter-btn').disabled = false;
+        }
+    </script>
+</head>
+<body>
+<div id="content">
+
+    <div class="sidenav-overlay" id="sidenav-overlay"></div>
+
+    {% from 'components/sidenav.html' import sidenav %}
+    {% set nav_links = [
+        {'url': '/about', 'text': 'About'}
+    ] %}
+    {{ sidenav(nav_links) }}
+
+    <div id="top" class="header">
+        <div class="header-top-row">
+            <a href="/">
+                <img class="logo-desktop" src="{{ url_for('static', filename='web/logo_right_2.png') }}" alt="Muktabodha Indological Research Institute">
+                <img class="logo-mobile" src="{{ url_for('static', filename='web/logo_2.png') }}" alt="Muktabodha Indological Research Institute">
+            </a>
+            <button class="burger-menu" id="burger-menu" aria-label="Toggle navigation">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </div>
+
+    <div class="main"></div>
+
+</div>
+
+<div class="welcome-overlay">
+    <div class="welcome-card">
+        <h1>Welcome to the Muktabodha Digital Library</h1>
+        <ul>
+            <li>For an overview of the Muktabodha Library holdings, see <a class="inline-link" href="/overview_and_histories">Library Overview</a> and <a class="inline-link" href="/overview_and_histories#histories">Collection Histories</a>.</li>
+            <li>For library data terms of use, please see <a class="inline-link" href="/about#license-etext">License Info</a>.</li>
+            <li>Stay informed through periodic newsletters by joining the <a class="inline-link" href="https://muktabodha.org/contact-2/contact-2-2/" target="_blank">Muktabodha mailing list<svg class="ext-link-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 9 L9 1 M5 1 L9 1 L9 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>.</li>
+        </ul>
+        <p class="welcome-donate">Please consider making a <a class="inline-link" href="https://muktabodha.org/support-3-2/" target="_blank">contribution<svg class="ext-link-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 9 L9 1 M5 1 L9 1 L9 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a> to the Muktabodha Institute. We are a non-profit organization that relies on donations from users like you.</p>
+        <div class="welcome-nandi">
+            <p class="welcome-verse">neha kaiścit praveṣṭavyam<br>ity uktena tayā svayam /<br>niruddhe nandinā dvāre<br>haro vaktuṃ pracakrame //<br><span class="welcome-verse-source"><em>Kathāsaritsāgara</em> 1.1.46</span></p>
+            <figure class="welcome-figure">
+                <img src="{{ url_for('static', filename='web/art_images/nandi.jpg') }}" alt="Nandi the bull, Śiva's gatekeeper">
+                <figcaption>Nandi, Śiva's gatekeeper</figcaption>
+            </figure>
+            <p class="welcome-translation"><em>Pārvatī told Nandi not to let anyone in. The door was shut, and Śiva began to speak.</em></p>
+        </div>
+        <form id="turnstile-form" action="{{ url_for('turnstile_verify') }}" method="POST">
+            {% if site_key %}
+            <div class="cf-turnstile" data-sitekey="{{ site_key }}" data-callback="onTurnstileSuccess"></div>
+            {% endif %}
+            <button id="enter-btn" type="submit" {% if site_key %}disabled{% endif %}>Enter Library</button>
+        </form>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='web/site-ui.js') }}"></script>
+</body>
+</html>
