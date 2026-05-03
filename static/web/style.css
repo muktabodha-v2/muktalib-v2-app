@@ -975,6 +975,13 @@ a.inline-link:hover,
     margin-bottom: 0.4em;
 }
 
+.welcome-donate {
+    text-align: center;
+    border-top: 1px solid #f9d36e;
+    margin: 0 0 1.2em;
+    padding-top: 0.9em;
+}
+
 /* Nandi block: three columns — verse | image | translation */
 .welcome-nandi {
     display: flex;
