@@ -1,112 +1,12 @@
 {% from 'components/shared_head.html' import shared_head %}
 {{ shared_head('Muktabodha - Welcome') }}
-<head>
+<head xmlns="http://www.w3.org/1999/html" xmlns="http://www.w3.org/1999/html">
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <script>
         function onTurnstileSuccess() {
             document.getElementById('enter-btn').disabled = false;
         }
     </script>
-    <style>
-        .welcome-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.65);
-            z-index: 100;
-            display: flex;
-            align-items: flex-start;
-            justify-content: center;
-            overflow-y: auto;
-            padding: 1em 0;
-        }
-        .welcome-card {
-            background: #fff;
-            border-radius: 6px;
-            padding: 2em 2.5em;
-            max-width: 850px;
-            width: 90%;
-            text-align: center;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.35);
-        }
-        .welcome-card img {
-            width: 100px;
-        }
-        .welcome-card figcaption {
-            font-size: 0.8em;
-            color: #888;
-            margin-top: 0.2em;
-        }
-        .welcome-card h1 {
-            font-family: "Cormorant Upright", serif;
-            font-weight: 700;
-            color: #05533e;
-            font-size: 2.5rem;
-            line-height: 1.15;
-            letter-spacing: 0.003em;
-            margin: 0.4em 0 0.6em;
-        }
-        .welcome-card ul {
-            list-style: disc;
-            text-align: left;
-            margin: 0 0 1em 1.2em;
-            padding: 0;
-            font-size: 1.3em;
-            line-height: 1.5;
-        }
-        .welcome-card ul li {
-            margin-bottom: 0.3em;
-        }
-        .welcome-card ul li a {
-            display: inline;
-            padding: 0;
-            font-size: inherit;
-            font-weight: inherit;
-            font-family: inherit;
-            letter-spacing: inherit;
-        }
-
-        .cf-turnstile {
-            display: inline-block;
-            margin-top: 1em;
-        }
-        #enter-btn {
-            display: block;
-            margin: 1em auto 0;
-            padding: 0.5em 1.8em;
-            font-size: 1em;
-            background: #2F4F4F;
-            color: #fff;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-        #enter-btn:disabled {
-            background: #bbb;
-            cursor: not-allowed;
-        }
-        #enter-btn:not(:disabled):hover {
-            background: #1a3333;
-        }
-        @media (max-width: 800px) {
-            .welcome-card {
-                padding: 1.2em 1em;
-                width: 95%;
-            }
-            .welcome-card h1 {
-                font-size: 1.6rem;
-            }
-            .welcome-card ul {
-                font-size: 0.95em;
-            }
-            .welcome-card ul li a {
-                white-space: normal;
-            }
-            .welcome-card > div {
-                flex-direction: column;
-                gap: 0.8em;
-            }
-        }
-    </style>
 </head>
 <body>
 <div id="content">
@@ -137,20 +37,22 @@
 
 <div class="welcome-overlay">
     <div class="welcome-card">
-        <h1>Welcome to the Muktabodha E-Text Library</h1>
+        <h1>Welcome to the Muktabodha Digital Library</h1>
         <ul>
-            <li>For terms of use for e-text data, see <a href="/about#license-etext">license info</a>.</li>
-            <li>Muktabodha is a volunteer, non-profit organization reliant on <a href="https://muktabodha.org/support-3-2/" target="_blank">donations</a> from users like you.</li>
-            <li><a href="https://muktabodha.org/contact-2/contact-2-2/" target="_blank">Join the Muktabodha mailing list</a> to stay informed with occasional newsletters.</li>
+            <li>For an overview of the Muktabodha Library holdings, see <a class="inline-link" href="/overview_and_histories">Library Overview</a> and <a class="inline-link" href="/overview_and_histories#histories">Collection Histories</a>.</li>
+            <li>For library data terms of use, please see <a class="inline-link" href="/about#license-etext">License Info</a>.</li>
+            <li>Stay informed through periodic newsletters by joining the <a class="inline-link" href="https://muktabodha.org/contact-2/contact-2-2/" target="_blank">Muktabodha mailing list<svg class="ext-link-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 9 L9 1 M5 1 L9 1 L9 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>.</li>
+            <li>Please consider making a <a class="inline-link" href="https://muktabodha.org/support-3-2/" target="_blank">contribution<svg class="ext-link-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 9 L9 1 M5 1 L9 1 L9 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a> to the Muktabodha Institute. We are a non-profit organization that relies on donations from users like you.</li>
         </ul>
-        <div style="display: flex; align-items: center; justify-content: center; gap: 1.5em; margin-bottom: 0.5em;">
-            <figure style="margin: 0; flex-shrink: 0;">
-                <img src="{{ url_for('static', filename='web/art_images/nandi.jpg') }}" alt="nandi">
-                <figcaption>dvārapāla</figcaption>
+        <div class="welcome-nandi">
+            <p class="welcome-verse">neha kaiścit praveṣṭavyam<br>ity uktena tayā svayam /<br>niruddhe nandinā dvāre<br>haro vaktuṃ pracakrame //<br><span class="welcome-verse-source"><em>Kathāsaritsāgara</em> 1.1.46</span></p>
+            <figure class="welcome-figure">
+                <img src="{{ url_for('static', filename='web/art_images/nandi.jpg') }}" alt="Nandi the bull, Śiva's gatekeeper">
+                <figcaption>Nandi, Śiva's gatekeeper</figcaption>
             </figure>
-            <p style="margin: 0; font-size: 0.92em;">neha kaiścit praveṣṭavyam ity uktena tayā svayam /<br>niruddhe nandinā dvāre haro vaktuṃ pracakrame //<br><em>Kathāsaritsāgara</em> 1.1.46</p>
+            <p class="welcome-translation"><em>Pārvatī told Nandi not to let anyone in. The door was shut, and Śiva began to speak.</em></p>
         </div>
-        <form id="turnstile-form" action="/turnstile/verify" method="POST">
+        <form id="turnstile-form" action="{{ url_for('turnstile_verify') }}" method="POST">
             {% if site_key %}
             <div class="cf-turnstile" data-sitekey="{{ site_key }}" data-callback="onTurnstileSuccess"></div>
             {% endif %}
