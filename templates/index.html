@@ -52,6 +52,8 @@
             <div id="description-content"></div>
         </div>
 
+        <hr>
+
         <div id="e-texts">
             <h2>E-Texts</h2>
             <p id="e-texts-info-text">Click arrows beside items for more info.</p>
@@ -612,7 +614,7 @@
             const descriptionString = typeof fullDescription === 'string' ? fullDescription : '';
             const isHtml = descriptionString && (/^\s*<[^>]+>/.test(descriptionString) || /&[a-z]+;/i.test(descriptionString));
 
-            const libraryInfoLinks = type ? '' : `<p><strong>Digital Library and Collections Info</strong>: <a class="inline-link" href="https://muktabodha.org/digital-library/" target="_blank">muktabodha.org</a></p><p><strong>Website Info and Data Licenses</strong>: <a class="inline-link" href="/about">About Page</a></p><br>`;
+            const libraryInfoLinks = type ? '' : `<p><strong>Digital Library and Collections Info</strong>: <a class="inline-link" href="https://muktabodha.org/digital-library/" target="_blank">muktabodha.org</a></p><p><strong>Website Info and Data Licenses</strong>: <a class="inline-link" href="/about">About Page</a></p>`;
 
             const bodyHtml = descriptionString
                 ? (isHtml ? descriptionString : `<p>${descriptionString}</p>`)
