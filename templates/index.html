@@ -154,8 +154,7 @@
         {% from 'components/site_info.html' import site_info %}
         <div id="library-info-footer">
             <h2 id="library-info-footer-header">Library Info</h2>
-            <p><strong>Website and License:</strong> <a href="/about">About Page</a></p>
-            <p><strong>Library Portal:</strong> <a class="inline-link" href="https://muktabodha.org/digital-library/" target="_blank">Digital Library Portal<svg class="ext-link-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 9 L9 1 M5 1 L9 1 L9 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
+            <p><strong>Website Info and Data Licenses:</strong> <a href="/about">About Page</a></p>
             {{ site_info(app_version, data_version) }}
         </div>
 
@@ -614,17 +613,28 @@
             const descriptionString = typeof fullDescription === 'string' ? fullDescription : '';
             const isHtml = descriptionString && (/^\s*<[^>]+>/.test(descriptionString) || /&[a-z]+;/i.test(descriptionString));
 
-            const libraryInfoLinks = type ? '' : `<p>For info about the website and its data, see: <a class="inline-link" href="/about">About Page</a></p><p>For context on the library and its component collections, see: <a class="inline-link" href="https://muktabodha.org/digital-library/" target="_blank">Digital Library Portal</a></p><br>`;
+            const libraryInfoLinks = type ? '' : `<p><strong>Website Info and Data Licenses</strong>: <a class="inline-link" href="/about">About Page</a></p><p><strong>Digital Library and Collections Info</strong>: <a class="inline-link" href="https://muktabodha.org/digital-library/" target="_blank">muktabodha.org</a><svg class="ext-link-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 9 L9 1 M5 1 L9 1 L9 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></p><br>`;
 
             const bodyHtml = descriptionString
                 ? (isHtml ? descriptionString : `<p>${descriptionString}</p>`)
                 : `<p>No description available.</p>`;
+            const fullHtml = bodyHtml + libraryInfoLinks;
+            const expandable = (descriptionString + libraryInfoLinks).length > 350;
 
-            descriptionContent.innerHTML = bodyHtml
-                + libraryInfoLinks
-                + `<div class="description-hide-link"><span>Hide full description</span></div>`;
-            descriptionCaret.style.display = 'inline-flex';
-            descriptionContent.classList.add('description-collapsed');
+            if (expandable) {
+                descriptionDiv.classList.add('expandable');
+                descriptionHeader.closest('.description-header-line').classList.add('description-header-toggle');
+                descriptionContent.innerHTML = fullHtml + `<div class="description-hide-link"><span>Hide</span></div>`;
+                descriptionCaret.style.display = 'inline-flex';
+                descriptionContent.classList.add('description-collapsed');
+            } else {
+                descriptionDiv.classList.remove('expandable');
+                descriptionHeader.closest('.description-header-line').classList.remove('description-header-toggle');
+                descriptionDiv.classList.remove('open');
+                descriptionContent.innerHTML = fullHtml;
+                descriptionCaret.style.display = 'none';
+                descriptionContent.classList.remove('description-collapsed');
+            }
         }
 
         function findCaseInsensitiveKey(obj, key) {
