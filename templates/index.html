@@ -619,17 +619,11 @@
             const bodyHtml = descriptionString
                 ? (isHtml ? descriptionString : `<p>${descriptionString}</p>`)
                 : `<p>No description available.</p>`;
-            const needsToggle = (descriptionString + libraryInfoLinks).length > 350;
 
-            if (needsToggle) {
-                descriptionContent.innerHTML = bodyHtml
-                    + libraryInfoLinks
-                    + `<div class="description-hide-link"><span>Hide full description</span></div>`;
-                descriptionCaret.style.display = 'inline-flex';
-            } else {
-                descriptionContent.innerHTML = bodyHtml + libraryInfoLinks;
-                descriptionCaret.style.display = 'none';
-            }
+            descriptionContent.innerHTML = bodyHtml
+                + libraryInfoLinks
+                + `<div class="description-hide-link"><span>Hide full description</span></div>`;
+            descriptionCaret.style.display = 'inline-flex';
             descriptionContent.classList.add('description-collapsed');
         }
 
