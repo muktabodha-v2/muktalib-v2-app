@@ -612,18 +612,6 @@ a.inline-link:hover,
     opacity: 1;
 }
 
-/* ---- Introduction header row (h2 + optional pill toggle) ---- */
-.introduction-header-row {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
-.introduction-header-row h2 {
-    margin-right: 0;
-    margin-bottom: 0;
-}
 
 /* ---- Description type pill toggle ---- */
 .desc-type-pills {
