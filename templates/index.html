@@ -114,7 +114,6 @@
 
         <div id="cumulative-download">
             <h2>Cumulative Download</h2>
-            <p>Download the entire e-text collection and associated metadata.</p>
             <ul>
                 <li class="file-item expandable">
                     <div class="link-and-caret">
@@ -153,7 +152,7 @@
 
         {% from 'components/site_info.html' import site_info %}
         <div id="library-info-footer">
-            <h2 id="library-info-footer-header">Library Info</h2>
+            <h2 id="library-info-footer-header">More Info</h2>
             <p><strong>Website Info and Data Licenses:</strong> <a href="/about">About Page</a></p>
             {{ site_info(app_version, data_version) }}
         </div>
@@ -613,13 +612,14 @@
             const descriptionString = typeof fullDescription === 'string' ? fullDescription : '';
             const isHtml = descriptionString && (/^\s*<[^>]+>/.test(descriptionString) || /&[a-z]+;/i.test(descriptionString));
 
-            const libraryInfoLinks = type ? '' : `<p><strong>Website Info and Data Licenses</strong>: <a class="inline-link" href="/about">About Page</a></p><p><strong>Digital Library and Collections Info</strong>: <a class="inline-link" href="https://muktabodha.org/digital-library/" target="_blank">muktabodha.org</a><svg class="ext-link-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 9 L9 1 M5 1 L9 1 L9 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></p><br>`;
+            const libraryInfoLinks = type ? '' : `<p><strong>Digital Library and Collections Info</strong>: <a class="inline-link" href="https://muktabodha.org/digital-library/" target="_blank">muktabodha.org</a><svg class="ext-link-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 9 L9 1 M5 1 L9 1 L9 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></p><p><strong>Website Info and Data Licenses</strong>: <a class="inline-link" href="/about">About Page</a></p><br>`;
 
             const bodyHtml = descriptionString
                 ? (isHtml ? descriptionString : `<p>${descriptionString}</p>`)
                 : `<p>No description available.</p>`;
             const fullHtml = bodyHtml + libraryInfoLinks;
-            const expandable = (descriptionString + libraryInfoLinks).length > 350;
+            const stripTags = s => s.replace(/<[^>]*>/g, '');
+            const expandable = (stripTags(descriptionString) + stripTags(libraryInfoLinks)).length > 350;
 
             if (expandable) {
                 descriptionDiv.classList.add('expandable');

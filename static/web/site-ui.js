@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
     // === Click delegation for expandable items ===
     document.body.addEventListener("click", function(event) {
-        // Clicking "Hide full description" collapses the description section
+        // Clicking "Hide" collapses the description section
         const hideLink = event.target.closest(".description-hide-link");
         if (hideLink) {
             event.preventDefault();
