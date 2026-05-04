@@ -614,16 +614,20 @@
             const descriptionString = typeof fullDescription === 'string' ? fullDescription : '';
             const isHtml = descriptionString && (/^\s*<[^>]+>/.test(descriptionString) || /&[a-z]+;/i.test(descriptionString));
 
+            const libraryInfoLinks = type ? '' : `<br><p style="text-align: center;">See also: <a class="inline-link" href="/about">About Page</a> and <a class="inline-link" href="https://muktabodha.org/digital-library/" target="_blank">Digital Library Portal</a>.</p><br>`;
+
             if (descriptionString && descriptionString.length > 350) {
                 // Always render full content; CSS max-height handles visual truncation
                 descriptionContent.innerHTML = (isHtml ? descriptionString : `<p>${descriptionString}</p>`)
+                    + libraryInfoLinks
                     + `<div class="description-hide-link"><span>Hide full description</span></div>`;
                 descriptionCaret.style.display = 'inline-flex';
             } else if (descriptionString) {
-                descriptionContent.innerHTML = isHtml ? descriptionString : `<p>${descriptionString}</p>`;
+                descriptionContent.innerHTML = (isHtml ? descriptionString : `<p>${descriptionString}</p>`)
+                    + libraryInfoLinks;
                 descriptionCaret.style.display = 'none';
             } else {
-                descriptionContent.innerHTML = `<p>No description available.</p>`;
+                descriptionContent.innerHTML = `<p>No description available.</p>` + libraryInfoLinks;
                 descriptionCaret.style.display = 'none';
             }
             descriptionContent.classList.add('description-collapsed');
