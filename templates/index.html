@@ -45,7 +45,7 @@
                     <button id="desc-pill-genre" class="desc-pill"></button>
                 </div>
                 <div class="description-header-line">
-                    <h2 id="description-header">Library Info</h2>
+                    <h2 id="description-header">Introduction</h2>
                     <span class="toggle-caret" id="description-caret" style="display: none;"></span>
                 </div>
             </div>
@@ -290,7 +290,7 @@
                 currentGenre = pendingCrossFilter.value;
             }
             applyFilters();
-            updateLibraryInfo(pendingCrossFilter.type);
+            updateIntroduction(pendingCrossFilter.type);
             dismissCrossFilterPopup();
         });
 
@@ -608,13 +608,13 @@
 
         function displayDescription(fullDescription, type, name) {
             descriptionContent.dataset.fullDescription = fullDescription;
-            descriptionHeader.textContent = type ? `${type} Description: ${name}` : 'Library Info';
+            descriptionHeader.textContent = type ? `${type} Description: ${name}` : 'Introduction';
 
             // Ensure fullDescription is a string for consistent handling, or null/undefined
             const descriptionString = typeof fullDescription === 'string' ? fullDescription : '';
             const isHtml = descriptionString && (/^\s*<[^>]+>/.test(descriptionString) || /&[a-z]+;/i.test(descriptionString));
 
-            const libraryInfoLinks = type ? '' : `<p><strong>Digital Library and Collections Info</strong>: <a class="inline-link" href="https://muktabodha.org/digital-library/" target="_blank">muktabodha.org</a></p><p><strong>Website Info and Data Licenses</strong>: <a class="inline-link" href="/about">About Page</a></p>`;
+            const libraryInfoLinks = type ? '' : `<br><p style="text-align: center"><strong>Digital Library and Collections Info</strong>: <a class="inline-link" href="https://muktabodha.org/digital-library/" target="_blank">muktabodha.org</a></p><p style="text-align: center"><strong>Website Info and Data Licenses</strong>: <a class="inline-link" href="/about">About Page</a></p><br>`;
 
             const bodyHtml = descriptionString
                 ? (isHtml ? descriptionString : `<p>${descriptionString}</p>`)
@@ -672,7 +672,7 @@
             }
         }
 
-        function updateLibraryInfo(clickedType) {
+        function updateIntroduction(clickedType) {
             const bothActive = currentTradition !== 'All' && currentGenre !== 'All';
 
             if (bothActive) {
@@ -734,7 +734,7 @@
                     activeFilterType = 'tradition';
                 }
                 applyFilters();
-                updateLibraryInfo('tradition');
+                updateIntroduction('tradition');
             });
             link.addEventListener('mouseenter', function() {
                 if (currentGenre !== 'All' && !crossFilterActive) {
@@ -757,7 +757,7 @@
                 activeFilterType = null;
             }
             applyFilters();
-            updateLibraryInfo();
+            updateIntroduction();
         });
 
         document.querySelectorAll('.genre-link').forEach(link => {
@@ -786,7 +786,7 @@
                     activeFilterType = 'genre';
                 }
                 applyFilters();
-                updateLibraryInfo('genre');
+                updateIntroduction('genre');
             });
             link.addEventListener('mouseenter', function() {
                 if (currentTradition !== 'All' && !crossFilterActive) {
@@ -809,7 +809,7 @@
                 activeFilterType = null;
             }
             applyFilters();
-            updateLibraryInfo();
+            updateIntroduction();
         });
 
         // Dismiss cross-filter popup and hint tooltip on outside interaction or scroll
