@@ -268,16 +268,14 @@ ul li a:hover {
 .whats-new-heading {
     font-family: "Cormorant Upright", serif;
     color: #05533e;
-    font-size: 1.1rem;
+    font-size: 1.75rem;
     margin: 0 0 0.5rem 0;
 }
 
 .whats-new-list {
     margin: 0;
     padding-left: 1.25rem;
-    font-family: "Noto Sans", sans-serif;
-    font-size: 0.95rem;
-    line-height: 1.7;
+    list-style: none;
 }
 
 /* ---- Paragraphs and body text ---- */

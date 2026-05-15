@@ -59,8 +59,7 @@
                 <ul class="whats-new-list">
                     {% for item in new_items %}
                     <li>
-                        <a href="{{ url_for('view_text', scheme='IAST', catalog_number=item.catalog_number) }}" class="inline-link">{{ item.title }}</a>
-                        {% if item.author %} &ndash; {{ item.author }}{% endif %}
+                        <a href="{{ url_for('view_text', scheme='IAST', catalog_number=item.catalog_number) }}" class="main-link">{{ item.title }} - {{ item.author }} - {{ item.catalog_number }}</a>
                     </li>
                     {% endfor %}
                 </ul>
