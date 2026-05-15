@@ -297,6 +297,7 @@ ul li a:hover {
     margin: 0;
     padding-left: 1.25rem;
     list-style: none;
+    overflow-x: auto;
 }
 
 /* ---- Paragraphs and body text ---- */
@@ -504,6 +505,7 @@ a.inline-link:hover,
 .extra-links {
     max-height: 0;
     overflow: hidden;
+    overflow-x: auto;
     transition: max-height 0.3s ease;
     padding-left: 1.5rem;
     list-style: none;
