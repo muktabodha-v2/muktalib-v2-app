@@ -24,7 +24,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
         // Clicking on a partly-obscured collapsed description opens it
         const collapsedContent = event.target.closest("#description-content.description-collapsed");
-        if (collapsedContent) {
+        if (collapsedContent && !event.target.closest(".file-item .toggle-caret")) {
             if (window.expandableHooks.onCollapsedContentClick) {
                 window.expandableHooks.onCollapsedContentClick(collapsedContent);
             }

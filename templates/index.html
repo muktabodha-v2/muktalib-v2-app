@@ -53,7 +53,7 @@
         </div>
 
         {% if new_items_by_date or announcements %}
-        <div id="whats-new-content">
+        <template id="whats-new-block">
             <div class="whats-new-section">
                 {% if new_items_by_date %}
                 <h3 class="whats-new-heading">What's New - E-Texts</h3>
@@ -118,7 +118,7 @@
                 {% endfor %}
                 {% endif %}
             </div>
-        </div>
+        </template>
         {% endif %}
 
         <hr>
@@ -684,14 +684,16 @@
             const descriptionString = typeof fullDescription === 'string' ? fullDescription : '';
             const isHtml = descriptionString && (/^\s*<[^>]+>/.test(descriptionString) || /&[a-z]+;/i.test(descriptionString));
 
+            const whatsNewTpl = document.getElementById('whats-new-block');
+            const whatsNewHtml = (!type && whatsNewTpl) ? whatsNewTpl.content.firstElementChild.outerHTML : '';
             const libraryInfoLinks = type ? '' : `<br><p style="text-align: center"><strong>Digital Library and Collections Info</strong>: <a class="inline-link" href="https://muktabodha.org/digital-library/" target="_blank">muktabodha.org</a></p><p style="text-align: center"><strong>Website Info and Data Licenses</strong>: <a class="inline-link" href="/about">About Page</a></p><br>`;
 
             const bodyHtml = descriptionString
                 ? (isHtml ? descriptionString : `<p>${descriptionString}</p>`)
                 : `<p>No description available.</p>`;
-            const fullHtml = bodyHtml + libraryInfoLinks;
+            const fullHtml = bodyHtml + libraryInfoLinks + whatsNewHtml;
             const stripTags = s => s.replace(/<[^>]*>/g, '');
-            const expandable = (stripTags(descriptionString) + stripTags(libraryInfoLinks)).length > 350;
+            const expandable = (stripTags(descriptionString) + stripTags(libraryInfoLinks) + stripTags(whatsNewHtml)).length > 350;
 
             if (expandable) {
                 descriptionDiv.classList.add('expandable');
