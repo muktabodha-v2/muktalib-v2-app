@@ -513,7 +513,6 @@ a.inline-link:hover,
 .file-item.open > .extra-links,
 .file-item:has(.caret-details[open]) > .extra-links {
     max-height: 500px;
-    overflow: visible;
     transition: max-height 0.4s ease;
 }
 
