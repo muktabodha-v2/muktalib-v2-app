@@ -36,6 +36,7 @@ tradition_counts = get_tradition_counts(CUSTOM_METADATA)
 genre_counts = get_genre_counts(CUSTOM_METADATA)
 GENRES = get_genres(CUSTOM_METADATA)
 TOTAL_ITEMS = len(CUSTOM_METADATA)
+NEW_ITEMS = [item for item in CUSTOM_METADATA if item.get('is_new')]
 TOP_TRADITIONS = [
     item for item in tradition_counts
     if item[1] >= 30 or item[0] in PRIORITY_TRADITIONS
@@ -454,6 +455,7 @@ def index(**kwargs):
         genres=GENRES,
         genre_counts=genre_counts,
         library_description=LIBRARY_DESCRIPTION.get("Muktabodha Digital Library", ""),
+        new_items=NEW_ITEMS,
     )
 
 

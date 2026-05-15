@@ -3,7 +3,9 @@ import csv
 import json
 import logging
 import os
+import re
 import time
+from datetime import date
 from pathlib import Path
 from typing import Dict, List
 import unicodedata
@@ -144,6 +146,25 @@ def load_curator_overview(record) -> str:
     return body_match.group(1).strip() if body_match else html
 
 
+_TIMEFRAME_RE = re.compile(
+    r'(\d{4}-\d{2}-\d{2})\s*[-–—]\s*(\d{4}-\d{2}-\d{2})'
+)
+
+def _is_new(record: Dict) -> bool:
+    raw = record.get("What's New Timeframe", "")
+    if not raw:
+        return False
+    m = _TIMEFRAME_RE.search(raw)
+    if not m:
+        return False
+    try:
+        start = date.fromisoformat(m.group(1))
+        end = date.fromisoformat(m.group(2))
+    except ValueError:
+        return False
+    return start <= date.today() <= end
+
+
 def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
     """
     :param full_metadata: mapping with unique id (mostly = catalog num) to full record (~18 fields)
@@ -169,6 +190,7 @@ def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
             'panditya_str': panditya_str,
             'panditya_url': panditya_url,
             'curator_overview': record.get('curator_overview', False),
+            'is_new': _is_new(record),
         })
     sorted_metadata_subset = sorted(metadata_subset, key=lambda x: custom_sort_key(x['title']))
     return sorted_metadata_subset

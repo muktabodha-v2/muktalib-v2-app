@@ -52,6 +52,22 @@
             <div id="description-content"></div>
         </div>
 
+        {% if new_items %}
+        <template id="whats-new-block">
+            <div class="whats-new-section">
+                <h3 class="whats-new-heading">What's New</h3>
+                <ul class="whats-new-list">
+                    {% for item in new_items %}
+                    <li>
+                        <a href="{{ url_for('view_text', scheme='IAST', catalog_number=item.catalog_number) }}" class="inline-link">{{ item.title }}</a>
+                        {% if item.author %} &ndash; {{ item.author }}{% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </template>
+        {% endif %}
+
         <hr>
 
         <div id="e-texts">
@@ -61,6 +77,7 @@
                 {% for file in file_data %}
                 <li class="file-item expandable" data-genre="{{ file.genre }}" data-traditions='{{ file.traditions | tojson }}'>
                     <div class="link-and-caret">
+                        {% if file.is_new %}<span class="new-badge">New</span>{% endif %}
                         <a href="{{ url_for('view_text', scheme='IAST', catalog_number=file.catalog_number) }}" class="main-link">
                             {{ file.title }} - {{ file.author }} - {{ file.catalog_number }}
                         </a>
@@ -614,14 +631,16 @@
             const descriptionString = typeof fullDescription === 'string' ? fullDescription : '';
             const isHtml = descriptionString && (/^\s*<[^>]+>/.test(descriptionString) || /&[a-z]+;/i.test(descriptionString));
 
+            const whatsNewTpl = document.getElementById('whats-new-block');
+            const whatsNewHtml = (!type && whatsNewTpl) ? whatsNewTpl.innerHTML : '';
             const libraryInfoLinks = type ? '' : `<br><p style="text-align: center"><strong>Digital Library and Collections Info</strong>: <a class="inline-link" href="https://muktabodha.org/digital-library/" target="_blank">muktabodha.org</a></p><p style="text-align: center"><strong>Website Info and Data Licenses</strong>: <a class="inline-link" href="/about">About Page</a></p><br>`;
 
             const bodyHtml = descriptionString
                 ? (isHtml ? descriptionString : `<p>${descriptionString}</p>`)
                 : `<p>No description available.</p>`;
-            const fullHtml = bodyHtml + libraryInfoLinks;
+            const fullHtml = bodyHtml + libraryInfoLinks + whatsNewHtml;
             const stripTags = s => s.replace(/<[^>]*>/g, '');
-            const expandable = (stripTags(descriptionString) + stripTags(libraryInfoLinks)).length > 350;
+            const expandable = (stripTags(descriptionString) + stripTags(libraryInfoLinks) + stripTags(whatsNewHtml)).length > 350;
 
             if (expandable) {
                 descriptionDiv.classList.add('expandable');

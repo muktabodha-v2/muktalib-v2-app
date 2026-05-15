@@ -244,6 +244,42 @@ ul li a:hover {
     background-color: rgba(249, 211, 110, 0.25);
 }
 
+.new-badge {
+    display: inline-block;
+    vertical-align: middle;
+    background-color: #05533e;
+    color: #f7f4ee;
+    font-family: "Cabin", sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 3px;
+    margin-right: 0.4rem;
+}
+
+.whats-new-section {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e0b568;
+}
+
+.whats-new-heading {
+    font-family: "Cormorant Upright", serif;
+    color: #05533e;
+    font-size: 1.1rem;
+    margin: 0 0 0.5rem 0;
+}
+
+.whats-new-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    font-family: "Noto Sans", sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.7;
+}
+
 /* ---- Paragraphs and body text ---- */
 .main p {
     color: #252b29;
