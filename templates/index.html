@@ -45,26 +45,80 @@
                     <button id="desc-pill-genre" class="desc-pill"></button>
                 </div>
                 <div class="description-header-line">
-                    <h2 id="description-header">Introduction</h2>
+                    <h2 id="description-header">Introduction and What's New</h2>
                     <span class="toggle-caret" id="description-caret" style="display: none;"></span>
                 </div>
             </div>
             <div id="description-content"></div>
         </div>
 
-        {% if new_items %}
-        <template id="whats-new-block">
+        {% if new_items_by_date or announcements %}
+        <div id="whats-new-content">
             <div class="whats-new-section">
-                <h3 class="whats-new-heading">What's New</h3>
+                {% if new_items_by_date %}
+                <h3 class="whats-new-heading">What's New - E-Texts</h3>
+                {% for group in new_items_by_date %}
+                <p class="whats-new-date">Added {{ group.date }}</p>
                 <ul class="whats-new-list">
-                    {% for item in new_items %}
-                    <li>
-                        <a href="{{ url_for('view_text', scheme='IAST', catalog_number=item.catalog_number) }}" class="main-link">{{ item.title }} - {{ item.author }} - {{ item.catalog_number }}</a>
+                    {% for file in group.texts %}
+                    <li class="file-item expandable" data-genre="{{ file.genre }}" data-traditions='{{ file.traditions | tojson }}'>
+                        <div class="link-and-caret">
+                            <a href="{{ url_for('view_text', scheme='IAST', catalog_number=file.catalog_number) }}" class="main-link">
+                                {{ file.title }} - {{ file.author }} - {{ file.catalog_number }}
+                            </a>
+                            {% if file.ksts_vols %}
+                            (KSTS)
+                            {% endif %}
+                            <span class="toggle-caret"></span>
+                        </div>
+                        <ul class="extra-links">
+                            <li class="dynamic-traditions"></li>
+                            <li class="dynamic-genre"></li>
+                            <li>
+                                View in:
+                                <a href="{{ url_for('view_text', scheme='DEV', catalog_number=file.catalog_number) }}">Devanāgarī</a>
+                                <a href="{{ url_for('view_text', scheme='HK', catalog_number=file.catalog_number) }}">Harvard-Kyoto</a>
+                                <a href="{{ url_for('view_text', scheme='VH', catalog_number=file.catalog_number) }}">Velthuis</a>
+                            </li>
+                            {% if file.ksts_vols %}
+                            <li>
+                                KSTS PDFs:
+                                {% for vol in file.ksts_vols %}
+                                <a href="{{ static_files_path }}/PDFs/KSTS/KSTS{{ '%03d'|format(vol) }}.pdf">
+                                    {{ vol }}
+                                </a>
+                                {% if not loop.last %}, {% endif %}
+                                {% endfor %}
+                            </li>
+                            {% endif %}
+                            {% if file.panditya_url %}
+                            <li>
+                                View Network on Pāṇḍitya:
+                                <a href="{{ file.panditya_url }}" target="_blank" class="icon-link">{{ file.panditya_str }}</a>
+                                <a href="https://panditya.info/seti/by_collection/Muktabodha%20KSTS/visualize" target="_blank" class="icon-link">Entire KSTS subcollection</a>
+                            </li>
+                            {% endif %}
+                            {% if file.curator_overview %}
+                            <li>
+                                Curator's Overview:
+                                <a href="{{ url_for('view_curator_overview', catalog_number=file.catalog_number) }}">View</a>
+                            </li>
+                            {% endif %}
+                        </ul>
                     </li>
                     {% endfor %}
                 </ul>
+                {% endfor %}
+                {% endif %}
+                {% if announcements %}
+                <h3 class="whats-new-heading">What's New - Projects and Initiatives</h3>
+                {% for heading, content in announcements.items() %}
+                <h4 class="whats-new-announcement-heading">{{ heading }}</h4>
+                <p class="whats-new-announcement-body">{{ content | safe }}</p>
+                {% endfor %}
+                {% endif %}
             </div>
-        </template>
+        </div>
         {% endif %}
 
         <hr>
@@ -76,7 +130,7 @@
                 {% for file in file_data %}
                 <li class="file-item expandable" data-genre="{{ file.genre }}" data-traditions='{{ file.traditions | tojson }}'>
                     <div class="link-and-caret">
-                        {% if file.is_new %}<span class="new-badge">New</span>{% endif %}
+                        {% if file.is_new %}<span class="new-badge" title="added: {{ file.added_date }}">New</span>{% endif %}
                         <a href="{{ url_for('view_text', scheme='IAST', catalog_number=file.catalog_number) }}" class="main-link">
                             {{ file.title }} - {{ file.author }} - {{ file.catalog_number }}
                         </a>
@@ -624,22 +678,20 @@
 
         function displayDescription(fullDescription, type, name) {
             descriptionContent.dataset.fullDescription = fullDescription;
-            descriptionHeader.textContent = type ? `${type} Description: ${name}` : 'Introduction';
+            descriptionHeader.textContent = type ? `${type} Description: ${name}` : 'Introduction and What\'s New';
 
             // Ensure fullDescription is a string for consistent handling, or null/undefined
             const descriptionString = typeof fullDescription === 'string' ? fullDescription : '';
             const isHtml = descriptionString && (/^\s*<[^>]+>/.test(descriptionString) || /&[a-z]+;/i.test(descriptionString));
 
-            const whatsNewTpl = document.getElementById('whats-new-block');
-            const whatsNewHtml = (!type && whatsNewTpl) ? whatsNewTpl.innerHTML : '';
             const libraryInfoLinks = type ? '' : `<br><p style="text-align: center"><strong>Digital Library and Collections Info</strong>: <a class="inline-link" href="https://muktabodha.org/digital-library/" target="_blank">muktabodha.org</a></p><p style="text-align: center"><strong>Website Info and Data Licenses</strong>: <a class="inline-link" href="/about">About Page</a></p><br>`;
 
             const bodyHtml = descriptionString
                 ? (isHtml ? descriptionString : `<p>${descriptionString}</p>`)
                 : `<p>No description available.</p>`;
-            const fullHtml = bodyHtml + libraryInfoLinks + whatsNewHtml;
+            const fullHtml = bodyHtml + libraryInfoLinks;
             const stripTags = s => s.replace(/<[^>]*>/g, '');
-            const expandable = (stripTags(descriptionString) + stripTags(libraryInfoLinks) + stripTags(whatsNewHtml)).length > 350;
+            const expandable = (stripTags(descriptionString) + stripTags(libraryInfoLinks)).length > 350;
 
             if (expandable) {
                 descriptionDiv.classList.add('expandable');
