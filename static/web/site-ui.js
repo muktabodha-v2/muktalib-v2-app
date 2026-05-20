@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
     // === Click delegation for expandable items ===
     document.body.addEventListener("click", function(event) {
-        // Clicking "Hide full description" collapses the description section
+        // Clicking "Hide" collapses the description section
         const hideLink = event.target.closest(".description-hide-link");
         if (hideLink) {
             event.preventDefault();
@@ -24,7 +24,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
         // Clicking on a partly-obscured collapsed description opens it
         const collapsedContent = event.target.closest("#description-content.description-collapsed");
-        if (collapsedContent) {
+        if (collapsedContent && !event.target.closest(".file-item .toggle-caret")) {
             if (window.expandableHooks.onCollapsedContentClick) {
                 window.expandableHooks.onCollapsedContentClick(collapsedContent);
             }

@@ -70,14 +70,22 @@ body {
     padding-left: 12px;
 }
 
-.ext-link-icon {
+a[target="_blank"]::after {
+    content: "";
+    display: inline-block;
     width: 0.65em;
     height: 0.65em;
-    margin-left: 0.3em;
+    margin-left: 0.2em;
     vertical-align: middle;
     position: relative;
-    top: -0.1em;
-    opacity: 0.7;
+    top: -0.05em;
+    background-color: currentColor;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 10 10' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 9 L9 1 M5 1 L9 1 L9 5' stroke='black' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 10 10' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 9 L9 1 M5 1 L9 1 L9 5' stroke='black' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
 }
 
 .sidenav a,
@@ -190,6 +198,10 @@ h2 {
     margin-bottom: 0.2rem;
 }
 
+h2 + ul {
+    margin-top: 0.75rem;
+}
+
 /* ---- Links ---- */
 ul {
     list-style: none;
@@ -230,6 +242,62 @@ ul li a:hover {
 .main-link:hover {
     color: #2F4F4F;
     background-color: rgba(249, 211, 110, 0.25);
+}
+
+.new-badge {
+    display: inline-block;
+    vertical-align: middle;
+    background-color: #05533e;
+    color: #f7f4ee;
+    font-family: "Cabin", sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 3px;
+    margin-right: 0.4rem;
+}
+
+.whats-new-section {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e0b568;
+}
+
+.whats-new-heading {
+    font-family: "Cormorant Upright", serif;
+    color: #05533e;
+    font-size: 1.75rem;
+    margin: 0 0 0.5rem 0;
+}
+
+.whats-new-date {
+    font-family: "Cabin", sans-serif;
+    font-size: 0.85rem;
+    color: #666;
+    margin: 0.75rem 0 0.25rem 1.25rem;
+}
+
+.whats-new-announcement-heading {
+    font-family: "Cormorant Upright", serif;
+    color: #05533e;
+    font-size: 1.4rem;
+    margin: 0.75rem 0 0.2rem 0;
+}
+
+.whats-new-announcement-body {
+    font-family: "Noto Sans", sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin: 0 0 0.5rem 1.25rem;
+}
+
+.whats-new-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    list-style: none;
+    overflow-x: auto;
 }
 
 /* ---- Paragraphs and body text ---- */
@@ -377,7 +445,7 @@ a.inline-link:hover,
     font-size: 17px;
     font-family: "Cabin", sans-serif;
     font-weight: 600;
-    margin-top: 0.4em;
+    margin-top: 1.5em;
     margin-bottom: 1em;
     letter-spacing: 0.03em;
 }
@@ -434,20 +502,23 @@ a.inline-link:hover,
 }
 
 /* ---- Extra links (expanded content) ---- */
-.extra-links {
+.extra-links-wrapper {
     max-height: 0;
-    overflow: hidden;
+    overflow-y: clip;
+    overflow-x: visible;
     transition: max-height 0.3s ease;
+}
+
+.file-item.open > .extra-links-wrapper,
+.file-item:has(.caret-details[open]) > .extra-links-wrapper {
+    max-height: 500px;
+    transition: max-height 0.4s ease;
+}
+
+.extra-links {
     padding-left: 1.5rem;
     list-style: none;
     margin: 0;
-}
-
-.file-item.open > .extra-links,
-.file-item:has(.caret-details[open]) > .extra-links {
-    max-height: 500px;
-    overflow: visible;
-    transition: max-height 0.4s ease;
 }
 
 .file-item.open > .item-body,
@@ -612,18 +683,6 @@ a.inline-link:hover,
     opacity: 1;
 }
 
-/* ---- Introduction header row (h2 + optional pill toggle) ---- */
-.introduction-header-row {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
-.introduction-header-row h2 {
-    margin-right: 0;
-    margin-bottom: 0;
-}
 
 /* ---- Description type pill toggle ---- */
 .desc-type-pills {

@@ -19,6 +19,7 @@ from utils import (
     combine, load_curator_overview,
     get_tradition_counts, load_priority_traditions, load_tradition_descriptions, load_library_description,
     load_genre_descriptions, get_genres, get_genre_counts,
+    load_announcements,
     process_and_export_metadata,
 )
 
@@ -32,10 +33,19 @@ PRIORITY_TRADITIONS = load_priority_traditions()
 TRADITION_DESCRIPTIONS = load_tradition_descriptions()
 GENRE_DESCRIPTIONS = load_genre_descriptions()
 LIBRARY_DESCRIPTION = load_library_description()
+ANNOUNCEMENTS = load_announcements()
 tradition_counts = get_tradition_counts(CUSTOM_METADATA)
 genre_counts = get_genre_counts(CUSTOM_METADATA)
 GENRES = get_genres(CUSTOM_METADATA)
 TOTAL_ITEMS = len(CUSTOM_METADATA)
+NEW_ITEMS = [item for item in CUSTOM_METADATA if item.get('is_new')]
+_new_by_date = {}
+for _item in NEW_ITEMS:
+    _new_by_date.setdefault(_item['added_date'], []).append(_item)
+NEW_ITEMS_BY_DATE = [
+    {'date': d, 'texts': _new_by_date[d]}
+    for d in sorted(_new_by_date, reverse=True)
+]
 TOP_TRADITIONS = [
     item for item in tradition_counts
     if item[1] >= 30 or item[0] in PRIORITY_TRADITIONS
@@ -454,6 +464,8 @@ def index(**kwargs):
         genres=GENRES,
         genre_counts=genre_counts,
         library_description=LIBRARY_DESCRIPTION.get("Muktabodha Digital Library", ""),
+        new_items_by_date=NEW_ITEMS_BY_DATE,
+        announcements=ANNOUNCEMENTS,
     )
 
 

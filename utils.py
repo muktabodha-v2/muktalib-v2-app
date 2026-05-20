@@ -3,7 +3,9 @@ import csv
 import json
 import logging
 import os
+import re
 import time
+from datetime import date
 from pathlib import Path
 from typing import Dict, List
 import unicodedata
@@ -144,6 +146,26 @@ def load_curator_overview(record) -> str:
     return body_match.group(1).strip() if body_match else html
 
 
+_TIMEFRAME_RE = re.compile(
+    r'(\d{4}-\d{2}-\d{2})\s*[-–—]\s*(\d{4}-\d{2}-\d{2})'
+)
+
+def _parse_new_timeframe(record: Dict):
+    """Return (added_date_str, is_current) or (None, False) if absent/invalid/expired."""
+    raw = record.get("What's New Timeframe", "")
+    if not raw:
+        return None, False
+    m = _TIMEFRAME_RE.search(raw)
+    if not m:
+        return None, False
+    try:
+        start = date.fromisoformat(m.group(1))
+        end = date.fromisoformat(m.group(2))
+    except ValueError:
+        return None, False
+    return m.group(1), start <= date.today() <= end
+
+
 def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
     """
     :param full_metadata: mapping with unique id (mostly = catalog num) to full record (~18 fields)
@@ -158,6 +180,7 @@ def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
         normalized_filename = unicodedata.normalize('NFD', filename)
         url_ready_filename = quote(normalized_filename)
         panditya_str, panditya_url = get_panditya_str_and_url(record)
+        added_date, is_new = _parse_new_timeframe(record)
         metadata_subset.append({
             'filename': url_ready_filename,
             'title': title,
@@ -169,6 +192,8 @@ def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
             'panditya_str': panditya_str,
             'panditya_url': panditya_url,
             'curator_overview': record.get('curator_overview', False),
+            'is_new': is_new,
+            'added_date': added_date,
         })
     sorted_metadata_subset = sorted(metadata_subset, key=lambda x: custom_sort_key(x['title']))
     return sorted_metadata_subset
@@ -327,6 +352,13 @@ def get_genre_counts(custom_metadata):
 
 
 def load_library_description(file_path="static/data/text_data/descriptions/library_description.json"):
+    if not os.path.exists(file_path):
+        return {}
+    with open(file_path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def load_announcements(file_path="static/data/text_data/descriptions/announcements.json"):
     if not os.path.exists(file_path):
         return {}
     with open(file_path, "r", encoding="utf-8") as f:
