@@ -416,6 +416,10 @@ a.inline-link:hover,
     background-color: transparent;
 }
 
+.library-info-p {
+    text-align: center;
+}
+
 .description-header-row {
     display: flex;
     flex-direction: column;
@@ -425,6 +429,8 @@ a.inline-link:hover,
 .description-header-line {
     display: flex;
     align-items: center;
+    justify-content: center;
+    width: 100%;
     cursor: pointer;
 }
 

@@ -694,7 +694,7 @@
 
             const whatsNewTpl = document.getElementById('whats-new-block');
             const whatsNewHtml = (!type && whatsNewTpl) ? whatsNewTpl.content.firstElementChild.outerHTML : '';
-            const libraryInfoLinks = type ? '' : `<br><p style="text-align: center"><strong>Digital Library and Collections Info</strong>: <a class="inline-link" href="https://muktabodha.org/digital-library/" target="_blank">muktabodha.org</a></p><p style="text-align: center"><strong>Website Info and Data Licenses</strong>: <a class="inline-link" href="/about">About Page</a></p><br>`;
+            const libraryInfoLinks = type ? '' : `<br><p class="library-info-p"><strong>Collections Info</strong>: <a class="inline-link" href="https://muktabodha.org/digital-library/" target="_blank">muktabodha.org/digital-library</a></p><p class="library-info-p"><strong>Website and Licenses</strong>: <a class="inline-link" href="/about">About Page</a></p><br>`;
 
             const bodyHtml = descriptionString
                 ? (isHtml ? descriptionString : `<p>${descriptionString}</p>`)
