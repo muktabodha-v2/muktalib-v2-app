@@ -44,7 +44,7 @@
                     <button id="desc-pill-tradition" class="desc-pill active"></button>
                     <button id="desc-pill-genre" class="desc-pill"></button>
                 </div>
-                <div class="description-header-line">
+                <div class="description-header-line centered">
                     <h2 id="description-header">Introduction and What's New</h2>
                     <span class="toggle-caret" id="description-caret" style="display: none;"></span>
                 </div>
@@ -687,6 +687,7 @@
         function displayDescription(fullDescription, type, name) {
             descriptionContent.dataset.fullDescription = fullDescription;
             descriptionHeader.textContent = type ? `${type} Description: ${name}` : 'Introduction and What\'s New';
+            descriptionHeader.closest('.description-header-line').classList.toggle('centered', !type);
 
             // Ensure fullDescription is a string for consistent handling, or null/undefined
             const descriptionString = typeof fullDescription === 'string' ? fullDescription : '';
@@ -694,7 +695,7 @@
 
             const whatsNewTpl = document.getElementById('whats-new-block');
             const whatsNewHtml = (!type && whatsNewTpl) ? whatsNewTpl.content.firstElementChild.outerHTML : '';
-            const libraryInfoLinks = type ? '' : `<br><p style="text-align: center"><strong>Digital Library and Collections Info</strong>: <a class="inline-link" href="https://muktabodha.org/digital-library/" target="_blank">muktabodha.org</a></p><p style="text-align: center"><strong>Website Info and Data Licenses</strong>: <a class="inline-link" href="/about">About Page</a></p><br>`;
+            const libraryInfoLinks = type ? '' : `<br><p class="library-info-p"><strong>Collections Info</strong>: <a class="inline-link" href="https://muktabodha.org/digital-library/" target="_blank">muktabodha.org/digital-library</a></p><p class="library-info-p"><strong>Website and Licenses</strong>: <a class="inline-link" href="/about">About Page</a></p><br>`;
 
             const bodyHtml = descriptionString
                 ? (isHtml ? descriptionString : `<p>${descriptionString}</p>`)
