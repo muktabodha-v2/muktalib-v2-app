@@ -429,9 +429,12 @@ a.inline-link:hover,
 .description-header-line {
     display: flex;
     align-items: center;
+    cursor: pointer;
+}
+
+.description-header-line.centered {
     justify-content: center;
     width: 100%;
-    cursor: pointer;
 }
 
 .description-header-line h2 {
