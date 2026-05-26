@@ -109,7 +109,7 @@ def get_author(record):
     elif 'Commentator' in record:
         return record['Commentator']
     else:
-        return "anonymous"
+        return "Unknown"
 
 
 def get_panditya_str_and_url(record):
@@ -252,7 +252,13 @@ def combine(record, scheme, for_download=False, download_url=None):
     combined_str = f"{metadata_str}\n\n\n{content_str}"
 
     if download_url:
-        title = record.get('uniform_title', record.get('catalog_number', ''))
+        title = record.get('Uniform title', record.get('catalog_number', ''))
+        author = get_author(record)
+        cat_num = record.get('Catalog number', '')
+        if author != 'Unknown':
+            title = f"{title} by {author} ({cat_num})"
+        else:
+            title = f"{title} ({cat_num})"
         combined_str = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
