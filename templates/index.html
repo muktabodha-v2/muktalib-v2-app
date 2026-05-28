@@ -64,7 +64,7 @@
                     <li class="file-item expandable" data-genre="{{ file.genre }}" data-traditions='{{ file.traditions | tojson }}'>
                         <div class="link-and-caret">
                             <a href="{{ url_for('view_text', scheme='IAST', catalog_number=file.catalog_number) }}" class="main-link">
-                                {{ file.title }} - {{ file.author }} - {{ file.catalog_number }}
+                                {{ file.title }}{% if file.author != 'Unknown' %} - {{ file.author }}{% endif %} - {{ file.catalog_number }}
                             </a>
                             {% if file.ksts_vols %}
                             (KSTS)
@@ -134,7 +134,7 @@
                     <div class="link-and-caret">
                         {% if file.is_new %}<span class="new-badge" title="added: {{ file.added_date }}">New</span>{% endif %}
                         <a href="{{ url_for('view_text', scheme='IAST', catalog_number=file.catalog_number) }}" class="main-link">
-                            {{ file.title }} - {{ file.author }} - {{ file.catalog_number }}
+                            {{ file.title }}{% if file.author != 'Unknown' %} - {{ file.author }}{% endif %} - {{ file.catalog_number }}
                         </a>
                         {% if file.ksts_vols %}
                         (KSTS)
