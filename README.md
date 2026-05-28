@@ -33,7 +33,7 @@ The v2 site starts with the scraped data of the v1 site and a copy of the [GRETI
 - `Dockerfile`: Production Docker image (port 5050, 4 workers).
 - `Dockerfile.stg`: Staging image (port 5051, 1 worker) — full app, used for pre-release review.
 - `Dockerfile.dev`: Dev image (port 5052, 1 worker) — full app, for local development builds pushed to Docker Hub.
-- `Dockerfile.redirect`: Redirect-only image (port 5053) — runs `flask_redirect.py`, displays a "staging is offline" message and auto-redirects to prod after 10 s. Deploy this when staging is shut down so non-technical team members land on an informative page instead of an error.
+- `Dockerfile.redirect`: Redirect-only image (port 5051) — runs `flask_redirect.py`, displays a "staging is offline" message and auto-redirects to prod after 10 s. Deploy this when staging is shut down so non-technical team members land on an informative page instead of an error.
 - `flask_redirect.py`: Minimal Flask app used by `Dockerfile.redirect`. Catches all routes and renders `templates/redirect.html`. The prod URL is configured via the `PROD_URL` env var (default: `https://library.muktabodha.org`).
 
 ### Build & push (via `build_and_push_mb` in shared scripts)
