@@ -9,7 +9,6 @@ RUN groupadd appgroup && \
 COPY --chown=sanskrit:appgroup templates /app/templates
 COPY --chown=sanskrit:appgroup static /app/static
 COPY --chown=sanskrit:appgroup ./*.py /app/
-COPY --chown=sanskrit:appgroup ./*.txt /app/
 COPY --chown=sanskrit:appgroup ./VERSION /app/
 USER sanskrit
 ENV PORT=5050
