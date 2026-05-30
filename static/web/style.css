@@ -279,20 +279,6 @@ ul li a:hover {
     margin: 0.75rem 0 0.25rem 1.25rem;
 }
 
-.whats-new-announcement-heading {
-    font-family: "Cormorant Upright", serif;
-    color: #05533e;
-    font-size: 1.4rem;
-    margin: 0.75rem 0 0.2rem 0;
-}
-
-.whats-new-announcement-body {
-    font-family: "Noto Sans", sans-serif;
-    font-size: 0.95rem;
-    line-height: 1.6;
-    margin: 0 0 0.5rem 1.25rem;
-}
-
 .whats-new-list {
     margin: 0;
     padding-left: 1.25rem;
