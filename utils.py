@@ -364,12 +364,6 @@ def load_library_description(file_path="static/data/text_data/descriptions/libra
         return json.load(f)
 
 
-def load_announcements(file_path="static/data/text_data/descriptions/announcements.json"):
-    if not os.path.exists(file_path):
-        return {}
-    with open(file_path, "r", encoding="utf-8") as f:
-        return json.load(f)
-
 
 METADATA_FIELDS_TO_INCLUDE = [
     'Catalog number',

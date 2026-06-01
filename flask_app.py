@@ -19,7 +19,6 @@ from utils import (
     combine, load_curator_overview,
     get_tradition_counts, load_priority_traditions, load_tradition_descriptions, load_library_description,
     load_genre_descriptions, get_genres, get_genre_counts,
-    load_announcements,
     process_and_export_metadata,
 )
 
@@ -33,7 +32,6 @@ PRIORITY_TRADITIONS = load_priority_traditions()
 TRADITION_DESCRIPTIONS = load_tradition_descriptions()
 GENRE_DESCRIPTIONS = load_genre_descriptions()
 LIBRARY_DESCRIPTION = load_library_description()
-ANNOUNCEMENTS = load_announcements()
 tradition_counts = get_tradition_counts(CUSTOM_METADATA)
 genre_counts = get_genre_counts(CUSTOM_METADATA)
 GENRES = get_genres(CUSTOM_METADATA)
@@ -465,7 +463,6 @@ def index(**kwargs):
         genre_counts=genre_counts,
         library_description=LIBRARY_DESCRIPTION.get("Muktabodha Digital Library", ""),
         new_items_by_date=NEW_ITEMS_BY_DATE,
-        announcements=ANNOUNCEMENTS,
     )
 
 

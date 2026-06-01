@@ -52,7 +52,7 @@
             <div id="description-content"></div>
         </div>
 
-        {% if new_items_by_date or announcements %}
+        {% if new_items_by_date %}
         <template id="whats-new-block">
             <div class="whats-new-section">
                 {% if new_items_by_date %}
@@ -110,13 +110,6 @@
                     </li>
                     {% endfor %}
                 </ul>
-                {% endfor %}
-                {% endif %}
-                {% if announcements %}
-                <h3 class="whats-new-heading">What's New - Projects and Initiatives</h3>
-                {% for heading, content in announcements.items() %}
-                <h4 class="whats-new-announcement-heading">{{ heading }}</h4>
-                <p class="whats-new-announcement-body">{{ content | safe }}</p>
                 {% endfor %}
                 {% endif %}
             </div>
