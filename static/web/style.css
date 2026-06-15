@@ -588,129 +588,114 @@ a.inline-link:hover,
 }
 
 /* ---- Active filter highlight ---- */
-.filter-active {
-    border-top: 3px solid #05533e;
-    background-color: rgba(249, 211, 110, 0.15);
-    font-weight: bold;
-}
-
-/* ---- Pinned filter slot (visible when section is collapsed) ---- */
-.pinned-filter-slot {
-    padding-left: 1.5rem;
-    max-height: 100px;
+/* ---- Filter builder (sidebar) ---- */
+.sidenav-filter-body {
+    max-height: 0;
     overflow: hidden;
-    transition: max-height 0.01s ease 0.3s; /* tiny duration, 0.3s delay = wait for collapse */
+    transition: max-height 0.4s ease;
 }
 
-.sidenav-item.open > .pinned-filter-slot {
-    max-height: 0 !important;
-    transition: max-height 0.01s ease; /* no delay when hiding (section opening) */
+.sidenav-item.open > .sidenav-filter-body {
+    max-height: 2000px;
+    overflow: visible;
+    transition: max-height 0.4s ease;
 }
 
-.pinned-filter-slot a {
-    display: block;
-    padding: 5px 20px;
-    color: #4B0082;
-    text-decoration: none;
-    border-top: 3px solid #05533e;
-    background-color: rgba(249, 211, 110, 0.15);
-    font-weight: bold;
-    font-size: 17px;
-    font-family: "Cabin", sans-serif;
+#filter-builder-wrap {
+    padding: 6px 10px 8px;
 }
 
-.pinned-filter-slot a:hover {
-    color: #2F4F4F;
-    background-color: rgba(249, 211, 110, 0.25);
-}
-
-/* ---- Cross-filter popup ---- */
-.cross-filter-popup {
-    position: fixed;
-    background: #f7f4ee;
-    border: 1px solid #05533e;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-    z-index: 1000;
+.filter-row {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 10px;
-    border-radius: 4px;
-    white-space: nowrap;
-    font-size: 0.9em;
-    font-family: "Cabin", sans-serif;
+    gap: 4px;
+    margin-bottom: 5px;
 }
 
-.cross-filter-popup span {
-    color: #252b29;
-}
-
-.cross-filter-popup button {
-    background-color: #05533e;
-    color: #fff;
-    border: none;
-    padding: 4px 12px;
+.filter-type-select {
+    flex: 0 0 auto;
+    padding: 3px 4px;
+    border: 1px solid #c5b97a;
     border-radius: 3px;
-    cursor: pointer;
-    font-size: 0.9em;
-}
-
-.cross-filter-popup button:hover {
-    background-color: #087a5a;
-}
-
-/* ---- Cross-filter tooltip ---- */
-.cross-filter-tooltip {
-    position: fixed;
-    background: #333;
-    color: #fff;
-    padding: 4px 8px;
-    border-radius: 3px;
-    font-size: 0.8em;
-    white-space: nowrap;
-    pointer-events: none;
-    z-index: 1001;
-    opacity: 0;
-    transition: opacity 0.15s ease;
-}
-
-.cross-filter-tooltip.visible {
-    opacity: 1;
-}
-
-
-/* ---- Description type pill toggle ---- */
-.desc-type-pills {
-    display: inline-flex;
-    border: 1px solid #05533e;
-    border-radius: 4px;
-    overflow: hidden;
-    margin-top: 0.6em;
-    margin-bottom: 0;
-}
-
-.desc-pill {
-    padding: 8px 18px;
-    border: none;
     background: #fff;
-    color: #05533e;
-    font-size: 1em;
+    color: #252b29;
     font-family: "Cabin", sans-serif;
+    font-size: 0.8em;
+    font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.15s, color 0.15s;
 }
 
-.desc-pill + .desc-pill {
-    border-left: 1px solid #05533e;
+.filter-value-input {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 3px 6px;
+    border: 1px solid #c5b97a;
+    border-radius: 3px;
+    background: #fff;
+    color: #252b29;
+    font-family: "Noto Sans", sans-serif;
+    font-size: 0.85em;
+    outline: none;
 }
 
-.desc-pill.active {
-    background-color: #05533e;
-    color: #fff;
+.filter-value-input:focus {
+    border-color: #05533e;
 }
 
-.desc-pill:hover:not(.active) {
-    background-color: rgba(249, 211, 110, 0.25);
+.filter-remove-btn {
+    flex: 0 0 auto;
+    padding: 2px 6px;
+    border: none;
+    background: none;
+    color: #999;
+    font-size: 1.1em;
+    cursor: pointer;
+    line-height: 1;
+    border-radius: 3px;
+}
+
+.filter-remove-btn:hover {
+    color: #c0392b;
+    background: rgba(192, 57, 43, 0.08);
+}
+
+#filter-add-row {
+    margin-top: 4px;
+}
+
+#filter-add-btn {
+    padding: 3px 10px;
+    border: 1px solid #c5b97a;
+    border-radius: 3px;
+    background: #f7f4ee;
+    color: #4B0082;
+    font-family: "Cabin", sans-serif;
+    font-size: 0.82em;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#filter-add-btn:hover:not(:disabled) {
+    background: rgba(249, 211, 110, 0.35);
+}
+
+#filter-add-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+/* ---- Multi-description blocks ---- */
+.multi-desc-block + .multi-desc-block {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e0b568;
+}
+
+.multi-desc-heading {
+    font-family: "Cormorant Upright", serif;
+    color: #05533e;
+    font-size: 1.3rem;
+    margin: 0 0 0.4rem;
 }
 
 /* ---- Search / sort bar ---- */
@@ -1077,23 +1062,6 @@ a.inline-link:hover,
         pointer-events: auto;
     }
 
-    .cross-filter-tooltip:not(.cross-filter-hint) {
-        display: none;
-    }
-
-    .cross-filter-hint {
-        white-space: normal;
-        max-width: 260px;
-    }
-
-    .cross-filter-popup {
-        white-space: normal;
-        max-width: 90vw;
-    }
-
-    .pinned-filter-slot a {
-        text-align: center;
-    }
 }
 
 /* ---- Welcome / turnstile overlay ---- */

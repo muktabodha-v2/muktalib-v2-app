@@ -4,41 +4,14 @@
     {% if top_traditions is not none %}
     <div class="etext-nav-group">
     <a href="#e-texts">E-Texts</a>
-    <div class="sidenav-item expandable no-bottom-margin">
-        <a href="#" class="main-link toggle-caret" data-section="tradition">Filter by Tradition</a>
-        <ul class="extra-links">
-            <li><a href="#" id="show-all-traditions" data-count="{{ total_items }}">(Remove Filter, All {{ total_items }})</a></li>
-            {% for tradition, count in top_traditions %}
-            <li>
-                <a href="#" class="tradition-link" data-tradition="{{ tradition }}" data-count="{{ count }}">{{ tradition }} ({{ count }})</a>
-            </li>
-            {% endfor %}
-            {% if more_traditions %}
-            <li class="sidenav-item expandable no-bottom-margin" id="more-traditions-li">
-                <a href="#" class="main-link toggle-caret" id="more-traditions-link">Show More Traditions...</a>
-                <ul class="extra-links no-indent">
-                    {% for tradition, count in more_traditions %}
-                    <li>
-                        <a href="#" class="tradition-link" data-tradition="{{ tradition }}" data-count="{{ count }}">{{ tradition }} ({{ count }})</a>
-                    </li>
-                    {% endfor %}
-                </ul>
-            </li>
-            {% endif %}
-        </ul>
-        <div class="pinned-filter-slot" data-filter-type="tradition" style="display: none;"></div>
-    </div>
-    <div class="sidenav-item expandable no-bottom-margin">
-        <a href="#" class="main-link toggle-caret" data-section="genre">Filter by Genre</a>
-        <ul class="extra-links">
-            <li><a href="#" id="show-all-genres" data-count="{{ total_items }}">(Remove Filter, All {{ total_items }})</a></li>
-            {% for genre, count in genre_counts %}
-            <li>
-                <a href="#" class="genre-link" data-genre="{{ genre }}" data-count="{{ count }}">{{ genre }} ({{ count }})</a>
-            </li>
-            {% endfor %}
-        </ul>
-        <div class="pinned-filter-slot" data-filter-type="genre" style="display: none;"></div>
+    <div class="sidenav-item expandable no-bottom-margin" id="filter-section">
+        <a href="#" class="main-link toggle-caret">Filter</a>
+        <div class="sidenav-filter-body" id="filter-builder-wrap">
+            <div id="filter-rows"></div>
+            <div id="filter-add-row">
+                <button id="filter-add-btn" title="Add filter">+ Add filter</button>
+            </div>
+        </div>
     </div>
     {% if etext_links %}
     {% for link in etext_links %}
@@ -51,10 +24,4 @@
     <a href="{{ link.url }}"{% if link.url.startswith('http') %} target="_blank"{% endif %}>{{ link.text }}</a>
     {% endfor %}
 </div>
-{% if top_traditions is not none %}
-<div id="cross-filter-popup" class="cross-filter-popup" style="display: none;">
-    <span id="cross-filter-popup-text"></span>
-    <button id="cross-filter-popup-btn">Apply</button>
-</div>
-{% endif %}
 {% endmacro %}
