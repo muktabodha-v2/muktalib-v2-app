@@ -326,7 +326,7 @@
         // ---- Build filter value index from DOM ----
         const filterIndex = { tradition: {}, genre: {}, author: {} };
         fileItems.forEach(item => {
-            const traditions = JSON.parse(item.dataset.traditions || '[]');
+            const traditions = JSON.parse(item.dataset.traditions || '[]') || [];
             traditions.forEach(t => { filterIndex.tradition[t] = (filterIndex.tradition[t] || 0) + 1; });
             const genre = item.dataset.genre;
             if (genre && genre !== 'None') filterIndex.genre[genre] = (filterIndex.genre[genre] || 0) + 1;
@@ -378,7 +378,8 @@
             const rect = input.getBoundingClientRect();
             acDropdown.style.left = rect.left + 'px';
             acDropdown.style.top = (rect.bottom + 2) + 'px';
-            acDropdown.style.width = rect.width + 'px';
+            const maxW = Math.round(Math.min(window.innerWidth * 0.5, window.innerWidth - rect.left - 12));
+            acDropdown.style.width = Math.max(rect.width, Math.min(rect.width * 2.5, maxW)) + 'px';
             acDropdown.style.display = 'block';
         }
 
@@ -478,9 +479,8 @@
 
         filterAddBtn.addEventListener('click', function() {
             addFilterRow();
-            if (!filterSection.classList.contains('open')) filterSection.classList.add('open');
             const inputs = filterRows.querySelectorAll('.filter-value-input');
-            if (inputs.length) inputs[inputs.length - 1].focus();
+            if (inputs.length) setTimeout(() => inputs[inputs.length - 1].focus(), 0);
         });
 
         window.expandableHooks.onCollapsedContentClick = function(collapsedContent) {
@@ -498,7 +498,7 @@
             }
             if (expandable.classList.contains("open") && expandable.classList.contains("file-item")) {
                 const extraLinksUl = expandable.querySelector('.extra-links');
-                const itemTraditions = JSON.parse(expandable.dataset.traditions || '[]');
+                const itemTraditions = JSON.parse(expandable.dataset.traditions || '[]') || [];
                 const itemGenre = expandable.dataset.genre;
                 const dynamicTraditionsLi = extraLinksUl.querySelector('.dynamic-traditions');
                 const dynamicGenreLi = extraLinksUl.querySelector('.dynamic-genre');
@@ -528,7 +528,7 @@
                 const dynamicTraditionsLi = extraLinksUl.querySelector('.dynamic-traditions');
                 const dynamicGenreLi = extraLinksUl.querySelector('.dynamic-genre');
                 if (!dynamicTraditionsLi || !dynamicGenreLi) return;
-                const itemTraditions = JSON.parse(expandable.dataset.traditions || '[]');
+                const itemTraditions = JSON.parse(expandable.dataset.traditions || '[]') || [];
                 const itemGenre = expandable.dataset.genre;
                 const activeTraditions = activeFilters.filter(f => f.type === 'tradition').map(f => f.value);
                 const filteredTrad = activeTraditions.length
@@ -710,7 +710,7 @@
             applySearchFilter();
             let visibleCount = 0;
             fileItems.forEach(item => {
-                const traditions = JSON.parse(item.dataset.traditions || '[]');
+                const traditions = JSON.parse(item.dataset.traditions || '[]') || [];
                 const genre = item.dataset.genre;
                 const author = item.dataset.author || '';
                 const searchMatch = !item.dataset.searchHidden;

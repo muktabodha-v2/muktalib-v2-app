@@ -590,15 +590,7 @@ a.inline-link:hover,
 /* ---- Active filter highlight ---- */
 /* ---- Filter builder (sidebar) ---- */
 .sidenav-filter-body {
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.4s ease;
-}
-
-.sidenav-item.open > .sidenav-filter-body {
-    max-height: 2000px;
     overflow: visible;
-    transition: max-height 0.4s ease;
 }
 
 #filter-builder-wrap {
@@ -663,6 +655,27 @@ a.inline-link:hover,
     margin-top: 4px;
 }
 
+#filter-add-btn {
+    padding: 3px 10px;
+    border: 1px solid #c5b97a;
+    border-radius: 3px;
+    background: #f7f4ee;
+    color: #4B0082;
+    font-family: "Cabin", sans-serif;
+    font-size: 0.82em;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#filter-add-btn:hover:not(:disabled) {
+    background: rgba(249, 211, 110, 0.35);
+}
+
+#filter-add-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
 #filter-ac-dropdown {
     display: none;
     position: fixed;
@@ -695,27 +708,6 @@ a.inline-link:hover,
     color: #999;
     margin-left: 8px;
     flex-shrink: 0;
-}
-
-#filter-add-btn {
-    padding: 3px 10px;
-    border: 1px solid #c5b97a;
-    border-radius: 3px;
-    background: #f7f4ee;
-    color: #4B0082;
-    font-family: "Cabin", sans-serif;
-    font-size: 0.82em;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-#filter-add-btn:hover:not(:disabled) {
-    background: rgba(249, 211, 110, 0.35);
-}
-
-#filter-add-btn:disabled {
-    opacity: 0.45;
-    cursor: default;
 }
 
 /* ---- Multi-description blocks ---- */
