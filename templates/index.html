@@ -131,9 +131,18 @@
         <div id="e-texts">
             <h2>E-Texts</h2>
             <p id="e-texts-info-text">Click arrows beside items for more info.</p>
+            <div id="search-sort-bar">
+                <input type="search" id="search-input" placeholder="Filter by title, author, or catalog #" autocomplete="off" spellcheck="false">
+                <div id="sort-buttons" aria-label="Sort by">
+                    <span class="sort-label">Sort:</span>
+                    <button class="sort-btn" data-sort="title">Title</button>
+                    <button class="sort-btn" data-sort="author">Author</button>
+                    <button class="sort-btn" data-sort="catalog">Catalog #</button>
+                </div>
+            </div>
             <ul>
                 {% for file in file_data %}
-                <li class="file-item expandable" data-genre="{{ file.genre }}" data-traditions='{{ file.traditions | tojson }}'>
+                <li class="file-item expandable" data-genre="{{ file.genre }}" data-traditions='{{ file.traditions | tojson }}' data-title="{{ file.title }}" data-author="{{ file.author }}" data-catalog="{{ file.catalog_number }}">
                     <div class="link-and-caret">
                         {% if file.is_new %}<span class="new-badge" title="added: {{ file.added_date }}">New</span>{% endif %}
                         <a href="{{ url_for('view_text', scheme='IAST', catalog_number=file.catalog_number) }}" class="main-link">
@@ -629,50 +638,7 @@
         }
 
         function applyFilters() {
-            let visibleCount = 0;
-            fileItems.forEach(item => {
-                const traditions = JSON.parse(item.dataset.traditions || '[]');
-                const genre = item.dataset.genre;
-
-                const traditionMatch = currentTradition === 'All' || (traditions && traditions.includes(currentTradition));
-                const genreMatch = currentGenre === 'All' || genre === currentGenre;
-
-                if (traditionMatch && genreMatch) {
-                    item.style.display = 'list-item';
-                    visibleCount++;
-                } else {
-                    item.style.display = 'none';
-                }
-            });
-
-            const infoTextElement = document.getElementById('e-texts-info-text');
-            if (infoTextElement) {
-                if (visibleCount === 0) {
-                    infoTextElement.textContent = "No items match the selected filters.";
-                } else {
-                    infoTextElement.textContent = "Click arrows beside items for more info.";
-                }
-            }
-
-            let headerText;
-            if (currentTradition !== 'All' && currentGenre !== 'All') {
-                const tradLink = document.querySelector(`.tradition-link[data-tradition="${CSS.escape(currentTradition)}"]`);
-                const genreLink = document.querySelector(`.genre-link[data-genre="${CSS.escape(currentGenre)}"]`);
-                const tradCount = tradLink ? tradLink.dataset.count : '?';
-                const genreCount = genreLink ? genreLink.dataset.count : '?';
-                headerText = `E-Texts: ${currentTradition} (${tradCount}) \u00D7 ${currentGenre} (${genreCount}) \u21D2 ${visibleCount} items`;
-            } else if (currentTradition !== 'All') {
-                headerText = `E-Texts: ${currentTradition} (${visibleCount} items)`;
-            } else if (currentGenre !== 'All') {
-                headerText = `E-Texts: ${currentGenre} (${visibleCount} items)`;
-            } else {
-                headerText = `E-Texts: All (${totalItems} items)`;
-            }
-            eTextsHeader.textContent = headerText;
-
-            updateExpandedViews();
-            highlightActiveFilters();
-            managePinnedFilters();
+            applyFiltersAndSearch();
         }
 
         function updateExpandedViews() {
@@ -932,6 +898,112 @@
             applyFilters();
             updateIntroduction();
         });
+
+        // ---- Search and sort ----
+        const searchInput = document.getElementById('search-input');
+        const sortButtons = document.querySelectorAll('.sort-btn');
+        const eTextsList = document.querySelector('#e-texts > ul');
+        let currentSort = null;
+        let currentSortDir = 'asc';
+        let currentSearch = '';
+
+        function normalizeSearch(s) {
+            return s.toLowerCase().trim();
+        }
+
+        function applySearchFilter() {
+            const q = normalizeSearch(currentSearch);
+            fileItems.forEach(item => {
+                if (!q) {
+                    item.removeAttribute('data-search-hidden');
+                    return;
+                }
+                const title = (item.dataset.title || '').toLowerCase();
+                const author = (item.dataset.author || '').toLowerCase();
+                const catalog = (item.dataset.catalog || '').toLowerCase();
+                if (title.includes(q) || author.includes(q) || catalog.includes(q)) {
+                    item.removeAttribute('data-search-hidden');
+                } else {
+                    item.dataset.searchHidden = '1';
+                }
+            });
+        }
+
+        function applySortOrder() {
+            if (!currentSort) return;
+            const items = Array.from(fileItems);
+            items.sort((a, b) => {
+                const av = (a.dataset[currentSort] || '').toLowerCase();
+                const bv = (b.dataset[currentSort] || '').toLowerCase();
+                const cmp = av.localeCompare(bv, undefined, { sensitivity: 'base' });
+                return currentSortDir === 'asc' ? cmp : -cmp;
+            });
+            items.forEach(item => eTextsList.appendChild(item));
+        }
+
+        function applyFiltersAndSearch() {
+            applySearchFilter();
+            let visibleCount = 0;
+            fileItems.forEach(item => {
+                const traditions = JSON.parse(item.dataset.traditions || '[]');
+                const genre = item.dataset.genre;
+                const traditionMatch = currentTradition === 'All' || (traditions && traditions.includes(currentTradition));
+                const genreMatch = currentGenre === 'All' || genre === currentGenre;
+                const searchMatch = !item.dataset.searchHidden;
+                if (traditionMatch && genreMatch && searchMatch) {
+                    item.style.display = 'list-item';
+                    visibleCount++;
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            const infoTextElement = document.getElementById('e-texts-info-text');
+            if (infoTextElement) {
+                infoTextElement.textContent = visibleCount === 0 ? "No items match." : "Click arrows beside items for more info.";
+            }
+
+            let headerText;
+            const searchSuffix = currentSearch ? ` matching “${currentSearch}”` : '';
+            if (currentTradition !== 'All' && currentGenre !== 'All') {
+                headerText = `E-Texts: ${currentTradition} × ${currentGenre} ⇒ ${visibleCount} items${searchSuffix}`;
+            } else if (currentTradition !== 'All') {
+                headerText = `E-Texts: ${currentTradition} (${visibleCount} items)${searchSuffix}`;
+            } else if (currentGenre !== 'All') {
+                headerText = `E-Texts: ${currentGenre} (${visibleCount} items)${searchSuffix}`;
+            } else if (currentSearch) {
+                headerText = `E-Texts: ${visibleCount} items${searchSuffix}`;
+            } else {
+                headerText = `E-Texts: All (${totalItems} items)`;
+            }
+            eTextsHeader.textContent = headerText;
+
+            updateExpandedViews();
+            highlightActiveFilters();
+            managePinnedFilters();
+        }
+
+        searchInput.addEventListener('input', function() {
+            currentSearch = this.value;
+            applyFiltersAndSearch();
+        });
+
+        sortButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const key = this.dataset.sort;
+                if (currentSort === key) {
+                    currentSortDir = currentSortDir === 'asc' ? 'desc' : 'asc';
+                } else {
+                    currentSort = key;
+                    currentSortDir = 'asc';
+                }
+                sortButtons.forEach(b => b.classList.remove('active-asc', 'active-desc'));
+                this.classList.add(currentSortDir === 'asc' ? 'active-asc' : 'active-desc');
+                applySortOrder();
+            });
+        });
+
+        // ---- End search and sort ----
 
         // Dismiss cross-filter popup and hint tooltip on outside interaction or scroll
         function handleOutsideDismiss(e) {
