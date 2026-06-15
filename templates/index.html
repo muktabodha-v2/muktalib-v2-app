@@ -132,19 +132,18 @@
             <h2>E-Texts</h2>
             <div id="search-sort-bar">
                 <input type="search" id="search-input" placeholder="Filter by title, author, or catalog #" autocomplete="off" spellcheck="false">
-                <label id="strict-label"><input type="checkbox" id="strict-search"> Strict</label>
-                <div id="sort-buttons" aria-label="Sort by">
-                    <span class="sort-label">Sort:</span>
-                    <button class="sort-btn" data-sort="title">Title</button>
-                    <button class="sort-btn" data-sort="author">Author</button>
-                    <button class="sort-btn" data-sort="catalog">Catalog #</button>
-                    <select id="scheme-select" aria-label="Display scheme">
-                        <option value="IAST">IAST</option>
-                        <option value="DEV">Devanāgarī</option>
-                        <option value="HK">HK</option>
-                        <option value="VH">VH</option>
-                    </select>
-                </div>
+                <label id="strict-label"><input type="checkbox" id="strict-search"> Exact</label>
+                <span class="bar-divider"></span>
+                <button class="sort-btn" data-sort="title" style="margin-left:6px">Title</button>
+                <button class="sort-btn" data-sort="author">Author</button>
+                <button class="sort-btn" data-sort="catalog" style="margin-right:6px">Catalog #</button>
+                <span class="bar-divider"></span>
+                <select id="scheme-select" aria-label="Display scheme">
+                    <option value="IAST">IAST</option>
+                    <option value="DEV">Devanāgarī</option>
+                    <option value="HK">HK</option>
+                    <option value="VH">VH</option>
+                </select>
             </div>
             <p id="e-texts-info-text">Click arrows beside items for more info.</p>
             <ul>
@@ -911,7 +910,7 @@
         const strictCheckbox = document.getElementById('strict-search');
         const sortButtons = document.querySelectorAll('.sort-btn');
         const eTextsList = document.querySelector('#e-texts > ul');
-        let currentSort = null;
+        let currentSort = 'title';
         let currentSortDir = 'asc';
         let currentSearch = '';
 
@@ -1027,6 +1026,10 @@
         strictCheckbox.addEventListener('change', function() {
             applyFiltersAndSearch();
         });
+
+        // Activate default sort (title ↓) on load
+        document.querySelector('.sort-btn[data-sort="title"]').classList.add('active-asc');
+        applySortOrder();
 
         sortButtons.forEach(btn => {
             btn.addEventListener('click', function() {
