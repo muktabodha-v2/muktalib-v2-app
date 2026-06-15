@@ -133,6 +133,7 @@
             <p id="e-texts-info-text">Click arrows beside items for more info.</p>
             <div id="search-sort-bar">
                 <input type="search" id="search-input" placeholder="Filter by title, author, or catalog #" autocomplete="off" spellcheck="false">
+                <label id="strict-label"><input type="checkbox" id="strict-search"> Strict</label>
                 <div id="sort-buttons" aria-label="Sort by">
                     <span class="sort-label">Sort:</span>
                     <button class="sort-btn" data-sort="title">Title</button>
@@ -901,25 +902,46 @@
 
         // ---- Search and sort ----
         const searchInput = document.getElementById('search-input');
+        const strictCheckbox = document.getElementById('strict-search');
         const sortButtons = document.querySelectorAll('.sort-btn');
         const eTextsList = document.querySelector('#e-texts > ul');
         let currentSort = null;
         let currentSortDir = 'asc';
         let currentSearch = '';
 
-        function normalizeSearch(s) {
-            return s.toLowerCase().trim();
+        function toIASTreduced(s) {
+            return s
+                .replace(/[āĀ]/g, 'a')
+                .replace(/[īĪ]/g, 'i')
+                .replace(/[ūŪ]/g, 'u')
+                .replace(/[ṛṜṝ]/g, 'r')
+                .replace(/[ḷḸḹ]/g, 'l')
+                .replace(/[ṭṬ]/g, 't')
+                .replace(/[ḍḌ]/g, 'd')
+                .replace(/[ṇṆ]/g, 'n')
+                .replace(/[ñÑ]/g, 'n')
+                .replace(/[ṅṄ]/g, 'n')
+                .replace(/[śŚ]/g, 's')
+                .replace(/[ṣṢ]/g, 's')
+                .replace(/[ṃṂ]/g, 'm')
+                .replace(/[ḥḤ]/g, 'h');
+        }
+
+        function normalizeField(s) {
+            s = s.toLowerCase();
+            return strictCheckbox.checked ? s : toIASTreduced(s);
         }
 
         function applySearchFilter() {
-            const q = normalizeSearch(currentSearch);
+            const raw = currentSearch.toLowerCase().trim();
+            const q = strictCheckbox.checked ? raw : toIASTreduced(raw);
             fileItems.forEach(item => {
                 if (!q) {
                     item.removeAttribute('data-search-hidden');
                     return;
                 }
-                const title = (item.dataset.title || '').toLowerCase();
-                const author = (item.dataset.author || '').toLowerCase();
+                const title = normalizeField(item.dataset.title || '');
+                const author = normalizeField(item.dataset.author || '');
                 const catalog = (item.dataset.catalog || '').toLowerCase();
                 if (title.includes(q) || author.includes(q) || catalog.includes(q)) {
                     item.removeAttribute('data-search-hidden');
@@ -985,6 +1007,10 @@
 
         searchInput.addEventListener('input', function() {
             currentSearch = this.value;
+            applyFiltersAndSearch();
+        });
+
+        strictCheckbox.addEventListener('change', function() {
             applyFiltersAndSearch();
         });
 
