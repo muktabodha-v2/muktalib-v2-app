@@ -24,6 +24,16 @@
     ] %}
     {{ sidenav(nav_links, top_traditions=top_traditions, more_traditions=more_traditions, genre_counts=genre_counts, total_items=total_items, etext_links=etext_links) }}
 
+    <div id="download-banner" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); z-index:1000; background:#f7f4ee; color:#252b29; border:2px solid #f9d36e; border-radius:8px; padding:20px 40px 20px 20px; width:560px; max-width:90%; box-shadow:0 8px 24px rgba(0,0,0,0.3); font-size:1em;">
+        <button onclick="dismissDownloadBanner()" style="position:absolute; top:10px; right:12px; background:none; border:none; font-size:1.4em; cursor:pointer; color:#252b29; line-height:1;">&times;</button>
+        <p style="margin:0;">Thank you for using the Muktabodha Digital Library.<br><br>With <a href="https://muktabodha.org/support-3-2/" target="_blank" style="color:#4B0082;">your support</a>, we can continue preserving and sharing rare texts for future generations. Your contribution sustains this unique resource.</p>
+    </div>
+
+    <div id="seasonal-banner" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); z-index:1000; background:#f7f4ee; color:#252b29; border:2px solid #f9d36e; border-radius:8px; padding:20px 40px 20px 20px; width:560px; max-width:90%; box-shadow:0 8px 24px rgba(0,0,0,0.3); font-size:1em;">
+        <button onclick="dismissSeasonalBanner()" style="position:absolute; top:10px; right:12px; background:none; border:none; font-size:1.4em; cursor:pointer; color:#252b29; line-height:1;">&times;</button>
+        <p style="margin:0;">In the scriptural traditions of India, devotees honored the night of Mahāśivarātri by observing fasts and keeping vigil with songs, mantra repetitions, and devotional stories. Many scriptures extol the importance of making a financial offering at this time, in support of the Śaiva gurus and the broader Śaiva communities that served as these scriptures' custodians. These ancient texts understood that the preservation and continuation of their traditions were made possible by sustained effort and generous acts of philanthropy.<br><br>On this auspicious occasion, we want to thank you for using the Muktabodha Digital Library and encourage you to help us share its benefits with future generations.<br><br>With <a href="https://muktabodha.org/support-3-2/" target="_blank" style="color:#4B0082;">your support</a>, we can continue recovering, preserving, and sharing these rare texts. Every contribution helps us to enhance and sustain this unique resource.</p>
+    </div>
+
     <div id="top" class="header">
         <div class="header-top-row">
             <a href="/">
@@ -241,6 +251,8 @@
 <script src="{{ url_for('static', filename='web/site-ui.js') }}"></script>
 <script>
     function downloadBundle(scheme) {
+        document.getElementById('download-banner').style.display = 'block';
+
         const form = document.createElement('form');
         form.method = 'post';
         form.action = "{{ url_for('download_bundle') }}";
@@ -257,7 +269,42 @@
         document.body.removeChild(form);
     }
 
+    function dismissDownloadBanner() {
+        document.getElementById('download-banner').style.display = 'none';
+    }
+
+    function setupSeasonalBanner() {
+        // Phālguna (update each year)
+        // const startMonth = 2, startDay = 2;   const endMonth = 3,  endDay = 3;  // 2026
+        const startMonth = 2, startDay = 21;  const endMonth = 3,  endDay = 22; // 2027
+        // const startMonth = 2, startDay = 10;  const endMonth = 3,  endDay = 10; // 2028
+        // const startMonth = 2, startDay = 28;  const endMonth = 3,  endDay = 29; // 2029
+        // const startMonth = 2, startDay = 17;  const endMonth = 3,  endDay = 18; // 2030
+        // const startMonth = 2, startDay = 7;   const endMonth = 3,  endDay = 8;  // 2031
+        // const startMonth = 2, startDay = 25;  const endMonth = 3,  endDay = 25; // 2032
+        // const startMonth = 2, startDay = 14;  const endMonth = 3,  endDay = 15; // 2033
+        // const startMonth = 2, startDay = 4;   const endMonth = 3,  endDay = 4;  // 2034
+        // const startMonth = 2, startDay = 22;  const endMonth = 3,  endDay = 24; // 2035
+        // const startMonth = 2, startDay = 11;  const endMonth = 3,  endDay = 12; // 2036
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const year = today.getFullYear();
+        const startDate = new Date(year, startMonth - 1, startDay);
+        const endDate = new Date(year, endMonth - 1, endDay);
+        endDate.setHours(23, 59, 59, 999);
+
+        if (today >= startDate && today <= endDate) {
+            document.getElementById('seasonal-banner').style.display = 'block';
+        }
+    }
+
+    function dismissSeasonalBanner() {
+        document.getElementById('seasonal-banner').style.display = 'none';
+    }
+
     document.addEventListener("DOMContentLoaded", function() {
+        setupSeasonalBanner();
         const fileItems = document.querySelectorAll('#e-texts .file-item');
         const eTextsHeader = document.querySelector('#e-texts h2');
         const descriptionDiv = document.getElementById('descriptionSection');
