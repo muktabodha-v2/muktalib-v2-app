@@ -131,19 +131,19 @@
         <div id="e-texts">
             <h2>E-Texts</h2>
             <div id="search-sort-bar">
-                <input type="search" id="search-input" placeholder="Filter by title, author, or catalog #" autocomplete="off" spellcheck="false">
-                <label id="strict-label"><input type="checkbox" id="strict-search"> Exact</label>
-                <span class="bar-divider"></span>
-                <button class="sort-btn" data-sort="title" style="margin-left:6px">Title</button>
-                <button class="sort-btn" data-sort="author">Author</button>
-                <button class="sort-btn" data-sort="catalog" style="margin-right:6px">Catalog #</button>
-                <span class="bar-divider"></span>
                 <select id="scheme-select" aria-label="Display scheme">
                     <option value="IAST">IAST</option>
                     <option value="DEV">Devanāgarī</option>
                     <option value="HK">HK</option>
                     <option value="VH">VH</option>
                 </select>
+                <span class="bar-divider"></span>
+                <input type="search" id="search-input" placeholder="Filter by title, author, or catalog #" autocomplete="off" spellcheck="false">
+                <label id="strict-label"><input type="checkbox" id="strict-search"> Strict diacritics</label>
+                <span class="bar-divider"></span>
+                <button class="sort-btn" data-sort="title" style="margin-left:6px">Title</button>
+                <button class="sort-btn" data-sort="author">Author</button>
+                <button class="sort-btn" data-sort="catalog" style="margin-right:6px">Catalog #</button>
             </div>
             <p id="e-texts-info-text">Click arrows beside items for more info.</p>
             <ul>
@@ -934,13 +934,22 @@
 
         function normalizeField(s) {
             s = s.replace(/<[^<>]*>/g, '').toLowerCase();
-            return strictCheckbox.checked ? s : toIASTreduced(s);
+            return (window.currentScheme === 'IAST' && strictCheckbox.checked) ? s : toIASTreduced(s);
+        }
+
+        function queryToIAST(raw) {
+            if (window.currentScheme === 'IAST') {
+                const lower = raw.toLowerCase();
+                return strictCheckbox.checked ? lower : toIASTreduced(lower);
+            }
+            // Convert query from active scheme to IAST via skrutable, then IASTreduced for matching
+            const converted = window.queryToIAST ? window.queryToIAST(raw) : raw;
+            return toIASTreduced(converted.toLowerCase());
         }
 
         function applySearchFilter() {
             const raw = currentSearch.trim();
-            const rawLower = raw.toLowerCase();
-            const q = strictCheckbox.checked ? rawLower : toIASTreduced(rawLower);
+            const q = queryToIAST(raw);
             fileItems.forEach(item => {
                 if (!q) {
                     item.removeAttribute('data-search-hidden');
@@ -949,13 +958,7 @@
                 const title = normalizeField(item.dataset.title || '');
                 const author = normalizeField(item.dataset.author || '');
                 const catalog = (item.dataset.catalog || '').toLowerCase();
-                let match = title.includes(q) || author.includes(q) || catalog.includes(q);
-                // Also match against current display scheme if non-IAST
-                if (!match && window.currentScheme !== 'IAST') {
-                    const titleT = window.stripBrackets(window.transliterateField(item.dataset.title || ''));
-                    const authorT = window.stripBrackets(window.transliterateField(item.dataset.author || ''));
-                    match = titleT.includes(raw) || authorT.includes(raw);
-                }
+                const match = title.includes(q) || author.includes(q) || catalog.includes(q);
                 if (match) {
                     item.removeAttribute('data-search-hidden');
                 } else {
@@ -1053,6 +1056,7 @@
         window.currentScheme = 'IAST';
         window.transliterateField = (s) => s;
         window.stripBrackets = (s) => s ? s.replace(/<[^<>]*>/g, '') : s;
+        window.queryToIAST = (s) => s;
 
         // Dismiss cross-filter popup and hint tooltip on outside interaction or scroll
         function handleOutsideDismiss(e) {
@@ -1081,17 +1085,39 @@
     const Transliterator = Skrutable.Transliterator;
 
     const schemeSelect = document.getElementById('scheme-select');
+    const strictLabel = document.getElementById('strict-label');
     const savedScheme = sessionStorage.getItem('displayScheme') || 'IAST';
     schemeSelect.value = savedScheme;
     window.currentScheme = savedScheme;
 
     const transliterators = {};
+    const fromTransliterators = {};
 
     function getTransliterator(toScheme) {
         if (!transliterators[toScheme]) {
             transliterators[toScheme] = new Transliterator('IAST', toScheme);
         }
         return transliterators[toScheme];
+    }
+
+    function getFromTransliterator(fromScheme) {
+        if (!fromTransliterators[fromScheme]) {
+            fromTransliterators[fromScheme] = new Transliterator(fromScheme, 'IAST');
+        }
+        return fromTransliterators[fromScheme];
+    }
+
+    window.queryToIAST = function(raw) {
+        if (!raw || window.currentScheme === 'IAST') return raw;
+        try {
+            return getFromTransliterator(window.currentScheme).transliterate(raw.normalize('NFC'));
+        } catch(e) {
+            return raw;
+        }
+    };
+
+    function updateStrictVisibility() {
+        strictLabel.style.display = window.currentScheme === 'IAST' ? '' : 'none';
     }
 
     function tokenizeTitle(s) {
@@ -1147,8 +1173,16 @@
         window.currentScheme = this.value;
         sessionStorage.setItem('displayScheme', window.currentScheme);
         applyScheme(window.currentScheme);
+        updateStrictVisibility();
+        // Clear search when switching schemes to avoid stale cross-scheme queries
+        const searchInput = document.getElementById('search-input');
+        if (searchInput && searchInput.value) {
+            searchInput.value = '';
+            searchInput.dispatchEvent(new Event('input'));
+        }
     });
 
+    updateStrictVisibility();
     if (window.currentScheme !== 'IAST') applyScheme(window.currentScheme);
     })();
 </script>

@@ -822,7 +822,6 @@ a.inline-link:hover,
     cursor: pointer;
     margin-left: 6px;
     margin-right: 6px;
-    align-self: center;
 }
 
 #scheme-select:focus {
