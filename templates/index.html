@@ -130,7 +130,6 @@
 
         <div id="e-texts">
             <h2>E-Texts</h2>
-            <p id="e-texts-info-text">Click arrows beside items for more info.</p>
             <div id="search-sort-bar">
                 <input type="search" id="search-input" placeholder="Filter by title, author, or catalog #" autocomplete="off" spellcheck="false">
                 <label id="strict-label"><input type="checkbox" id="strict-search"> Strict</label>
@@ -139,8 +138,15 @@
                     <button class="sort-btn" data-sort="title">Title</button>
                     <button class="sort-btn" data-sort="author">Author</button>
                     <button class="sort-btn" data-sort="catalog">Catalog #</button>
+                    <select id="scheme-select" aria-label="Display scheme">
+                        <option value="IAST">IAST</option>
+                        <option value="DEV">Devanāgarī</option>
+                        <option value="HK">HK</option>
+                        <option value="VH">VH</option>
+                    </select>
                 </div>
             </div>
+            <p id="e-texts-info-text">Click arrows beside items for more info.</p>
             <ul>
                 {% for file in file_data %}
                 <li class="file-item expandable" data-genre="{{ file.genre }}" data-traditions='{{ file.traditions | tojson }}' data-title="{{ file.title }}" data-author="{{ file.author }}" data-catalog="{{ file.catalog_number }}">
@@ -928,13 +934,14 @@
         }
 
         function normalizeField(s) {
-            s = s.toLowerCase();
+            s = s.replace(/<[^<>]*>/g, '').toLowerCase();
             return strictCheckbox.checked ? s : toIASTreduced(s);
         }
 
         function applySearchFilter() {
-            const raw = currentSearch.toLowerCase().trim();
-            const q = strictCheckbox.checked ? raw : toIASTreduced(raw);
+            const raw = currentSearch.trim();
+            const rawLower = raw.toLowerCase();
+            const q = strictCheckbox.checked ? rawLower : toIASTreduced(rawLower);
             fileItems.forEach(item => {
                 if (!q) {
                     item.removeAttribute('data-search-hidden');
@@ -943,7 +950,14 @@
                 const title = normalizeField(item.dataset.title || '');
                 const author = normalizeField(item.dataset.author || '');
                 const catalog = (item.dataset.catalog || '').toLowerCase();
-                if (title.includes(q) || author.includes(q) || catalog.includes(q)) {
+                let match = title.includes(q) || author.includes(q) || catalog.includes(q);
+                // Also match against current display scheme if non-IAST
+                if (!match && window.currentScheme !== 'IAST') {
+                    const titleT = window.stripBrackets(window.transliterateField(item.dataset.title || ''));
+                    const authorT = window.stripBrackets(window.transliterateField(item.dataset.author || ''));
+                    match = titleT.includes(raw) || authorT.includes(raw);
+                }
+                if (match) {
                     item.removeAttribute('data-search-hidden');
                 } else {
                     item.dataset.searchHidden = '1';
@@ -1031,6 +1045,12 @@
 
         // ---- End search and sort ----
 
+        // currentScheme and transliterateField/stripBrackets are set by the module script below
+        // Default stubs so applySearchFilter works even before the module loads
+        window.currentScheme = 'IAST';
+        window.transliterateField = (s) => s;
+        window.stripBrackets = (s) => s ? s.replace(/<[^<>]*>/g, '') : s;
+
         // Dismiss cross-filter popup and hint tooltip on outside interaction or scroll
         function handleOutsideDismiss(e) {
             if (crossFilterPopup.style.display !== 'none' &&
@@ -1051,6 +1071,83 @@
         }, { passive: true });
 
     });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/skrutable-js@2.1.4/dist/skrutable.bundle.js"></script>
+<script>
+    (function() {
+    const Transliterator = Skrutable.Transliterator;
+
+    const schemeSelect = document.getElementById('scheme-select');
+    const savedScheme = sessionStorage.getItem('displayScheme') || 'IAST';
+    schemeSelect.value = savedScheme;
+    window.currentScheme = savedScheme;
+
+    const transliterators = {};
+
+    function getTransliterator(toScheme) {
+        if (!transliterators[toScheme]) {
+            transliterators[toScheme] = new Transliterator('IAST', toScheme);
+        }
+        return transliterators[toScheme];
+    }
+
+    function tokenizeTitle(s) {
+        const tokens = [];
+        const re = /<([^<>]+)>/g;
+        let pos = 0, m;
+        while ((m = re.exec(s)) !== null) {
+            if (m.index > pos) tokens.push({ kind: 'sanskrit', text: s.slice(pos, m.index) });
+            tokens.push({ kind: 'english', text: m[1] });
+            pos = m.index + m[0].length;
+        }
+        if (pos < s.length) tokens.push({ kind: 'sanskrit', text: s.slice(pos) });
+        return tokens;
+    }
+
+    window.transliterateField = function(s) {
+        if (!s || window.currentScheme === 'IAST') return s;
+        const T = getTransliterator(window.currentScheme);
+        return tokenizeTitle(s.normalize('NFC')).map(tok =>
+            tok.kind === 'english' ? tok.text : T.transliterate(tok.text)
+        ).join('');
+    };
+
+    window.stripBrackets = (s) => s ? s.replace(/<[^<>]*>/g, '') : s;
+
+    function applyScheme(toScheme) {
+        const fileItems = document.querySelectorAll('#e-texts .file-item');
+        if (toScheme === 'IAST') {
+            fileItems.forEach(item => {
+                const link = item.querySelector('a.main-link');
+                if (link && item.dataset.displayText) link.textContent = item.dataset.displayText;
+            });
+            return;
+        }
+        const T = getTransliterator(toScheme);
+        fileItems.forEach(item => {
+            const link = item.querySelector('a.main-link');
+            if (!link) return;
+            if (!item.dataset.displayText) item.dataset.displayText = link.textContent;
+            const title = tokenizeTitle((item.dataset.title || '').normalize('NFC')).map(tok =>
+                tok.kind === 'english' ? tok.text : T.transliterate(tok.text)
+            ).join('');
+            const author = item.dataset.author && item.dataset.author !== 'Unknown'
+                ? tokenizeTitle(item.dataset.author.normalize('NFC')).map(tok =>
+                    tok.kind === 'english' ? tok.text : T.transliterate(tok.text)
+                  ).join('')
+                : null;
+            link.textContent = title + (author ? ' - ' + author : '') + ' - ' + (item.dataset.catalog || '');
+        });
+    }
+
+    schemeSelect.addEventListener('change', function() {
+        window.currentScheme = this.value;
+        sessionStorage.setItem('displayScheme', window.currentScheme);
+        applyScheme(window.currentScheme);
+    });
+
+    if (window.currentScheme !== 'IAST') applyScheme(window.currentScheme);
+    })();
 </script>
 </body>
 </html>

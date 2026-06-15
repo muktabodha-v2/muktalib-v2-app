@@ -12,15 +12,11 @@ import unicodedata
 from urllib.parse import quote, urlencode
 
 import requests
-from skrutable.transliteration import Transliterator
-
 TEXT_DATA_PATH = Path('static/data/text_data')
 METADATA_JSON_PATH = TEXT_DATA_PATH / 'metadata.json'
 METADATA_DIR = TEXT_DATA_PATH / "metadata"
 CONTENT_DIR = TEXT_DATA_PATH / "content"
 CURATORS_OVERVIEWS_DIR = TEXT_DATA_PATH / "curators_overviews"
-
-T = Transliterator(from_scheme='IAST', to_scheme='HK')
 
 
 def find_app_version():
