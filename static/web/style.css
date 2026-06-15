@@ -70,6 +70,13 @@ body {
     padding-left: 12px;
 }
 
+.sidenav .main-link {
+    display: block;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+
 a[target="_blank"]::after {
     content: "";
     display: inline-block;
@@ -656,13 +663,13 @@ a.inline-link:hover,
 }
 
 #filter-add-btn {
-    padding: 3px 10px;
+    padding: 4px 12px;
     border: 1px solid #c5b97a;
     border-radius: 3px;
     background: #f7f4ee;
     color: #4B0082;
     font-family: "Cabin", sans-serif;
-    font-size: 0.82em;
+    font-size: 1em;
     font-weight: 600;
     cursor: pointer;
 }
