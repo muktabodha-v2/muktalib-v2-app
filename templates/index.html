@@ -330,7 +330,7 @@
             traditions.forEach(t => { filterIndex.tradition[t] = (filterIndex.tradition[t] || 0) + 1; });
             const genre = item.dataset.genre;
             if (genre && genre !== 'None') filterIndex.genre[genre] = (filterIndex.genre[genre] || 0) + 1;
-            const author = item.dataset.author;
+            const author = (item.dataset.author || '').normalize('NFC');
             if (author && author !== 'Unknown') filterIndex.author[author] = (filterIndex.author[author] || 0) + 1;
         });
 
@@ -347,6 +347,44 @@
         function getUsedValues(type) {
             return new Set(activeFilters.filter(f => f.type === type).map(f => f.value));
         }
+
+        // One shared custom dropdown div, repositioned to the active input
+        const acDropdown = document.createElement('div');
+        acDropdown.id = 'filter-ac-dropdown';
+        document.body.appendChild(acDropdown);
+        let acActiveInput = null;
+
+        function acHide() {
+            acDropdown.style.display = 'none';
+            acActiveInput = null;
+        }
+
+        function acShow(input, entries) {
+            acActiveInput = input;
+            acDropdown.innerHTML = '';
+            if (!entries.length) { acHide(); return; }
+            entries.forEach(([val, count]) => {
+                const item = document.createElement('div');
+                item.className = 'filter-ac-item';
+                item.innerHTML = '<span class="filter-ac-val">' + val + '</span><span class="filter-ac-count">(' + count + ')</span>';
+                item.addEventListener('mousedown', function(e) {
+                    e.preventDefault(); // keep focus on input
+                    input.value = val;
+                    acHide();
+                    input.dispatchEvent(new Event('change'));
+                });
+                acDropdown.appendChild(item);
+            });
+            const rect = input.getBoundingClientRect();
+            acDropdown.style.left = rect.left + 'px';
+            acDropdown.style.top = (rect.bottom + 2) + 'px';
+            acDropdown.style.width = rect.width + 'px';
+            acDropdown.style.display = 'block';
+        }
+
+        document.addEventListener('click', function(e) {
+            if (acActiveInput && !acDropdown.contains(e.target) && e.target !== acActiveInput) acHide();
+        });
 
         function addFilterRow(type, value) {
             const row = document.createElement('div');
@@ -368,10 +406,6 @@
             valueInput.spellcheck = false;
             valueInput.placeholder = 'Choose or type…';
 
-            const datalist = document.createElement('datalist');
-            datalist.id = 'filter-dl-' + Date.now() + Math.random().toString(36).slice(2);
-            valueInput.setAttribute('list', datalist.id);
-
             const removeBtn = document.createElement('button');
             removeBtn.className = 'filter-remove-btn';
             removeBtn.textContent = '×';
@@ -379,37 +413,44 @@
 
             row.appendChild(typeSelect);
             row.appendChild(valueInput);
-            row.appendChild(datalist);
             row.appendChild(removeBtn);
             filterRows.appendChild(row);
 
-            function populateDatalist(t) {
-                datalist.innerHTML = '';
+            function getEntries(t, query) {
                 const used = getUsedValues(t);
-                const entries = Object.entries(filterIndex[t] || {})
+                const q = query.toLowerCase();
+                return Object.entries(filterIndex[t] || {})
+                    .filter(([val]) => !used.has(val) && val.toLowerCase().includes(q))
                     .sort((a, b) => b[1] - a[1]);
-                entries.forEach(([val, count]) => {
-                    if (!used.has(val)) {
-                        const opt = document.createElement('option');
-                        opt.value = val;
-                        opt.label = '(' + count + ')';
-                        datalist.appendChild(opt);
-                    }
-                });
             }
 
-            populateDatalist(typeSelect.value);
             if (value) valueInput.value = value;
 
             typeSelect.addEventListener('change', function() {
                 valueInput.value = '';
-                populateDatalist(this.value);
+                acHide();
                 rebuildFilters();
             });
-            valueInput.addEventListener('input', rebuildFilters);
+
+            valueInput.addEventListener('focus', function() {
+                acShow(this, getEntries(typeSelect.value, this.value));
+            });
+
+            valueInput.addEventListener('input', function() {
+                acShow(this, getEntries(typeSelect.value, this.value));
+                rebuildFilters();
+            });
+
             valueInput.addEventListener('change', rebuildFilters);
+
+            valueInput.addEventListener('blur', function() {
+                // Small delay so mousedown on dropdown item fires first
+                setTimeout(acHide, 150);
+            });
+
             removeBtn.addEventListener('click', function() {
                 row.remove();
+                acHide();
                 rebuildFilters();
                 updateFilterAddBtn();
             });
@@ -525,7 +566,10 @@
         }
 
         function updateIntroduction() {
-            displayDescriptions(activeFilters.length ? activeFilters.map(descriptionForFilter) : []);
+            const descs = activeFilters
+                .filter(f => f.type !== 'author')
+                .map(descriptionForFilter);
+            displayDescriptions(descs);
         }
 
         function displayDescriptions(descs) {
@@ -673,7 +717,7 @@
                 const filterMatch = activeFilters.every(f => {
                     if (f.type === 'tradition') return traditions.includes(f.value);
                     if (f.type === 'genre') return genre === f.value;
-                    if (f.type === 'author') return author === f.value;
+                    if (f.type === 'author') return author.normalize('NFC').toLowerCase() === f.value.normalize('NFC').toLowerCase();
                     return true;
                 });
                 if (filterMatch && searchMatch) {
