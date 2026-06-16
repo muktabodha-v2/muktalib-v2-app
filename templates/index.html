@@ -122,7 +122,6 @@
             <h2>E-Texts</h2>
             <div id="search-sort-bar">
                 <input type="search" id="search-input" placeholder="Filter by title, author, or catalog #" autocomplete="off" spellcheck="false">
-                <label id="strict-label"><input type="checkbox" id="strict-search"> Strict diacritics</label>
                 <span class="bar-divider"></span>
                 <button class="sort-btn" data-sort="title" style="margin-left:6px">Title</button>
                 <button class="sort-btn" data-sort="author">Author</button>
@@ -349,9 +348,11 @@
                 item.className = 'filter-ac-item';
                 item.innerHTML = '<span class="filter-ac-val">' + val + '</span><span class="filter-ac-count">(' + count + ')</span>';
                 item.addEventListener('mousedown', function(e) {
-                    e.preventDefault(); // keep focus on input
+                    e.preventDefault();
                     input.value = val;
+                    input.dataset.committed = '1';
                     acHide();
+                    input.blur();
                     input.dispatchEvent(new Event('change'));
                 });
                 acDropdown.appendChild(item);
@@ -406,7 +407,7 @@
                     .sort((a, b) => b[1] - a[1]);
             }
 
-            if (value) valueInput.value = value;
+            if (value) { valueInput.value = value; valueInput.dataset.committed = '1'; }
 
             typeSelect.addEventListener('change', function() {
                 valueInput.value = '';
@@ -415,10 +416,16 @@
             });
 
             valueInput.addEventListener('click', function() {
+                if (this.dataset.committed === '1') {
+                    this.value = '';
+                    this.dataset.committed = '0';
+                    rebuildFilters();
+                }
                 acShow(this, getEntries(typeSelect.value, this.value));
             });
 
             valueInput.addEventListener('input', function() {
+                this.dataset.committed = '0';
                 acShow(this, getEntries(typeSelect.value, this.value));
                 rebuildFilters();
             });
@@ -426,6 +433,7 @@
             valueInput.addEventListener('change', rebuildFilters);
 
             valueInput.addEventListener('blur', function() {
+                if (this.value.trim()) this.dataset.committed = '1';
                 // Small delay so mousedown on dropdown item fires first
                 setTimeout(acHide, 150);
             });
