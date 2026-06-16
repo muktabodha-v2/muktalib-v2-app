@@ -70,7 +70,7 @@
                     <li class="file-item expandable" data-genre="{{ file.genre }}" data-traditions='{{ file.traditions | tojson }}' data-subcollections='{{ ((["KSTS"] if file.ksts_vols else []) + (["IFP"] if file.catalog_number.startswith("I") else [])) | tojson }}'>
                         <div class="link-and-caret">
                             <a href="{{ url_for('view_text', scheme='IAST', catalog_number=file.catalog_number) }}" class="main-link" data-catalog="{{ file.catalog_number }}">
-                                {{ file.title | display_title }}{% if file.author != 'Unknown' %} - {{ file.author | display_title }}{% endif %} - {{ file.catalog_number }}
+                                {{ file.title | strip_brackets }}{% if file.author != 'Unknown' %} - {{ file.author | strip_brackets }}{% endif %} - {{ file.catalog_number }}
                             </a>
                             {% if file.ksts_vols %}
                             (KSTS)
@@ -136,7 +136,7 @@
                     <div class="link-and-caret">
                         {% if file.is_new %}<span class="new-badge" title="added: {{ file.added_date }}">New</span>{% endif %}
                         <a href="{{ url_for('view_text', scheme='IAST', catalog_number=file.catalog_number) }}" class="main-link" data-catalog="{{ file.catalog_number }}">
-                            {{ file.title | display_title }}{% if file.author != 'Unknown' %} - {{ file.author | display_title }}{% endif %} - {{ file.catalog_number }}
+                            {{ file.title | strip_brackets }}{% if file.author != 'Unknown' %} - {{ file.author | strip_brackets }}{% endif %} - {{ file.catalog_number }}
                         </a>
                         {% if file.ksts_vols %}
                         (KSTS)
@@ -296,6 +296,18 @@
         document.getElementById('seasonal-banner').style.display = 'none';
     }
 
+    function splitAuthors(raw) {
+        if (!raw) return [];
+        const seen = new Set();
+        const result = [];
+        raw.split(/<[^<>]*>|,/).forEach(part => {
+            const name = part.trim();
+            if (!name || name === 'Unknown') return;
+            if (!seen.has(name)) { seen.add(name); result.push(name); }
+        });
+        return result;
+    }
+
     document.addEventListener("DOMContentLoaded", function() {
         setupSeasonalBanner();
         const fileItems = document.querySelectorAll('#e-texts .file-item');
@@ -312,8 +324,9 @@
             traditions.forEach(t => { filterIndex.tradition[t] = (filterIndex.tradition[t] || 0) + 1; });
             const genre = item.dataset.genre;
             if (genre && genre !== 'None') filterIndex.genre[genre] = (filterIndex.genre[genre] || 0) + 1;
-            const author = (item.dataset.author || '').normalize('NFC');
-            if (author && author !== 'Unknown') filterIndex.author[author] = (filterIndex.author[author] || 0) + 1;
+            splitAuthors((item.dataset.author || '').normalize('NFC')).forEach(a => {
+                filterIndex.author[a] = (filterIndex.author[a] || 0) + 1;
+            });
             const subcollections = JSON.parse(item.dataset.subcollections || '[]');
             subcollections.forEach(s => { filterIndex.subcollection[s] = (filterIndex.subcollection[s] || 0) + 1; });
         });
@@ -736,12 +749,12 @@
             fileItems.forEach(item => {
                 const traditions = JSON.parse(item.dataset.traditions || '[]') || [];
                 const genre = item.dataset.genre;
-                const author = item.dataset.author || '';
+                const authors = splitAuthors((item.dataset.author || '').normalize('NFC'));
                 const searchMatch = !item.dataset.searchHidden;
                 const filterMatch = activeFilters.every(f => {
                     if (f.type === 'tradition') return traditions.includes(f.value);
                     if (f.type === 'genre') return genre === f.value;
-                    if (f.type === 'author') return author.normalize('NFC').toLowerCase() === f.value.normalize('NFC').toLowerCase();
+                    if (f.type === 'author') return authors.some(a => a.toLowerCase() === f.value.normalize('NFC').toLowerCase());
                     if (f.type === 'subcollection') return JSON.parse(item.dataset.subcollections || '[]').includes(f.value);
                     return true;
                 });

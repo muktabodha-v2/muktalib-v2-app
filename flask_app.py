@@ -64,9 +64,9 @@ app.secret_key = os.getenv("SECRET_KEY", "dev-only-insecure-key")
 app.cache = {}  # In-memory cache for generated zip files
 
 
-@app.template_filter('display_title')
-def display_title(value):
-    """Strip the <...> editorial annotation markers from titles for display."""
+@app.template_filter('strip_brackets')
+def strip_brackets(value):
+    """Strip the <...> editorial annotation markers from titles/authors for display."""
     if not value:
         return value
     return value.replace('<', '').replace('>', '')
