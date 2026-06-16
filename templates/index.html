@@ -452,7 +452,6 @@
             valueInput.addEventListener('change', rebuildFilters);
 
             valueInput.addEventListener('blur', function() {
-                if (this.value.trim()) this.dataset.committed = '1';
                 // Small delay so mousedown on dropdown item fires first
                 setTimeout(acHide, 150);
             });
