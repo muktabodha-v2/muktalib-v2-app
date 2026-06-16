@@ -503,6 +503,10 @@ a.inline-link:hover,
     transform: rotate(90deg);
 }
 
+.file-item.no-disclosure .toggle-caret {
+    display: none;
+}
+
 /* ---- Extra links (expanded content) ---- */
 .extra-links-wrapper {
     max-height: 0;

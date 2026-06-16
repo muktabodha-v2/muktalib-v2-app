@@ -702,6 +702,34 @@
             items.forEach(item => eTextsList.appendChild(item));
         }
 
+        function itemHasDisclosureContent(item) {
+            const extraLinksUl = item.querySelector('.extra-links');
+            if (!extraLinksUl) return true;
+            const hasStaticLinks = Array.from(extraLinksUl.children).some(li =>
+                !li.classList.contains('dynamic-traditions') && !li.classList.contains('dynamic-genre'));
+            if (hasStaticLinks) return true;
+
+            const itemTraditions = JSON.parse(item.dataset.traditions || '[]') || [];
+            const itemGenre = item.dataset.genre;
+            const activeTraditions = activeFilters.filter(f => f.type === 'tradition').map(f => f.value);
+            const remainingTraditions = activeTraditions.length
+                ? itemTraditions.filter(t => !activeTraditions.includes(t))
+                : itemTraditions;
+            if (remainingTraditions.length) return true;
+
+            const activeGenres = activeFilters.filter(f => f.type === 'genre').map(f => f.value);
+            if (itemGenre && itemGenre !== 'None' && !activeGenres.includes(itemGenre)) return true;
+
+            return false;
+        }
+
+        function updateDisclosureAvailability(item) {
+            const hasContent = itemHasDisclosureContent(item);
+            item.classList.toggle('no-disclosure', !hasContent);
+            if (!hasContent) item.classList.remove('expandable', 'open');
+            else item.classList.add('expandable');
+        }
+
         function applyFiltersAndSearch() {
             applySearchFilter();
             let visibleCount = 0;
@@ -723,6 +751,7 @@
                 } else {
                     item.style.display = 'none';
                 }
+                updateDisclosureAvailability(item);
             });
 
             const infoTextElement = document.getElementById('e-texts-info-text');
