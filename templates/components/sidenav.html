@@ -4,11 +4,19 @@
     {% if top_traditions is not none %}
     <div class="etext-nav-group">
     <a href="#e-texts">E-Texts</a>
+    <div class="sidenav-scheme-row">
+        <select id="scheme-select" aria-label="Display scheme">
+            <option value="IAST">IAST</option>
+            <option value="DEV">Devanāgarī</option>
+            <option value="HK">HK</option>
+            <option value="VH">VH</option>
+        </select>
+    </div>
     <div class="sidenav-item no-bottom-margin" id="filter-section">
         <div class="sidenav-filter-body" id="filter-builder-wrap">
             <div id="filter-rows"></div>
             <div id="filter-add-row">
-                <button id="filter-add-btn" title="Add filter">+ Add filter</button>
+                <button id="filter-add-btn" title="Add filter"><span style="font-size:1.3em;line-height:1">+</span> Add filter</button>
             </div>
         </div>
     </div>

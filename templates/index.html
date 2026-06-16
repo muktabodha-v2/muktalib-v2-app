@@ -69,7 +69,7 @@
                     {% for file in group.texts %}
                     <li class="file-item expandable" data-genre="{{ file.genre }}" data-traditions='{{ file.traditions | tojson }}'>
                         <div class="link-and-caret">
-                            <a href="{{ url_for('view_text', scheme='IAST', catalog_number=file.catalog_number) }}" class="main-link">
+                            <a href="{{ url_for('view_text', scheme='IAST', catalog_number=file.catalog_number) }}" class="main-link" data-catalog="{{ file.catalog_number }}">
                                 {{ file.title }}{% if file.author != 'Unknown' %} - {{ file.author }}{% endif %} - {{ file.catalog_number }}
                             </a>
                             {% if file.ksts_vols %}
@@ -81,11 +81,11 @@
                         <ul class="extra-links">
                             <li class="dynamic-traditions"></li>
                             <li class="dynamic-genre"></li>
-                            <li>
+                            <li class="view-in-li">
                                 View in:
-                                <a href="{{ url_for('view_text', scheme='DEV', catalog_number=file.catalog_number) }}">Devanāgarī</a>
-                                <a href="{{ url_for('view_text', scheme='HK', catalog_number=file.catalog_number) }}">Harvard-Kyoto</a>
-                                <a href="{{ url_for('view_text', scheme='VH', catalog_number=file.catalog_number) }}">Velthuis</a>
+                                <a href="{{ url_for('view_text', scheme='DEV', catalog_number=file.catalog_number) }}" data-scheme="DEV">Devanāgarī</a>
+                                <a href="{{ url_for('view_text', scheme='HK', catalog_number=file.catalog_number) }}" data-scheme="HK">Harvard-Kyoto</a>
+                                <a href="{{ url_for('view_text', scheme='VH', catalog_number=file.catalog_number) }}" data-scheme="VH">Velthuis</a>
                             </li>
                             {% if file.ksts_vols %}
                             <li>
@@ -127,13 +127,6 @@
         <div id="e-texts">
             <h2>E-Texts</h2>
             <div id="search-sort-bar">
-                <select id="scheme-select" aria-label="Display scheme">
-                    <option value="IAST">IAST</option>
-                    <option value="DEV">Devanāgarī</option>
-                    <option value="HK">HK</option>
-                    <option value="VH">VH</option>
-                </select>
-                <span class="bar-divider"></span>
                 <input type="search" id="search-input" placeholder="Filter by title, author, or catalog #" autocomplete="off" spellcheck="false">
                 <label id="strict-label"><input type="checkbox" id="strict-search"> Strict diacritics</label>
                 <span class="bar-divider"></span>
@@ -147,7 +140,7 @@
                 <li class="file-item expandable" data-genre="{{ file.genre }}" data-traditions='{{ file.traditions | tojson }}' data-title="{{ file.title }}" data-author="{{ file.author }}" data-catalog="{{ file.catalog_number }}">
                     <div class="link-and-caret">
                         {% if file.is_new %}<span class="new-badge" title="added: {{ file.added_date }}">New</span>{% endif %}
-                        <a href="{{ url_for('view_text', scheme='IAST', catalog_number=file.catalog_number) }}" class="main-link">
+                        <a href="{{ url_for('view_text', scheme='IAST', catalog_number=file.catalog_number) }}" class="main-link" data-catalog="{{ file.catalog_number }}">
                             {{ file.title }}{% if file.author != 'Unknown' %} - {{ file.author }}{% endif %} - {{ file.catalog_number }}
                         </a>
                         {% if file.ksts_vols %}
@@ -159,11 +152,11 @@
                     <ul class="extra-links">
                         <li class="dynamic-traditions"></li>
                         <li class="dynamic-genre"></li>
-                        <li>
+                        <li class="view-in-li">
                             View in:
-                            <a href="{{ url_for('view_text', scheme='DEV', catalog_number=file.catalog_number) }}">Devanāgarī</a>
-                            <a href="{{ url_for('view_text', scheme='HK', catalog_number=file.catalog_number) }}">Harvard-Kyoto</a>
-                            <a href="{{ url_for('view_text', scheme='VH', catalog_number=file.catalog_number) }}">Velthuis</a>
+                            <a href="{{ url_for('view_text', scheme='DEV', catalog_number=file.catalog_number) }}" data-scheme="DEV">Devanāgarī</a>
+                            <a href="{{ url_for('view_text', scheme='HK', catalog_number=file.catalog_number) }}" data-scheme="HK">Harvard-Kyoto</a>
+                            <a href="{{ url_for('view_text', scheme='VH', catalog_number=file.catalog_number) }}" data-scheme="VH">Velthuis</a>
                         </li>
 
                         {% if file.ksts_vols %}
@@ -854,29 +847,51 @@
 
     window.stripBrackets = (s) => s ? s.replace(/<[^<>]*>/g, '') : s;
 
+    const schemeLabels = { IAST: 'IAST', DEV: 'Devanāgarī', HK: 'Harvard-Kyoto', VH: 'Velthuis' };
+    const schemeOrder = ['IAST', 'DEV', 'HK', 'VH'];
+
+    function textUrl(scheme, catalog) {
+        return '/texts/' + scheme + '/' + catalog;
+    }
+
     function applyScheme(toScheme) {
-        const fileItems = document.querySelectorAll('#e-texts .file-item');
-        if (toScheme === 'IAST') {
-            fileItems.forEach(item => {
-                const link = item.querySelector('a.main-link');
-                if (link && item.dataset.displayText) link.textContent = item.dataset.displayText;
-            });
-            return;
-        }
-        const T = getTransliterator(toScheme);
+        const fileItems = document.querySelectorAll('#e-texts .file-item, .whats-new-list .file-item');
+        const T = toScheme !== 'IAST' ? getTransliterator(toScheme) : null;
         fileItems.forEach(item => {
             const link = item.querySelector('a.main-link');
-            if (!link) return;
-            if (!item.dataset.displayText) item.dataset.displayText = link.textContent;
-            const title = tokenizeTitle((item.dataset.title || '').normalize('NFC')).map(tok =>
-                tok.kind === 'english' ? tok.text : T.transliterate(tok.text)
-            ).join('');
-            const author = item.dataset.author && item.dataset.author !== 'Unknown'
-                ? tokenizeTitle(item.dataset.author.normalize('NFC')).map(tok =>
-                    tok.kind === 'english' ? tok.text : T.transliterate(tok.text)
-                  ).join('')
-                : null;
-            link.textContent = title + (author ? ' - ' + author : '') + ' - ' + (item.dataset.catalog || '');
+            if (link) {
+                const catalog = link.dataset.catalog || item.dataset.catalog || '';
+                if (catalog) link.href = textUrl(toScheme, catalog);
+                if (toScheme === 'IAST') {
+                    if (item.dataset.displayText) link.textContent = item.dataset.displayText;
+                } else {
+                    if (!item.dataset.displayText) item.dataset.displayText = link.textContent;
+                    const title = tokenizeTitle((item.dataset.title || '').normalize('NFC')).map(tok =>
+                        tok.kind === 'english' ? tok.text : T.transliterate(tok.text)
+                    ).join('');
+                    const author = item.dataset.author && item.dataset.author !== 'Unknown'
+                        ? tokenizeTitle(item.dataset.author.normalize('NFC')).map(tok =>
+                            tok.kind === 'english' ? tok.text : T.transliterate(tok.text)
+                          ).join('')
+                        : null;
+                    link.textContent = title + (author ? ' - ' + author : '') + ' - ' + catalog;
+                }
+            }
+            const viewInLi = item.querySelector('.view-in-li');
+            if (viewInLi) {
+                const catalog = (item.querySelector('a.main-link') && item.querySelector('a.main-link').dataset.catalog)
+                    || item.dataset.catalog || '';
+                const others = schemeOrder.filter(s => s !== toScheme);
+                const anchors = viewInLi.querySelectorAll('a[data-scheme]');
+                anchors.forEach((a, i) => {
+                    const s = others[i];
+                    if (s) {
+                        a.href = textUrl(s, catalog);
+                        a.dataset.scheme = s;
+                        a.textContent = schemeLabels[s];
+                    }
+                });
+            }
         });
     }
 
