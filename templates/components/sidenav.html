@@ -13,11 +13,35 @@
         </select>
         <label id="strict-label"><input type="checkbox" id="strict-search">strict diacritics</label>
     </div>
+    <div class="sidenav-item expandable no-bottom-margin">
+        <a href="#" class="main-link toggle-caret" data-section="tradition">Filter by Tradition</a>
+        <ul class="extra-links">
+            {% for tradition, count in top_traditions %}
+            <li class="tradition-row">
+                <a href="#" class="tradition-link" data-tradition="{{ tradition }}" data-count="{{ count }}">{{ tradition }} ({{ count }})</a>
+                <button type="button" class="tradition-add-btn" data-tradition="{{ tradition }}" title="Add as separate filter">+</button>
+            </li>
+            {% endfor %}
+            {% if more_traditions %}
+            <li class="sidenav-item expandable no-bottom-margin" id="more-traditions-li">
+                <a href="#" class="main-link toggle-caret" id="more-traditions-link">Show More Traditions...</a>
+                <ul class="extra-links no-indent">
+                    {% for tradition, count in more_traditions %}
+                    <li class="tradition-row">
+                        <a href="#" class="tradition-link" data-tradition="{{ tradition }}" data-count="{{ count }}">{{ tradition }} ({{ count }})</a>
+                        <button type="button" class="tradition-add-btn" data-tradition="{{ tradition }}" title="Add as separate filter">+</button>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </li>
+            {% endif %}
+        </ul>
+    </div>
     <div class="sidenav-item no-bottom-margin" id="filter-section">
         <div class="sidenav-filter-body" id="filter-builder-wrap">
             <div id="filter-rows"></div>
             <div id="filter-add-row">
-                <button id="filter-add-btn" title="Add filter"><span style="font-size:1.3em;line-height:1">+</span> Add filter</button>
+                <button id="filter-add-btn" title="More filters"><span style="font-size:1.3em;line-height:1">+</span> More filters</button>
             </div>
         </div>
     </div>

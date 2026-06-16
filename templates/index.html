@@ -335,6 +335,8 @@
 
         // activeFilters: array of {type, value}
         let activeFilters = [];
+        // Sidebar "Filter by Tradition" — single implicit tradition filter, ANDed with activeFilters
+        let sidebarTradition = 'All';
 
         // ---- Filter builder UI ----
         const filterRows = document.getElementById('filter-rows');
@@ -392,12 +394,16 @@
 
             const typeSelect = document.createElement('select');
             typeSelect.className = 'filter-type-select';
-            [['tradition', 'Tradition'], ['genre', 'Genre'], ['author', 'Author'], ['subcollection', 'Subcollection']].forEach(([v, l]) => {
+            const typeOptions = [['genre', 'Genre'], ['author', 'Author'], ['subcollection', 'Subcollection']];
+            // "Tradition" rows are only created via the sidebar's per-item + button, not user-selectable here
+            if (type === 'tradition') typeOptions.unshift(['tradition', 'Tradition']);
+            typeOptions.forEach(([v, l]) => {
                 const opt = document.createElement('option');
                 opt.value = v; opt.textContent = l;
-                if (v === (type || 'tradition')) opt.selected = true;
+                if (v === (type || 'genre')) opt.selected = true;
                 typeSelect.appendChild(opt);
             });
+            if (type === 'tradition') typeSelect.disabled = true;
 
             const valueInput = document.createElement('input');
             valueInput.type = 'text';
@@ -405,6 +411,7 @@
             valueInput.autocomplete = 'off';
             valueInput.spellcheck = false;
             valueInput.placeholder = 'Choose or type…';
+            if (type === 'tradition') valueInput.readOnly = true;
 
             const removeBtn = document.createElement('button');
             removeBtn.className = 'filter-remove-btn';
@@ -435,6 +442,7 @@
             });
 
             valueInput.addEventListener('click', function() {
+                if (this.readOnly) return;
                 if (this.dataset.committed === '1') {
                     this.value = '';
                     this.dataset.committed = '0';
@@ -461,6 +469,7 @@
                 acHide();
                 rebuildFilters();
                 updateFilterAddBtn();
+                updateTraditionAddButtons();
             });
 
             updateFilterAddBtn();
@@ -510,7 +519,7 @@
                 const dynamicTraditionsLi = extraLinksUl.querySelector('.dynamic-traditions');
                 const dynamicGenreLi = extraLinksUl.querySelector('.dynamic-genre');
                 if (dynamicTraditionsLi && dynamicGenreLi) {
-                    const activeTraditions = activeFilters.filter(f => f.type === 'tradition').map(f => f.value);
+                    const activeTraditions = allActiveTraditions();
                     const filteredTrad = activeTraditions.length
                         ? itemTraditions.filter(t => !activeTraditions.includes(t))
                         : itemTraditions;
@@ -526,8 +535,62 @@
             }
         };
 
-        function highlightActiveFilters() {}
+        function highlightActiveFilters() {
+            document.querySelectorAll('.sidenav .tradition-link.filter-active').forEach(el => el.classList.remove('filter-active'));
+            if (sidebarTradition !== 'All') {
+                document.querySelectorAll('.tradition-link').forEach(link => {
+                    if (link.dataset.tradition === sidebarTradition) link.classList.add('filter-active');
+                });
+            }
+        }
         function managePinnedFilters() {}
+
+        document.querySelectorAll('.tradition-link').forEach(link => {
+            link.addEventListener('click', function(event) {
+                event.preventDefault();
+                sidebarTradition = this.dataset.tradition;
+                const moreTraditionsLi = document.getElementById('more-traditions-li');
+                if (moreTraditionsLi && this.closest('#more-traditions-li') && !moreTraditionsLi.classList.contains('open')) {
+                    moreTraditionsLi.classList.add('open');
+                }
+                applyFiltersAndSearch();
+                updateIntroduction();
+            });
+        });
+
+        function isTraditionRowAdded(value) {
+            return Array.from(filterRows.querySelectorAll('.filter-row')).some(row =>
+                row.querySelector('.filter-type-select').value === 'tradition' &&
+                row.querySelector('.filter-value-input').value === value);
+        }
+
+        function updateTraditionAddButtons() {
+            document.querySelectorAll('.tradition-add-btn').forEach(btn => {
+                const added = isTraditionRowAdded(btn.dataset.tradition);
+                btn.textContent = added ? '−' : '+';
+                btn.classList.toggle('tradition-add-btn-selected', added);
+                btn.title = added ? 'Remove this filter' : 'Add as separate filter';
+            });
+        }
+
+        document.querySelectorAll('.tradition-add-btn').forEach(btn => {
+            btn.addEventListener('click', function(event) {
+                event.preventDefault();
+                const value = this.dataset.tradition;
+                if (isTraditionRowAdded(value)) {
+                    filterRows.querySelectorAll('.filter-row').forEach(row => {
+                        if (row.querySelector('.filter-type-select').value === 'tradition' &&
+                            row.querySelector('.filter-value-input').value === value) {
+                            row.remove();
+                        }
+                    });
+                } else {
+                    addFilterRow('tradition', value);
+                }
+                rebuildFilters();
+                updateTraditionAddButtons();
+            });
+        });
 
         function updateExpandedViews() {
             document.querySelectorAll('.file-item.expandable.open').forEach(expandable => {
@@ -537,7 +600,7 @@
                 if (!dynamicTraditionsLi || !dynamicGenreLi) return;
                 const itemTraditions = JSON.parse(expandable.dataset.traditions || '[]') || [];
                 const itemGenre = expandable.dataset.genre;
-                const activeTraditions = activeFilters.filter(f => f.type === 'tradition').map(f => f.value);
+                const activeTraditions = allActiveTraditions();
                 const filteredTrad = activeTraditions.length
                     ? itemTraditions.filter(t => !activeTraditions.includes(t))
                     : itemTraditions;
@@ -550,6 +613,12 @@
                 dynamicGenreLi.textContent = showGenre ? 'Genre: ' + itemGenre : '';
                 dynamicGenreLi.style.display = showGenre ? 'list-item' : 'none';
             });
+        }
+
+        function allActiveTraditions() {
+            const traditions = activeFilters.filter(f => f.type === 'tradition').map(f => f.value);
+            if (sidebarTradition !== 'All' && !traditions.includes(sidebarTradition)) traditions.push(sidebarTradition);
+            return traditions;
         }
 
         function findCaseInsensitiveKey(obj, key) {
@@ -577,6 +646,9 @@
             const descs = activeFilters
                 .filter(f => f.type !== 'author' && f.type !== 'subcollection')
                 .map(descriptionForFilter);
+            if (sidebarTradition !== 'All' && !activeFilters.some(f => f.type === 'tradition' && f.value === sidebarTradition)) {
+                descs.unshift(descriptionForFilter({ type: 'tradition', value: sidebarTradition }));
+            }
             displayDescriptions(descs);
         }
 
@@ -723,7 +795,7 @@
 
             const itemTraditions = JSON.parse(item.dataset.traditions || '[]') || [];
             const itemGenre = item.dataset.genre;
-            const activeTraditions = activeFilters.filter(f => f.type === 'tradition').map(f => f.value);
+            const activeTraditions = allActiveTraditions();
             const remainingTraditions = activeTraditions.length
                 ? itemTraditions.filter(t => !activeTraditions.includes(t))
                 : itemTraditions;
@@ -750,7 +822,8 @@
                 const genre = item.dataset.genre;
                 const authors = splitAuthors((item.dataset.author || '').normalize('NFC'));
                 const searchMatch = !item.dataset.searchHidden;
-                const filterMatch = activeFilters.every(f => {
+                const sidebarTraditionMatch = sidebarTradition === 'All' || traditions.includes(sidebarTradition);
+                const filterMatch = sidebarTraditionMatch && activeFilters.every(f => {
                     if (f.type === 'tradition') return traditions.includes(f.value);
                     if (f.type === 'genre') return genre === f.value;
                     if (f.type === 'author') return authors.some(a => a.toLowerCase() === f.value.normalize('NFC').toLowerCase());
@@ -773,8 +846,10 @@
 
             const searchSuffix = currentSearch ? ` matching "${currentSearch}"` : '';
             let headerText;
-            if (activeFilters.length > 0 || currentSearch) {
-                const filterLabel = activeFilters.map(f => f.value).join(' × ');
+            const labels = activeFilters.map(f => f.value);
+            if (sidebarTradition !== 'All' && !labels.includes(sidebarTradition)) labels.unshift(sidebarTradition);
+            if (labels.length > 0 || currentSearch) {
+                const filterLabel = labels.join(' × ');
                 headerText = filterLabel
                     ? `E-Texts: ${filterLabel} (${visibleCount} items)${searchSuffix}`
                     : `E-Texts: ${visibleCount} items${searchSuffix}`;
