@@ -81,12 +81,6 @@
                         <ul class="extra-links">
                             <li class="dynamic-traditions"></li>
                             <li class="dynamic-genre"></li>
-                            <li class="view-in-li">
-                                View in:
-                                <a href="{{ url_for('view_text', scheme='DEV', catalog_number=file.catalog_number) }}" data-scheme="DEV">Devanāgarī</a>
-                                <a href="{{ url_for('view_text', scheme='HK', catalog_number=file.catalog_number) }}" data-scheme="HK">Harvard-Kyoto</a>
-                                <a href="{{ url_for('view_text', scheme='VH', catalog_number=file.catalog_number) }}" data-scheme="VH">Velthuis</a>
-                            </li>
                             {% if file.ksts_vols %}
                             <li>
                                 KSTS PDFs:
@@ -152,12 +146,6 @@
                     <ul class="extra-links">
                         <li class="dynamic-traditions"></li>
                         <li class="dynamic-genre"></li>
-                        <li class="view-in-li">
-                            View in:
-                            <a href="{{ url_for('view_text', scheme='DEV', catalog_number=file.catalog_number) }}" data-scheme="DEV">Devanāgarī</a>
-                            <a href="{{ url_for('view_text', scheme='HK', catalog_number=file.catalog_number) }}" data-scheme="HK">Harvard-Kyoto</a>
-                            <a href="{{ url_for('view_text', scheme='VH', catalog_number=file.catalog_number) }}" data-scheme="VH">Velthuis</a>
-                        </li>
 
                         {% if file.ksts_vols %}
                         <li>
@@ -200,14 +188,14 @@
             <ul>
                 <li class="file-item expandable">
                     <div class="link-and-caret">
-                        <a href="#" onclick="downloadBundle('IAST'); return false;">All e-texts in IAST</a>
+                        <a id="download-primary-link" href="#" onclick="downloadBundle(window.currentScheme || 'IAST'); return false;">All e-texts in IAST</a>
                         <details class="caret-details">
                             <summary class="toggle-caret"></summary>
                         </details>
                     </div>
                     <div class="extra-links-wrapper">
                     <ul class="extra-links">
-                        <li>
+                        <li id="download-also-li">
                             Also available in:
                             <a href="#" onclick="downloadBundle('DEV'); return false;">Devanāgarī</a>
                             <a href="#" onclick="downloadBundle('HK'); return false;">HK</a>
@@ -847,9 +835,6 @@
 
     window.stripBrackets = (s) => s ? s.replace(/<[^<>]*>/g, '') : s;
 
-    const schemeLabels = { IAST: 'IAST', DEV: 'Devanāgarī', HK: 'Harvard-Kyoto', VH: 'Velthuis' };
-    const schemeOrder = ['IAST', 'DEV', 'HK', 'VH'];
-
     function textUrl(scheme, catalog) {
         return '/texts/' + scheme + '/' + catalog;
     }
@@ -877,22 +862,24 @@
                     link.textContent = title + (author ? ' - ' + author : '') + ' - ' + catalog;
                 }
             }
-            const viewInLi = item.querySelector('.view-in-li');
-            if (viewInLi) {
-                const catalog = (item.querySelector('a.main-link') && item.querySelector('a.main-link').dataset.catalog)
-                    || item.dataset.catalog || '';
-                const others = schemeOrder.filter(s => s !== toScheme);
-                const anchors = viewInLi.querySelectorAll('a[data-scheme]');
-                anchors.forEach((a, i) => {
-                    const s = others[i];
-                    if (s) {
-                        a.href = textUrl(s, catalog);
-                        a.dataset.scheme = s;
-                        a.textContent = schemeLabels[s];
-                    }
-                });
-            }
         });
+
+        const schemeNames = { IAST: 'IAST', DEV: 'Devanāgarī', HK: 'HK', VH: 'VH' };
+        const allSchemes = ['IAST', 'DEV', 'HK', 'VH'];
+        const primaryLink = document.getElementById('download-primary-link');
+        if (primaryLink) {
+            primaryLink.textContent = 'All e-texts in ' + schemeNames[toScheme];
+        }
+        const alsoLi = document.getElementById('download-also-li');
+        if (alsoLi) {
+            const others = allSchemes.filter(s => s !== toScheme);
+            const anchors = alsoLi.querySelectorAll('a');
+            anchors.forEach((a, i) => {
+                const s = others[i];
+                a.textContent = schemeNames[s];
+                a.onclick = function() { downloadBundle(s); return false; };
+            });
+        }
     }
 
     schemeSelect.addEventListener('change', function() {
