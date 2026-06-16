@@ -122,10 +122,12 @@
             <h2>E-Texts</h2>
             <div id="search-sort-bar">
                 <input type="search" id="search-input" placeholder="Filter by title, author, or catalog #" autocomplete="off" spellcheck="false">
-                <span class="bar-divider"></span>
-                <button class="sort-btn" data-sort="title" style="margin-left:6px">Title</button>
-                <button class="sort-btn" data-sort="author">Author</button>
-                <button class="sort-btn" data-sort="catalog" style="margin-right:6px">Catalog #</button>
+                <div id="sort-box">
+                    <span class="sort-label">Sort by</span>
+                    <button class="sort-btn" data-sort="title">Title</button>
+                    <button class="sort-btn" data-sort="author">Author</button>
+                    <button class="sort-btn" data-sort="catalog">Catalog #</button>
+                </div>
             </div>
             <p id="e-texts-info-text">Click arrows beside items for more info.</p>
             <ul>

@@ -740,12 +740,9 @@ a.inline-link:hover,
 /* ---- Search / sort bar ---- */
 #search-sort-bar {
     display: flex;
-    align-items: center;
-    gap: 0;
+    align-items: stretch;
+    gap: 8px;
     margin: 0.4rem 0 0.8rem;
-    border: 1px solid #c5b97a;
-    border-radius: 5px;
-    background: #f7f4ee;
     width: 100%;
 }
 
@@ -753,9 +750,9 @@ a.inline-link:hover,
     flex: 1 1 180px;
     min-width: 160px;
     padding: 6px 10px;
-    border: none;
-    border-right: 1px solid #c5b97a;
-    background: transparent;
+    border: 1px solid #c5b97a;
+    border-radius: 5px;
+    background: #f7f4ee;
     color: #252b29;
     font-family: "Noto Sans", "Noto Sans Devanagari", sans-serif;
     font-size: 0.9em;
@@ -764,6 +761,16 @@ a.inline-link:hover,
 
 #search-input:focus {
     background: #fff;
+}
+
+#sort-box {
+    display: flex;
+    align-items: center;
+    border: 1px solid #c5b97a;
+    border-radius: 5px;
+    background: #f7f4ee;
+    padding: 0 4px;
+    flex-shrink: 0;
 }
 
 #strict-label {
@@ -789,13 +796,14 @@ a.inline-link:hover,
 }
 
 
-.bar-divider {
-    display: inline-block;
-    width: 5px;
-    align-self: stretch;
-    background: #c5b97a;
-    margin: 0;
-    flex-shrink: 0;
+
+.sort-label {
+    font-family: "Cabin", sans-serif;
+    font-size: 0.85em;
+    font-weight: 600;
+    color: #888;
+    white-space: nowrap;
+    padding: 0 8px;
 }
 
 .sort-btn {
