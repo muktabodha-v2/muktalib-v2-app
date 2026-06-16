@@ -335,8 +335,6 @@
 
         // activeFilters: array of {type, value}
         let activeFilters = [];
-        // Sidebar "Filter by Tradition" — single implicit tradition filter, ANDed with activeFilters
-        let sidebarTradition = 'All';
 
         // ---- Filter builder UI ----
         const filterRows = document.getElementById('filter-rows');
@@ -345,6 +343,36 @@
 
         function getUsedValues(type) {
             return new Set(activeFilters.filter(f => f.type === type).map(f => f.value));
+        }
+
+        // Count items that would match all current filters PLUS one additional {type, value}
+        function countFiltered(type, value) {
+            let n = 0;
+            fileItems.forEach(item => {
+                if (item.dataset.searchHidden) return;
+                const traditions = JSON.parse(item.dataset.traditions || '[]') || [];
+                const genre = item.dataset.genre;
+                const authors = splitAuthors((item.dataset.author || '').normalize('NFC'));
+                const subcollections = JSON.parse(item.dataset.subcollections || '[]');
+                for (const f of activeFilters) {
+                    if (f.type === 'tradition' && !traditions.includes(f.value)) return;
+                    if (f.type === 'genre' && genre !== f.value) return;
+                    if (f.type === 'author' && !authors.some(a => a.toLowerCase() === f.value.normalize('NFC').toLowerCase())) return;
+                    if (f.type === 'subcollection' && !subcollections.includes(f.value)) return;
+                }
+                // Test the candidate additional filter
+                if (type === 'tradition' && !traditions.includes(value)) return;
+                if (type === 'genre' && genre !== value) return;
+                if (type === 'author' && !authors.some(a => a.toLowerCase() === value.normalize('NFC').toLowerCase())) return;
+                if (type === 'subcollection' && !subcollections.includes(value)) return;
+                n++;
+            });
+            return n;
+        }
+
+        function formatCount(abs, filtered) {
+            if (filtered === abs) return '(' + abs + ')';
+            return '(' + abs + ' → ' + filtered + ')';
         }
 
         // One shared custom dropdown div, repositioned to the active input
@@ -362,10 +390,11 @@
             acActiveInput = input;
             acDropdown.innerHTML = '';
             if (!entries.length) { acHide(); return; }
-            entries.forEach(([val, count]) => {
+            entries.forEach(([val, count, filteredCount]) => {
                 const item = document.createElement('div');
                 item.className = 'filter-ac-item';
-                item.innerHTML = '<span class="filter-ac-val">' + val + '</span><span class="filter-ac-count">(' + count + ')</span>';
+                const countStr = filteredCount !== undefined ? formatCount(count, filteredCount) : '(' + count + ')';
+                item.innerHTML = '<span class="filter-ac-val">' + val + '</span><span class="filter-ac-count">' + countStr + '</span>';
                 item.addEventListener('mousedown', function(e) {
                     e.preventDefault();
                     input.value = val;
@@ -428,9 +457,11 @@
                 const strict = window.currentScheme === 'IAST' && strictCheckbox.checked;
                 const normalize = s => strict ? s.toLowerCase() : toIASTreduced(s.toLowerCase());
                 const q = normalize(query);
+                const hasActiveFilters = activeFilters.length > 0;
                 return Object.entries(filterIndex[t] || {})
                     .filter(([val]) => !used.has(val) && normalize(val).includes(q))
-                    .sort((a, b) => b[1] - a[1]);
+                    .map(([val, abs]) => [val, abs, hasActiveFilters ? countFiltered(t, val) : abs])
+                    .sort((a, b) => b[2] - a[2]);
             }
 
             if (value) { valueInput.value = value; valueInput.dataset.committed = '1'; }
@@ -469,7 +500,6 @@
                 acHide();
                 rebuildFilters();
                 updateFilterAddBtn();
-                updateTraditionAddButtons();
             });
 
             updateFilterAddBtn();
@@ -535,25 +565,39 @@
             }
         };
 
+        function isTraditionSelected(value) {
+            return isTraditionRowAdded(value);
+        }
+
         function highlightActiveFilters() {
-            document.querySelectorAll('.sidenav .tradition-link.filter-active').forEach(el => el.classList.remove('filter-active'));
-            if (sidebarTradition !== 'All') {
-                document.querySelectorAll('.tradition-link').forEach(link => {
-                    if (link.dataset.tradition === sidebarTradition) link.classList.add('filter-active');
-                });
-            }
+            document.querySelectorAll('.tradition-link').forEach(link => {
+                link.classList.toggle('filter-active', isTraditionSelected(link.dataset.tradition));
+            });
         }
         function managePinnedFilters() {}
+
+        function updateTraditionCounts() {
+            const hasActiveFilters = activeFilters.length > 0;
+            document.querySelectorAll('.tradition-link').forEach(link => {
+                const tradition = link.dataset.tradition;
+                const abs = parseInt(link.dataset.count, 10);
+                const countStr = hasActiveFilters
+                    ? formatCount(abs, countFiltered('tradition', tradition))
+                    : '(' + abs + ')';
+                link.textContent = tradition + ' ' + countStr;
+            });
+        }
 
         document.querySelectorAll('.tradition-link').forEach(link => {
             link.addEventListener('click', function(event) {
                 event.preventDefault();
-                sidebarTradition = this.dataset.tradition;
-                const moreTraditionsLi = document.getElementById('more-traditions-li');
-                if (moreTraditionsLi && this.closest('#more-traditions-li') && !moreTraditionsLi.classList.contains('open')) {
-                    moreTraditionsLi.classList.add('open');
-                }
-                applyFiltersAndSearch();
+                const value = this.dataset.tradition;
+                // Remove all existing tradition rows, then add one for the clicked tradition
+                filterRows.querySelectorAll('.filter-row').forEach(row => {
+                    if (row.querySelector('.filter-type-select').value === 'tradition') row.remove();
+                });
+                addFilterRow('tradition', value);
+                rebuildFilters();
                 updateIntroduction();
             });
         });
@@ -565,11 +609,13 @@
         }
 
         function updateTraditionAddButtons() {
+            const hasFilters = activeFilters.length > 0;
             document.querySelectorAll('.tradition-add-btn').forEach(btn => {
-                const added = isTraditionRowAdded(btn.dataset.tradition);
-                btn.textContent = added ? '−' : '+';
-                btn.classList.toggle('tradition-add-btn-selected', added);
-                btn.title = added ? 'Remove this filter' : 'Add as separate filter';
+                const selected = isTraditionSelected(btn.dataset.tradition);
+                btn.textContent = selected ? '−' : '+';
+                btn.classList.toggle('tradition-add-btn-selected', selected);
+                btn.title = selected ? 'Remove this filter' : 'Add as separate filter';
+                btn.style.visibility = (hasFilters || selected) ? 'visible' : 'hidden';
             });
         }
 
@@ -577,7 +623,7 @@
             btn.addEventListener('click', function(event) {
                 event.preventDefault();
                 const value = this.dataset.tradition;
-                if (isTraditionRowAdded(value)) {
+                if (isTraditionSelected(value)) {
                     filterRows.querySelectorAll('.filter-row').forEach(row => {
                         if (row.querySelector('.filter-type-select').value === 'tradition' &&
                             row.querySelector('.filter-value-input').value === value) {
@@ -588,7 +634,6 @@
                     addFilterRow('tradition', value);
                 }
                 rebuildFilters();
-                updateTraditionAddButtons();
             });
         });
 
@@ -616,9 +661,7 @@
         }
 
         function allActiveTraditions() {
-            const traditions = activeFilters.filter(f => f.type === 'tradition').map(f => f.value);
-            if (sidebarTradition !== 'All' && !traditions.includes(sidebarTradition)) traditions.push(sidebarTradition);
-            return traditions;
+            return activeFilters.filter(f => f.type === 'tradition').map(f => f.value);
         }
 
         function findCaseInsensitiveKey(obj, key) {
@@ -646,9 +689,6 @@
             const descs = activeFilters
                 .filter(f => f.type !== 'author' && f.type !== 'subcollection')
                 .map(descriptionForFilter);
-            if (sidebarTradition !== 'All' && !activeFilters.some(f => f.type === 'tradition' && f.value === sidebarTradition)) {
-                descs.unshift(descriptionForFilter({ type: 'tradition', value: sidebarTradition }));
-            }
             displayDescriptions(descs);
         }
 
@@ -822,8 +862,7 @@
                 const genre = item.dataset.genre;
                 const authors = splitAuthors((item.dataset.author || '').normalize('NFC'));
                 const searchMatch = !item.dataset.searchHidden;
-                const sidebarTraditionMatch = sidebarTradition === 'All' || traditions.includes(sidebarTradition);
-                const filterMatch = sidebarTraditionMatch && activeFilters.every(f => {
+                const filterMatch = activeFilters.every(f => {
                     if (f.type === 'tradition') return traditions.includes(f.value);
                     if (f.type === 'genre') return genre === f.value;
                     if (f.type === 'author') return authors.some(a => a.toLowerCase() === f.value.normalize('NFC').toLowerCase());
@@ -847,7 +886,6 @@
             const searchSuffix = currentSearch ? ` matching "${currentSearch}"` : '';
             let headerText;
             const labels = activeFilters.map(f => f.value);
-            if (sidebarTradition !== 'All' && !labels.includes(sidebarTradition)) labels.unshift(sidebarTradition);
             if (labels.length > 0 || currentSearch) {
                 const filterLabel = labels.join(' × ');
                 headerText = filterLabel
@@ -861,6 +899,8 @@
             updateExpandedViews();
             highlightActiveFilters();
             managePinnedFilters();
+            updateTraditionCounts();
+            updateTraditionAddButtons();
         }
 
         searchInput.addEventListener('input', function() {

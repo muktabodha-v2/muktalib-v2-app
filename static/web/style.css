@@ -587,7 +587,7 @@ a.inline-link:hover,
 /* Style for the links inside */
 .sidenav .sidenav-item .extra-links li a {
     display: block;
-    padding: 5px 20px;
+    padding: 5px;
     max-width: none;
     white-space: normal;
 }
@@ -610,6 +610,7 @@ a.inline-link:hover,
 
 .tradition-add-btn {
     flex: 0 0 auto;
+    visibility: hidden;
     margin: 5px 10px 5px 0;
     padding: 0;
     width: 22px;
@@ -726,7 +727,7 @@ a.inline-link:hover,
     cursor: pointer;
     white-space: nowrap;
     text-align: left;
-    padding-left: 16px;
+    padding-left: 8px;
 }
 
 #filter-add-btn:hover:not(:disabled) {
