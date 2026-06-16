@@ -401,9 +401,11 @@
 
             function getEntries(t, query) {
                 const used = getUsedValues(t);
-                const q = query.toLowerCase();
+                const strict = window.currentScheme === 'IAST' && strictCheckbox.checked;
+                const normalize = s => strict ? s.toLowerCase() : toIASTreduced(s.toLowerCase());
+                const q = normalize(query);
                 return Object.entries(filterIndex[t] || {})
-                    .filter(([val]) => !used.has(val) && val.toLowerCase().includes(q))
+                    .filter(([val]) => !used.has(val) && normalize(val).includes(q))
                     .sort((a, b) => b[1] - a[1]);
             }
 
