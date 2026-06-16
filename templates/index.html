@@ -67,7 +67,7 @@
                 <p class="whats-new-date">Added {{ group.date }}</p>
                 <ul class="whats-new-list">
                     {% for file in group.texts %}
-                    <li class="file-item expandable" data-genre="{{ file.genre }}" data-traditions='{{ file.traditions | tojson }}'>
+                    <li class="file-item expandable" data-genre="{{ file.genre }}" data-traditions='{{ file.traditions | tojson }}' data-subcollections='{{ ((["KSTS"] if file.ksts_vols else []) + (["IFP"] if file.catalog_number.startswith("I") else [])) | tojson }}'>
                         <div class="link-and-caret">
                             <a href="{{ url_for('view_text', scheme='IAST', catalog_number=file.catalog_number) }}" class="main-link" data-catalog="{{ file.catalog_number }}">
                                 {{ file.title }}{% if file.author != 'Unknown' %} - {{ file.author }}{% endif %} - {{ file.catalog_number }}
@@ -132,7 +132,7 @@
             <p id="e-texts-info-text">Click arrows beside items for more info.</p>
             <ul>
                 {% for file in file_data %}
-                <li class="file-item expandable" data-genre="{{ file.genre }}" data-traditions='{{ file.traditions | tojson }}' data-title="{{ file.title }}" data-author="{{ file.author }}" data-catalog="{{ file.catalog_number }}">
+                <li class="file-item expandable" data-genre="{{ file.genre }}" data-traditions='{{ file.traditions | tojson }}' data-title="{{ file.title }}" data-author="{{ file.author }}" data-catalog="{{ file.catalog_number }}" data-subcollections='{{ ((["KSTS"] if file.ksts_vols else []) + (["IFP"] if file.catalog_number.startswith("I") else [])) | tojson }}'>
                     <div class="link-and-caret">
                         {% if file.is_new %}<span class="new-badge" title="added: {{ file.added_date }}">New</span>{% endif %}
                         <a href="{{ url_for('view_text', scheme='IAST', catalog_number=file.catalog_number) }}" class="main-link" data-catalog="{{ file.catalog_number }}">
@@ -306,7 +306,7 @@
         const descriptionCaret = document.getElementById('description-caret');
 
         // ---- Build filter value index from DOM ----
-        const filterIndex = { tradition: {}, genre: {}, author: {} };
+        const filterIndex = { tradition: {}, genre: {}, author: {}, subcollection: {} };
         fileItems.forEach(item => {
             const traditions = JSON.parse(item.dataset.traditions || '[]') || [];
             traditions.forEach(t => { filterIndex.tradition[t] = (filterIndex.tradition[t] || 0) + 1; });
@@ -314,6 +314,8 @@
             if (genre && genre !== 'None') filterIndex.genre[genre] = (filterIndex.genre[genre] || 0) + 1;
             const author = (item.dataset.author || '').normalize('NFC');
             if (author && author !== 'Unknown') filterIndex.author[author] = (filterIndex.author[author] || 0) + 1;
+            const subcollections = JSON.parse(item.dataset.subcollections || '[]');
+            subcollections.forEach(s => { filterIndex.subcollection[s] = (filterIndex.subcollection[s] || 0) + 1; });
         });
 
         const totalItems = fileItems.length;
@@ -377,7 +379,7 @@
 
             const typeSelect = document.createElement('select');
             typeSelect.className = 'filter-type-select';
-            [['tradition', 'Tradition'], ['genre', 'Genre'], ['author', 'Author']].forEach(([v, l]) => {
+            [['tradition', 'Tradition'], ['genre', 'Genre'], ['author', 'Author'], ['subcollection', 'Subcollection']].forEach(([v, l]) => {
                 const opt = document.createElement('option');
                 opt.value = v; opt.textContent = l;
                 if (v === (type || 'tradition')) opt.selected = true;
@@ -555,12 +557,13 @@
                 const key = findCaseInsensitiveKey(genreDescriptions, f.value);
                 return { type: 'Genre', name: key || f.value, text: key ? genreDescriptions[key] : null };
             }
+            if (f.type === 'subcollection') return { type: 'Subcollection', name: f.value, text: null };
             return { type: 'Author', name: f.value, text: null };
         }
 
         function updateIntroduction() {
             const descs = activeFilters
-                .filter(f => f.type !== 'author')
+                .filter(f => f.type !== 'author' && f.type !== 'subcollection')
                 .map(descriptionForFilter);
             displayDescriptions(descs);
         }
@@ -711,6 +714,7 @@
                     if (f.type === 'tradition') return traditions.includes(f.value);
                     if (f.type === 'genre') return genre === f.value;
                     if (f.type === 'author') return author.normalize('NFC').toLowerCase() === f.value.normalize('NFC').toLowerCase();
+                    if (f.type === 'subcollection') return JSON.parse(item.dataset.subcollections || '[]').includes(f.value);
                     return true;
                 });
                 if (filterMatch && searchMatch) {
