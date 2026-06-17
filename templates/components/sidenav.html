@@ -19,6 +19,7 @@
             {% for tradition, count in top_traditions %}
             <li class="tradition-row">
                 <a href="#" class="tradition-link" data-tradition="{{ tradition }}" data-count="{{ count }}">{{ tradition }} ({{ count }})</a>
+                <span class="tradition-filtered-count"></span>
                 <button type="button" class="tradition-add-btn" data-tradition="{{ tradition }}" title="Add as separate filter">+</button>
             </li>
             {% endfor %}

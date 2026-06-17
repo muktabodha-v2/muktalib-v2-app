@@ -397,8 +397,13 @@
                 item.innerHTML = '<span class="filter-ac-val">' + val + '</span><span class="filter-ac-count">' + countStr + '</span>';
                 item.addEventListener('mousedown', function(e) {
                     e.preventDefault();
-                    input.value = val;
-                    input.dataset.committed = '1';
+                    const filterRow = input.closest('.filter-row');
+                    if (filterRow && filterRow._setCommitted) {
+                        filterRow._setCommitted(val);
+                    } else {
+                        input.value = val;
+                        input.dataset.committed = '1';
+                    }
                     acHide();
                     input.blur();
                     input.dispatchEvent(new Event('change'));
@@ -421,33 +426,22 @@
             const row = document.createElement('div');
             row.className = 'filter-row';
 
-            const typeSelect = document.createElement('select');
-            typeSelect.className = 'filter-type-select';
-            const typeOptions = [['genre', 'Genre'], ['author', 'Author'], ['subcollection', 'Subcollection']];
-            // "Tradition" rows are only created via the sidebar's per-item + button, not user-selectable here
-            if (type === 'tradition') typeOptions.unshift(['tradition', 'Tradition']);
-            typeOptions.forEach(([v, l]) => {
-                const opt = document.createElement('option');
-                opt.value = v; opt.textContent = l;
-                if (v === (type || 'genre')) opt.selected = true;
-                typeSelect.appendChild(opt);
-            });
-            if (type === 'tradition') typeSelect.disabled = true;
+            // Hidden inputs to track type/value for rebuildFilters
+            const typeInput = document.createElement('input');
+            typeInput.type = 'hidden';
+            typeInput.className = 'filter-type-select';
+            typeInput.value = type || 'genre';
 
             const valueInput = document.createElement('input');
-            valueInput.type = 'text';
+            valueInput.type = 'hidden';
             valueInput.className = 'filter-value-input';
-            valueInput.autocomplete = 'off';
-            valueInput.spellcheck = false;
-            valueInput.placeholder = 'Choose or type…';
-            if (type === 'tradition') valueInput.readOnly = true;
 
             const removeBtn = document.createElement('button');
             removeBtn.className = 'filter-remove-btn';
             removeBtn.textContent = '×';
             removeBtn.title = 'Remove filter';
 
-            row.appendChild(typeSelect);
+            row.appendChild(typeInput);
             row.appendChild(valueInput);
             row.appendChild(removeBtn);
             filterRows.appendChild(row);
@@ -464,36 +458,74 @@
                     .sort((a, b) => b[2] - a[2]);
             }
 
-            if (value) { valueInput.value = value; valueInput.dataset.committed = '1'; }
+            function renderCommitted(t, v) {
+                const existing = row.querySelector('.filter-row-label');
+                if (existing) existing.remove();
+                const editor = row.querySelector('.filter-row-editor');
+                if (editor) editor.remove();
+                const label = document.createElement('div');
+                label.className = 'filter-row-label';
+                const typeNames = { tradition: 'Tradition', genre: 'Genre', author: 'Author', subcollection: 'Subcollection' };
+                label.innerHTML = '<span class="filter-row-type">' + (typeNames[t] || t) + '</span><span class="filter-row-value">' + v + '</span>';
+                row.insertBefore(label, removeBtn);
+            }
 
-            typeSelect.addEventListener('change', function() {
-                valueInput.value = '';
-                acHide();
+            function setCommitted(v) {
+                valueInput.value = v;
+                renderCommitted(typeInput.value, v);
                 rebuildFilters();
-            });
+                updateFilterAddBtn();
+            }
+            row._setCommitted = setCommitted;
 
-            valueInput.addEventListener('click', function() {
-                if (this.readOnly) return;
-                if (this.dataset.committed === '1') {
-                    this.value = '';
-                    this.dataset.committed = '0';
+            if (value) {
+                setCommitted(value);
+            } else {
+                // Uncommitted: show the editor (type select + text input)
+                const typeSelect = document.createElement('select');
+                typeSelect.className = 'filter-type-select-ui';
+                const typeOptions = [['genre', 'Genre'], ['author', 'Author'], ['subcollection', 'Subcollection']];
+                typeOptions.forEach(([v, l]) => {
+                    const opt = document.createElement('option');
+                    opt.value = v; opt.textContent = l;
+                    typeSelect.appendChild(opt);
+                });
+
+                const textInput = document.createElement('input');
+                textInput.type = 'text';
+                textInput.className = 'filter-value-input-ui';
+                textInput.autocomplete = 'off';
+                textInput.spellcheck = false;
+                textInput.placeholder = 'Choose or type…';
+
+                const editor = document.createElement('div');
+                editor.className = 'filter-row-editor';
+                editor.appendChild(typeSelect);
+                editor.appendChild(textInput);
+                row.insertBefore(editor, removeBtn);
+
+                typeSelect.addEventListener('change', function() {
+                    textInput.value = '';
+                    acHide();
+                    typeInput.value = this.value;
                     rebuildFilters();
-                }
-                acShow(this, getEntries(typeSelect.value, this.value));
-            });
+                });
 
-            valueInput.addEventListener('input', function() {
-                this.dataset.committed = '0';
-                acShow(this, getEntries(typeSelect.value, this.value));
-                rebuildFilters();
-            });
+                textInput.addEventListener('click', function() {
+                    acShow(this, getEntries(typeSelect.value, this.value));
+                });
 
-            valueInput.addEventListener('change', rebuildFilters);
+                textInput.addEventListener('input', function() {
+                    acShow(this, getEntries(typeSelect.value, this.value));
+                    rebuildFilters();
+                });
 
-            valueInput.addEventListener('blur', function() {
-                // Small delay so mousedown on dropdown item fires first
-                setTimeout(acHide, 150);
-            });
+                textInput.addEventListener('blur', function() {
+                    setTimeout(acHide, 150);
+                });
+
+                // Wire autocomplete to use this row's setCommitted via _setCommitted on row
+            }
 
             removeBtn.addEventListener('click', function() {
                 row.remove();
@@ -525,7 +557,7 @@
 
         filterAddBtn.addEventListener('click', function() {
             addFilterRow();
-            const inputs = filterRows.querySelectorAll('.filter-value-input');
+            const inputs = filterRows.querySelectorAll('.filter-value-input-ui');
             if (inputs.length) setTimeout(() => inputs[inputs.length - 1].focus(), 0);
         });
 
@@ -578,13 +610,20 @@
 
         function updateTraditionCounts() {
             const hasActiveFilters = activeFilters.length > 0;
-            document.querySelectorAll('.tradition-link').forEach(link => {
+            document.querySelectorAll('.tradition-row').forEach(row => {
+                const link = row.querySelector('.tradition-link');
+                const badge = row.querySelector('.tradition-filtered-count');
                 const tradition = link.dataset.tradition;
                 const abs = parseInt(link.dataset.count, 10);
-                const countStr = hasActiveFilters
-                    ? formatCount(abs, countFiltered('tradition', tradition))
-                    : '(' + abs + ')';
-                link.textContent = tradition + ' ' + countStr;
+                link.textContent = tradition + ' (' + abs + ')';
+                if (badge) {
+                    if (hasActiveFilters) {
+                        const filtered = countFiltered('tradition', tradition);
+                        badge.textContent = filtered !== abs ? filtered : '';
+                    } else {
+                        badge.textContent = '';
+                    }
+                }
             });
         }
 
