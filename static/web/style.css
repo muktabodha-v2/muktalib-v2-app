@@ -433,6 +433,11 @@ a.inline-link:hover,
 
 .description-header-line h2 {
     margin-top: 0.2em;
+    font-size: 1.4rem;
+}
+
+.description-header-line h2.description-header-filter {
+    font-size: 1.9rem;
 }
 
 #description-caret {
@@ -836,7 +841,7 @@ a.inline-link:hover,
 .multi-desc-heading {
     font-family: "Cormorant Upright", serif;
     color: #05533e;
-    font-size: 1.3rem;
+    font-size: 1.9rem;
     margin: 0 0 0.4rem;
 }
 

@@ -746,6 +746,7 @@
                 const isHtml = d && (/^\s*<[^>]+>/.test(d) || /&[a-z]+;/i.test(d));
                 bodyHtml = d ? (isHtml ? d : '<p>' + d + '</p>') : '<p>No description available.</p>';
                 descriptionHeader.textContent = 'Introduction and What\u2019s New';
+                descriptionHeader.classList.remove('description-header-filter');
                 headerLine.classList.add('centered');
             } else if (descs.length === 1) {
                 const d = descs[0];
@@ -753,6 +754,7 @@
                 const isHtml = text && (/^\s*<[^>]+>/.test(text) || /&[a-z]+;/i.test(text));
                 bodyHtml = text ? (isHtml ? text : '<p>' + text + '</p>') : '<p>No description available.</p>';
                 descriptionHeader.textContent = d.type + ': ' + d.name;
+                descriptionHeader.classList.add('description-header-filter');
                 headerLine.classList.remove('centered');
             } else {
                 bodyHtml = descs.map(d => {
@@ -761,7 +763,8 @@
                     const body = text ? (isHtml ? text : '<p>' + text + '</p>') : '<p>No description available.</p>';
                     return '<div class="multi-desc-block"><h3 class="multi-desc-heading">' + d.type + ': ' + d.name + '</h3>' + body + '</div>';
                 }).join('');
-                descriptionHeader.textContent = 'Filtered Descriptions';
+                descriptionHeader.textContent = 'Filter Category Descriptions';
+                descriptionHeader.classList.remove('description-header-filter');
                 headerLine.classList.remove('centered');
             }
 
