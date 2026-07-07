@@ -882,7 +882,7 @@ a.inline-link:hover,
     flex-shrink: 0;
 }
 
-#strict-label {
+#fuzzy-label {
     display: flex;
     align-items: center;
     gap: 0.3rem;
@@ -898,10 +898,14 @@ a.inline-link:hover,
     text-align: center;
 }
 
-#strict-label input[type="checkbox"] {
+#fuzzy-label input[type="checkbox"] {
     accent-color: #05533e;
     cursor: pointer;
     margin: 0;
+}
+
+#fuzzy-label-text {
+    cursor: help;
 }
 
 

@@ -453,8 +453,8 @@
 
             function getEntries(t, query) {
                 const used = getUsedValues(t);
-                const strict = window.getCurrentScheme() === 'IAST' && strictCheckbox.checked;
-                const normalize = s => strict ? s.toLowerCase() : toIASTreduced(s.toLowerCase());
+                const fuzzy = window.getCurrentScheme() === 'IAST' && fuzzyCheckbox.checked;
+                const normalize = s => fuzzy ? toIASTreduced(s.toLowerCase()) : s.toLowerCase();
                 const q = normalize(query);
                 const hasActiveFilters = activeFilters.length > 0;
                 return Object.entries(filterIndex[t] || {})
@@ -801,7 +801,7 @@
 
         // ---- Search and sort ----
         const searchInput = document.getElementById('search-input');
-        const strictCheckbox = document.getElementById('strict-search');
+        const fuzzyCheckbox = document.getElementById('fuzzy-search');
         const sortButtons = document.querySelectorAll('.sort-btn');
         const eTextsList = document.querySelector('#e-texts > ul');
         let currentSort = 'title';
@@ -826,24 +826,35 @@
                 .replace(/[ḥḤ]/g, 'h');
         }
 
+        // Fuzzy applies only to IAST (diacritic reduction) and HK (case-insensitivity);
+        // DEV and VH have no fuzzy option and are always exact/case-sensitive.
         function normalizeField(s) {
-            s = s.replace(/<[^<>]*>/g, '').toLowerCase();
-            return (window.getCurrentScheme() === 'IAST' && strictCheckbox.checked) ? s : toIASTreduced(s);
+            const scheme = window.getCurrentScheme();
+            const fuzzy = fuzzyCheckbox.checked && (scheme === 'IAST' || scheme === 'HK');
+            const reduceFn = (scheme === 'IAST' && fuzzy) ? toIASTreduced : null;
+            const caseInsensitive = scheme === 'IAST' || (scheme === 'HK' && fuzzy);
+            if (window.normalizeFieldForSearch) return window.normalizeFieldForSearch(s, reduceFn, caseInsensitive);
+            s = s.replace(/<[^<>]*>/g, '');
+            if (caseInsensitive) s = s.toLowerCase();
+            return reduceFn ? reduceFn(s) : s;
         }
 
-        function queryToIAST(raw) {
-            if (window.getCurrentScheme() === 'IAST') {
+        function normalizeQuery(raw) {
+            const scheme = window.getCurrentScheme();
+            const fuzzy = fuzzyCheckbox.checked && (scheme === 'IAST' || scheme === 'HK');
+            if (scheme === 'IAST') {
                 const lower = raw.toLowerCase();
-                return strictCheckbox.checked ? lower : toIASTreduced(lower);
+                return fuzzy ? toIASTreduced(lower) : lower;
             }
-            // Convert query from active scheme to IAST via skrutable, then IASTreduced for matching
-            const converted = window.queryToIAST ? window.queryToIAST(raw) : raw;
-            return toIASTreduced(converted.toLowerCase());
+            // Query typed natively in the active scheme; round-trip scheme->IAST->scheme
+            // so it lands in the same representation as the (also scheme-rendered) field.
+            const rendered = window.queryToIAST ? window.queryToIAST(raw) : raw;
+            return (scheme === 'HK' && fuzzy) ? rendered.toLowerCase() : rendered;
         }
 
         function applySearchFilter() {
             const raw = currentSearch.trim();
-            const q = queryToIAST(raw);
+            const q = normalizeQuery(raw);
             fileItems.forEach(item => {
                 if (!q) {
                     item.removeAttribute('data-search-hidden');
@@ -852,7 +863,7 @@
                 const title = normalizeField(item.dataset.title || '');
                 const author = normalizeField(item.dataset.author || '');
                 const catalog = (item.dataset.catalog || '').toLowerCase();
-                const match = title.includes(q) || author.includes(q) || catalog.includes(q);
+                const match = title.includes(q) || author.includes(q) || catalog.includes(raw.toLowerCase());
                 if (match) {
                     item.removeAttribute('data-search-hidden');
                 } else {
@@ -955,7 +966,7 @@
             applyFiltersAndSearch();
         });
 
-        strictCheckbox.addEventListener('change', function() {
+        fuzzyCheckbox.addEventListener('change', function() {
             applyFiltersAndSearch();
         });
 
@@ -996,7 +1007,8 @@
     const Transliterator = Skrutable.Transliterator;
 
     const schemeSelect = document.getElementById('scheme-select');
-    const strictLabel = document.getElementById('strict-label');
+    const fuzzyLabel = document.getElementById('fuzzy-label');
+    const fuzzyLabelText = document.getElementById('fuzzy-label-text');
     const savedScheme = sessionStorage.getItem('displayScheme') || 'IAST';
     schemeSelect.value = savedScheme;
 
@@ -1017,18 +1029,24 @@
         return fromTransliterators[fromScheme];
     }
 
+    // Query is typed in the active scheme's own notation, same as displayed text.
+    // Route it through the same IAST->scheme transliterator as the field so both
+    // sides land in identical representation (scheme text, or IAST if scheme=IAST).
     window.queryToIAST = function(raw) {
         const scheme = window.getCurrentScheme();
         if (!raw || scheme === 'IAST') return raw;
         try {
-            return getFromTransliterator(scheme).transliterate(raw.normalize('NFC'));
+            const iast = getFromTransliterator(scheme).transliterate(raw.normalize('NFC'));
+            return getTransliterator(scheme).transliterate(iast);
         } catch(e) {
             return raw;
         }
     };
 
-    function updateStrictVisibility() {
-        strictLabel.style.display = window.getCurrentScheme() === 'IAST' ? '' : 'none';
+    function updateFuzzyVisibility() {
+        const scheme = window.getCurrentScheme();
+        fuzzyLabel.style.display = (scheme === 'IAST' || scheme === 'HK') ? '' : 'none';
+        fuzzyLabelText.textContent = 'fuzzy';
     }
 
     function tokenizeTitle(s) {
@@ -1051,6 +1069,24 @@
         return tokenizeTitle(s.normalize('NFC')).map(tok =>
             tok.kind === 'english' ? tok.text : T.transliterate(tok.text)
         ).join('');
+    };
+
+    // Search-field normalization: Sanskrit tokens are transliterated to the active
+    // scheme (or left as IAST); English holdout tokens (marked with <...> in the
+    // source data) are never transliterated or diacritic-reduced, only lowercased,
+    // so plain-English words inside titles/authors stay searchable in every scheme.
+    // caseInsensitive/reduceFn: IAST is always case-insensitive (fuzzy only adds
+    // diacritic-reduction); HK is case-insensitive only when fuzzy is on; DEV/VH never.
+    window.normalizeFieldForSearch = function(s, reduceFn, caseInsensitive) {
+        if (!s) return s;
+        const scheme = window.getCurrentScheme();
+        const T = scheme !== 'IAST' ? getTransliterator(scheme) : null;
+        return tokenizeTitle(s.normalize('NFC')).map(tok => {
+            if (tok.kind === 'english') return tok.text.toLowerCase();
+            const sanskrit = T ? T.transliterate(tok.text) : tok.text;
+            const cased = caseInsensitive ? sanskrit.toLowerCase() : sanskrit;
+            return reduceFn ? reduceFn(cased) : cased;
+        }).join('');
     };
 
     window.stripBrackets = (s) => s ? s.replace(/<[^<>]*>/g, '') : s;
@@ -1105,7 +1141,7 @@
     schemeSelect.addEventListener('change', function() {
         sessionStorage.setItem('displayScheme', this.value);
         applyScheme(this.value);
-        updateStrictVisibility();
+        updateFuzzyVisibility();
         // Clear search when switching schemes to avoid stale cross-scheme queries
         const searchInput = document.getElementById('search-input');
         if (searchInput && searchInput.value) {
@@ -1114,7 +1150,7 @@
         }
     });
 
-    updateStrictVisibility();
+    updateFuzzyVisibility();
     if (savedScheme !== 'IAST') applyScheme(savedScheme);
     })();
 </script>
