@@ -1032,12 +1032,18 @@
     // Query is typed in the active scheme's own notation, same as displayed text.
     // Route it through the same IAST->scheme transliterator as the field so both
     // sides land in identical representation (scheme text, or IAST if scheme=IAST).
+    // A query can mark English holdout text the same way titles do, with <...>,
+    // so e.g. typing <commentary> matches the untransliterated "commentary" in a
+    // field like "nīlakaṇṭha <commentary>" even when the active scheme is DEV/HK/VH.
     window.queryToIAST = function(raw) {
         const scheme = window.getCurrentScheme();
         if (!raw || scheme === 'IAST') return raw;
         try {
-            const iast = getFromTransliterator(scheme).transliterate(raw.normalize('NFC'));
-            return getTransliterator(scheme).transliterate(iast);
+            return tokenizeTitle(raw.normalize('NFC')).map(tok => {
+                if (tok.kind === 'english') return tok.text.toLowerCase();
+                const iast = getFromTransliterator(scheme).transliterate(tok.text);
+                return getTransliterator(scheme).transliterate(iast);
+            }).join('');
         } catch(e) {
             return raw;
         }
