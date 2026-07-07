@@ -938,7 +938,15 @@
 
             const infoTextElement = document.getElementById('e-texts-info-text');
             if (infoTextElement) {
-                infoTextElement.textContent = visibleCount === 0 ? "No items match." : "Click arrows beside items for more info.";
+                if (visibleCount === 0) {
+                    const scheme = window.getCurrentScheme();
+                    const hint = (currentSearch.trim() && scheme !== 'IAST')
+                        ? ` Tip: to search English text in a title, wrap it in angle brackets, e.g. <commentary>.`
+                        : '';
+                    infoTextElement.textContent = "No items match." + hint;
+                } else {
+                    infoTextElement.textContent = "Click arrows beside items for more info.";
+                }
             }
 
             const searchSuffix = currentSearch ? ` matching "${currentSearch}"` : '';
