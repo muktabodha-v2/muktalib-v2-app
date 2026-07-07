@@ -189,7 +189,7 @@
             <ul>
                 <li class="file-item expandable">
                     <div class="link-and-caret">
-                        <a id="download-primary-link" href="#" onclick="downloadBundle(window.currentScheme || 'IAST'); return false;">All e-texts in IAST</a>
+                        <a id="download-primary-link" href="#" onclick="downloadBundle(window.getCurrentScheme()); return false;">All e-texts in IAST</a>
                         <details class="caret-details">
                             <summary class="toggle-caret"></summary>
                         </details>
@@ -243,6 +243,11 @@
 
 <script src="{{ url_for('static', filename='web/site-ui.js') }}"></script>
 <script>
+    window.getCurrentScheme = function() {
+        const el = document.getElementById('scheme-select');
+        return (el && el.value) || 'IAST';
+    };
+
     function downloadBundle(scheme) {
         document.getElementById('download-banner').style.display = 'block';
 
@@ -448,7 +453,7 @@
 
             function getEntries(t, query) {
                 const used = getUsedValues(t);
-                const strict = window.currentScheme === 'IAST' && strictCheckbox.checked;
+                const strict = window.getCurrentScheme() === 'IAST' && strictCheckbox.checked;
                 const normalize = s => strict ? s.toLowerCase() : toIASTreduced(s.toLowerCase());
                 const q = normalize(query);
                 const hasActiveFilters = activeFilters.length > 0;
@@ -823,11 +828,11 @@
 
         function normalizeField(s) {
             s = s.replace(/<[^<>]*>/g, '').toLowerCase();
-            return (window.currentScheme === 'IAST' && strictCheckbox.checked) ? s : toIASTreduced(s);
+            return (window.getCurrentScheme() === 'IAST' && strictCheckbox.checked) ? s : toIASTreduced(s);
         }
 
         function queryToIAST(raw) {
-            if (window.currentScheme === 'IAST') {
+            if (window.getCurrentScheme() === 'IAST') {
                 const lower = raw.toLowerCase();
                 return strictCheckbox.checked ? lower : toIASTreduced(lower);
             }
@@ -975,12 +980,12 @@
 
         // ---- End search and sort ----
 
-        // currentScheme and transliterateField/stripBrackets are set by the module script below
-        // Default stubs so applySearchFilter works even before the module loads
-        window.currentScheme = 'IAST';
-        window.transliterateField = (s) => s;
-        window.stripBrackets = (s) => s ? s.replace(/<[^<>]*>/g, '') : s;
-        window.queryToIAST = (s) => s;
+        // transliterateField/queryToIAST are set for real by the module script below,
+        // which runs synchronously before this DOMContentLoaded callback fires.
+        // Only stub them here as a fallback in case that script hasn't run yet.
+        window.transliterateField = window.transliterateField || ((s) => s);
+        window.stripBrackets = window.stripBrackets || ((s) => s ? s.replace(/<[^<>]*>/g, '') : s);
+        window.queryToIAST = window.queryToIAST || ((s) => s);
 
 
     });
@@ -994,7 +999,6 @@
     const strictLabel = document.getElementById('strict-label');
     const savedScheme = sessionStorage.getItem('displayScheme') || 'IAST';
     schemeSelect.value = savedScheme;
-    window.currentScheme = savedScheme;
 
     const transliterators = {};
     const fromTransliterators = {};
@@ -1014,16 +1018,17 @@
     }
 
     window.queryToIAST = function(raw) {
-        if (!raw || window.currentScheme === 'IAST') return raw;
+        const scheme = window.getCurrentScheme();
+        if (!raw || scheme === 'IAST') return raw;
         try {
-            return getFromTransliterator(window.currentScheme).transliterate(raw.normalize('NFC'));
+            return getFromTransliterator(scheme).transliterate(raw.normalize('NFC'));
         } catch(e) {
             return raw;
         }
     };
 
     function updateStrictVisibility() {
-        strictLabel.style.display = window.currentScheme === 'IAST' ? '' : 'none';
+        strictLabel.style.display = window.getCurrentScheme() === 'IAST' ? '' : 'none';
     }
 
     function tokenizeTitle(s) {
@@ -1040,8 +1045,9 @@
     }
 
     window.transliterateField = function(s) {
-        if (!s || window.currentScheme === 'IAST') return s;
-        const T = getTransliterator(window.currentScheme);
+        const scheme = window.getCurrentScheme();
+        if (!s || scheme === 'IAST') return s;
+        const T = getTransliterator(scheme);
         return tokenizeTitle(s.normalize('NFC')).map(tok =>
             tok.kind === 'english' ? tok.text : T.transliterate(tok.text)
         ).join('');
@@ -1097,9 +1103,8 @@
     }
 
     schemeSelect.addEventListener('change', function() {
-        window.currentScheme = this.value;
-        sessionStorage.setItem('displayScheme', window.currentScheme);
-        applyScheme(window.currentScheme);
+        sessionStorage.setItem('displayScheme', this.value);
+        applyScheme(this.value);
         updateStrictVisibility();
         // Clear search when switching schemes to avoid stale cross-scheme queries
         const searchInput = document.getElementById('search-input');
@@ -1110,7 +1115,7 @@
     });
 
     updateStrictVisibility();
-    if (window.currentScheme !== 'IAST') applyScheme(window.currentScheme);
+    if (savedScheme !== 'IAST') applyScheme(savedScheme);
     })();
 </script>
 </body>
