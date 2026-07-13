@@ -307,7 +307,7 @@
         const result = [];
         raw.split(/<[^<>]*>|,/).forEach(part => {
             const name = part.trim();
-            if (!name || name === 'Unknown') return;
+            if (!name) return;
             if (!seen.has(name)) { seen.add(name); result.push(name); }
         });
         return result;
