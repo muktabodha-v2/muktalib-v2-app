@@ -656,6 +656,58 @@ a.inline-link:hover,
     background: rgba(192, 57, 43, 0.22);
 }
 
+/* ---- Genre row: link + add-as-filter button ---- */
+.sidenav .sidenav-item .extra-links li.genre-row {
+    display: flex;
+    align-items: stretch;
+}
+
+.sidenav .sidenav-item .extra-links li.genre-row a.genre-link {
+    flex: 1 1 auto;
+}
+
+.genre-filtered-count {
+    flex: 0 0 auto;
+    font-family: "Cabin", sans-serif;
+    font-size: 0.8em;
+    font-weight: 600;
+    color: #888;
+    align-self: flex-start;
+    margin-top: 5px;
+    margin-right: 4px;
+}
+
+.genre-add-btn {
+    flex: 0 0 auto;
+    visibility: hidden;
+    margin: 5px 10px 5px 0;
+    padding: 0;
+    width: 22px;
+    height: 22px;
+    line-height: 1;
+    border: 1px solid #c5b97a;
+    border-radius: 3px;
+    background: #f7f4ee;
+    color: #4B0082;
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.genre-add-btn:hover {
+    background: rgba(249, 211, 110, 0.35);
+}
+
+.genre-add-btn-selected {
+    border-color: #c0392b;
+    background: rgba(192, 57, 43, 0.12);
+    color: #c0392b;
+}
+
+.genre-add-btn-selected:hover {
+    background: rgba(192, 57, 43, 0.22);
+}
+
 /* ---- Active filter highlight ---- */
 .filter-active {
     border-top: 3px solid #05533e;

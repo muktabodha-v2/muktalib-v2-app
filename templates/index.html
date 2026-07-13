@@ -121,7 +121,7 @@
         <div id="e-texts">
             <h2>E-Texts</h2>
             <div id="search-sort-bar">
-                <input type="search" id="search-input" placeholder="Filter by title, author, or catalog #" autocomplete="off" spellcheck="false">
+                <input type="search" id="search-input" placeholder="Search by title, author, or catalog #" autocomplete="off" spellcheck="false">
                 <div id="sort-box">
                     <span class="sort-label">Sort by</span>
                     <button class="sort-btn" data-sort="title">Title</button>
@@ -435,7 +435,7 @@
             const typeInput = document.createElement('input');
             typeInput.type = 'hidden';
             typeInput.className = 'filter-type-select';
-            typeInput.value = type || 'genre';
+            typeInput.value = type || 'author';
 
             const valueInput = document.createElement('input');
             valueInput.type = 'hidden';
@@ -489,7 +489,7 @@
                 // Uncommitted: show the editor (type select + text input)
                 const typeSelect = document.createElement('select');
                 typeSelect.className = 'filter-type-select-ui';
-                const typeOptions = [['genre', 'Genre'], ['author', 'Author'], ['subcollection', 'Subcollection']];
+                const typeOptions = [['author', 'Author'], ['subcollection', 'Subcollection']];
                 typeOptions.forEach(([v, l]) => {
                     const opt = document.createElement('option');
                     opt.value = v; opt.textContent = l;
@@ -501,7 +501,7 @@
                 textInput.className = 'filter-value-input-ui';
                 textInput.autocomplete = 'off';
                 textInput.spellcheck = false;
-                textInput.placeholder = 'Choose or type…';
+                textInput.placeholder = 'Search…';
 
                 const editor = document.createElement('div');
                 editor.className = 'filter-row-editor';
@@ -606,9 +606,16 @@
             return isTraditionRowAdded(value);
         }
 
+        function isGenreSelected(value) {
+            return isGenreRowAdded(value);
+        }
+
         function highlightActiveFilters() {
             document.querySelectorAll('.tradition-link').forEach(link => {
                 link.classList.toggle('filter-active', isTraditionSelected(link.dataset.tradition));
+            });
+            document.querySelectorAll('.genre-link').forEach(link => {
+                link.classList.toggle('filter-active', isGenreSelected(link.dataset.genre));
             });
         }
         function managePinnedFilters() {}
@@ -622,8 +629,27 @@
                 const abs = parseInt(link.dataset.count, 10);
                 link.textContent = tradition + ' (' + abs + ')';
                 if (badge) {
-                    if (hasActiveFilters) {
+                    if (hasActiveFilters && !isTraditionSelected(tradition)) {
                         const filtered = countFiltered('tradition', tradition);
+                        badge.textContent = filtered !== abs ? filtered : '';
+                    } else {
+                        badge.textContent = '';
+                    }
+                }
+            });
+        }
+
+        function updateGenreCounts() {
+            const hasActiveFilters = activeFilters.length > 0;
+            document.querySelectorAll('.genre-row').forEach(row => {
+                const link = row.querySelector('.genre-link');
+                const badge = row.querySelector('.genre-filtered-count');
+                const genre = link.dataset.genre;
+                const abs = parseInt(link.dataset.count, 10);
+                link.textContent = genre + ' (' + abs + ')';
+                if (badge) {
+                    if (hasActiveFilters && !isGenreSelected(genre)) {
+                        const filtered = countFiltered('genre', genre);
                         badge.textContent = filtered !== abs ? filtered : '';
                     } else {
                         badge.textContent = '';
@@ -646,9 +672,29 @@
             });
         });
 
+        document.querySelectorAll('.genre-link').forEach(link => {
+            link.addEventListener('click', function(event) {
+                event.preventDefault();
+                const value = this.dataset.genre;
+                // Remove all existing genre rows, then add one for the clicked genre
+                filterRows.querySelectorAll('.filter-row').forEach(row => {
+                    if (row.querySelector('.filter-type-select').value === 'genre') row.remove();
+                });
+                addFilterRow('genre', value);
+                rebuildFilters();
+                updateIntroduction();
+            });
+        });
+
         function isTraditionRowAdded(value) {
             return Array.from(filterRows.querySelectorAll('.filter-row')).some(row =>
                 row.querySelector('.filter-type-select').value === 'tradition' &&
+                row.querySelector('.filter-value-input').value === value);
+        }
+
+        function isGenreRowAdded(value) {
+            return Array.from(filterRows.querySelectorAll('.filter-row')).some(row =>
+                row.querySelector('.filter-type-select').value === 'genre' &&
                 row.querySelector('.filter-value-input').value === value);
         }
 
@@ -658,6 +704,17 @@
                 const selected = isTraditionSelected(btn.dataset.tradition);
                 btn.textContent = selected ? '−' : '+';
                 btn.classList.toggle('tradition-add-btn-selected', selected);
+                btn.title = selected ? 'Remove this filter' : 'Add as separate filter';
+                btn.style.visibility = (hasFilters || selected) ? 'visible' : 'hidden';
+            });
+        }
+
+        function updateGenreAddButtons() {
+            const hasFilters = activeFilters.length > 0;
+            document.querySelectorAll('.genre-add-btn').forEach(btn => {
+                const selected = isGenreSelected(btn.dataset.genre);
+                btn.textContent = selected ? '−' : '+';
+                btn.classList.toggle('genre-add-btn-selected', selected);
                 btn.title = selected ? 'Remove this filter' : 'Add as separate filter';
                 btn.style.visibility = (hasFilters || selected) ? 'visible' : 'hidden';
             });
@@ -676,6 +733,24 @@
                     });
                 } else {
                     addFilterRow('tradition', value);
+                }
+                rebuildFilters();
+            });
+        });
+
+        document.querySelectorAll('.genre-add-btn').forEach(btn => {
+            btn.addEventListener('click', function(event) {
+                event.preventDefault();
+                const value = this.dataset.genre;
+                if (isGenreSelected(value)) {
+                    filterRows.querySelectorAll('.filter-row').forEach(row => {
+                        if (row.querySelector('.filter-type-select').value === 'genre' &&
+                            row.querySelector('.filter-value-input').value === value) {
+                            row.remove();
+                        }
+                    });
+                } else {
+                    addFilterRow('genre', value);
                 }
                 rebuildFilters();
             });
@@ -967,6 +1042,8 @@
             managePinnedFilters();
             updateTraditionCounts();
             updateTraditionAddButtons();
+            updateGenreCounts();
+            updateGenreAddButtons();
         }
 
         searchInput.addEventListener('input', function() {

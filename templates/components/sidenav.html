@@ -38,6 +38,18 @@
             {% endif %}
         </ul>
     </div>
+    <div class="sidenav-item expandable no-bottom-margin">
+        <a href="#" class="main-link toggle-caret" data-section="genre">Filter by Genre</a>
+        <ul class="extra-links">
+            {% for genre, count in genre_counts %}
+            <li class="genre-row">
+                <a href="#" class="genre-link" data-genre="{{ genre }}" data-count="{{ count }}">{{ genre }} ({{ count }})</a>
+                <span class="genre-filtered-count"></span>
+                <button type="button" class="genre-add-btn" data-genre="{{ genre }}" title="Add as separate filter">+</button>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
     <div class="sidenav-item no-bottom-margin" id="filter-section">
         <div class="sidenav-filter-body" id="filter-builder-wrap">
             <div id="filter-rows"></div>
