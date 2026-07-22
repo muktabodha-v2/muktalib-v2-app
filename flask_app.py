@@ -63,6 +63,14 @@ app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 app.secret_key = os.getenv("SECRET_KEY", "dev-only-insecure-key")
 app.cache = {}  # In-memory cache for generated zip files
 
+
+@app.template_filter('strip_brackets')
+def strip_brackets(value):
+    """Strip the <...> editorial annotation markers from titles/authors for display."""
+    if not value:
+        return value
+    return value.replace('<', '').replace('>', '')
+
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,

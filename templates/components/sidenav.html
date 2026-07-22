@@ -4,13 +4,23 @@
     {% if top_traditions is not none %}
     <div class="etext-nav-group">
     <a href="#e-texts">E-Texts</a>
+    <div class="sidenav-scheme-row">
+        <select id="scheme-select" aria-label="Display scheme">
+            <option value="IAST">IAST</option>
+            <option value="DEV">Devanāgarī</option>
+            <option value="HK">HK</option>
+            <option value="VH">VH</option>
+        </select>
+        <label id="fuzzy-label" title="IAST: ignore diacritics (e.g. &quot;pratistha&quot; matches &quot;pratiṣṭhā&quot;). HK: ignore letter case."><input type="checkbox" id="fuzzy-search" checked><span id="fuzzy-label-text">fuzzy</span></label>
+    </div>
     <div class="sidenav-item expandable no-bottom-margin">
         <a href="#" class="main-link toggle-caret" data-section="tradition">Filter by Tradition</a>
         <ul class="extra-links">
-            <li><a href="#" id="show-all-traditions" data-count="{{ total_items }}">(Remove Filter, All {{ total_items }})</a></li>
             {% for tradition, count in top_traditions %}
-            <li>
+            <li class="tradition-row">
                 <a href="#" class="tradition-link" data-tradition="{{ tradition }}" data-count="{{ count }}">{{ tradition }} ({{ count }})</a>
+                <span class="tradition-filtered-count"></span>
+                <button type="button" class="tradition-add-btn" data-tradition="{{ tradition }}" title="Add as separate filter">+</button>
             </li>
             {% endfor %}
             {% if more_traditions %}
@@ -18,27 +28,35 @@
                 <a href="#" class="main-link toggle-caret" id="more-traditions-link">Show More Traditions...</a>
                 <ul class="extra-links no-indent">
                     {% for tradition, count in more_traditions %}
-                    <li>
+                    <li class="tradition-row">
                         <a href="#" class="tradition-link" data-tradition="{{ tradition }}" data-count="{{ count }}">{{ tradition }} ({{ count }})</a>
+                        <button type="button" class="tradition-add-btn" data-tradition="{{ tradition }}" title="Add as separate filter">+</button>
                     </li>
                     {% endfor %}
                 </ul>
             </li>
             {% endif %}
         </ul>
-        <div class="pinned-filter-slot" data-filter-type="tradition" style="display: none;"></div>
     </div>
     <div class="sidenav-item expandable no-bottom-margin">
         <a href="#" class="main-link toggle-caret" data-section="genre">Filter by Genre</a>
         <ul class="extra-links">
-            <li><a href="#" id="show-all-genres" data-count="{{ total_items }}">(Remove Filter, All {{ total_items }})</a></li>
             {% for genre, count in genre_counts %}
-            <li>
+            <li class="genre-row">
                 <a href="#" class="genre-link" data-genre="{{ genre }}" data-count="{{ count }}">{{ genre }} ({{ count }})</a>
+                <span class="genre-filtered-count"></span>
+                <button type="button" class="genre-add-btn" data-genre="{{ genre }}" title="Add as separate filter">+</button>
             </li>
             {% endfor %}
         </ul>
-        <div class="pinned-filter-slot" data-filter-type="genre" style="display: none;"></div>
+    </div>
+    <div class="sidenav-item no-bottom-margin" id="filter-section">
+        <div class="sidenav-filter-body" id="filter-builder-wrap">
+            <div id="filter-rows"></div>
+            <div id="filter-add-row">
+                <button id="filter-add-btn" title="More filters"><span style="font-size:1.3em;line-height:1">+</span> More filters</button>
+            </div>
+        </div>
     </div>
     {% if etext_links %}
     {% for link in etext_links %}
@@ -51,10 +69,4 @@
     <a href="{{ link.url }}"{% if link.url.startswith('http') %} target="_blank"{% endif %}>{{ link.text }}</a>
     {% endfor %}
 </div>
-{% if top_traditions is not none %}
-<div id="cross-filter-popup" class="cross-filter-popup" style="display: none;">
-    <span id="cross-filter-popup-text"></span>
-    <button id="cross-filter-popup-btn">Apply</button>
-</div>
-{% endif %}
 {% endmacro %}
