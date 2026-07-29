@@ -1135,8 +1135,6 @@
     };
 
     function updateFuzzyVisibility() {
-        const scheme = window.getCurrentScheme();
-        fuzzyLabel.style.display = (scheme === 'IAST' || scheme === 'HK') ? '' : 'none';
         fuzzyLabelText.textContent = 'fuzzy';
     }
 
