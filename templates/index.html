@@ -947,13 +947,72 @@
             });
         }
 
+        // Traditional Sanskrit alphabetical order (vowels, then consonants k..h),
+        // mirroring custom_sort_key() in utils.py.
+        const SANSKRIT_ALPHABET = [
+            'a', 'ā', 'i', 'ī', 'u', 'ū', 'ṛ', 'ṝ', 'ḷ', 'ḹ', 'e', 'ai', 'o', 'au',
+            'k', 'kh', 'g', 'gh', 'ṅ',
+            'c', 'ch', 'j', 'jh', 'ñ',
+            'ṭ', 'ṭh', 'ḍ', 'ḍh', 'ṇ',
+            't', 'th', 'd', 'dh', 'n',
+            'p', 'ph', 'b', 'bh', 'm',
+            'y', 'r', 'l', 'v',
+            'ś', 'ṣ', 's',
+            'h',
+            'ṃ', 'ḥ',
+        ];
+        const SANSKRIT_ORDER = new Map(SANSKRIT_ALPHABET.map((ch, idx) => [ch, idx]));
+        const SANSKRIT_UNMAPPED = SANSKRIT_ALPHABET.length;
+
+        function sanskritSortKey(word) {
+            word = (word || '').toLowerCase();
+            const key = [];
+            for (let i = 0; i < word.length; i++) {
+                const digraph = word.slice(i, i + 2);
+                key.push(SANSKRIT_ORDER.has(digraph) ? SANSKRIT_ORDER.get(digraph)
+                    : (SANSKRIT_ORDER.has(word[i]) ? SANSKRIT_ORDER.get(word[i]) : SANSKRIT_UNMAPPED));
+            }
+            return key;
+        }
+
+        function compareSanskritKeys(a, b) {
+            const len = Math.max(a.length, b.length);
+            for (let i = 0; i < len; i++) {
+                const av = i < a.length ? a[i] : -1;
+                const bv = i < b.length ? b[i] : -1;
+                if (av !== bv) return av - bv;
+            }
+            return 0;
+        }
+
+        // Author values used for sorting only: blank/missing authors, the plain
+        // "Unknown" fallback from get_author(), and "<Unknown>" holdout markers
+        // (including as the leading name in a co-author list, e.g.
+        // "<Unknown>, Abhinavagupta") are all normalized to '' / dropped so
+        // sorting keys off the first real name rather than grouping under 'u'.
+        function authorSortValue(raw) {
+            const names = splitAuthors(raw).filter(name => name !== 'Unknown');
+            return names.length ? names[0] : '';
+        }
+
         function applySortOrder() {
             if (!currentSort) return;
             const items = Array.from(fileItems);
             items.sort((a, b) => {
-                const av = (a.dataset[currentSort] || '').toLowerCase();
-                const bv = (b.dataset[currentSort] || '').toLowerCase();
-                const cmp = av.localeCompare(bv, undefined, { sensitivity: 'base' });
+                let cmp;
+                if (currentSort === 'catalog') {
+                    const av = (a.dataset.catalog || '').toLowerCase();
+                    const bv = (b.dataset.catalog || '').toLowerCase();
+                    cmp = av.localeCompare(bv, undefined, { sensitivity: 'base' });
+                } else {
+                    let av = a.dataset[currentSort] || '';
+                    let bv = b.dataset[currentSort] || '';
+                    if (currentSort === 'author') {
+                        av = authorSortValue(av);
+                        bv = authorSortValue(bv);
+                    }
+                    cmp = compareSanskritKeys(sanskritSortKey(av), sanskritSortKey(bv));
+                }
                 return currentSortDir === 'asc' ? cmp : -cmp;
             });
             items.forEach(item => eTextsList.appendChild(item));
