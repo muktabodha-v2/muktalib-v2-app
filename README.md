@@ -116,3 +116,16 @@ docker build -t muktabodha/mb-v2-app:VERSION .
 ## Logging
 
 Logs are written to `logging/app.log` (application logs) and `logging/downloads.json` (structured download stats).
+
+## Client-side Storage
+
+The main index page (`templates/index.html`) persists a couple of user preferences in the
+browser's `localStorage` (not cookies, not session-only) so they survive across visits:
+
+| Key | Values | Purpose |
+|-----|--------|---------|
+| `displayScheme` | `IAST` \| `DEV` \| `HK` \| `VH` | Selected transliteration scheme (`#scheme-select`). Defaults to `IAST` if unset. |
+| `descriptionOpen` | `'true'` \| `'false'` | Whether the Introduction/description panel is expanded. Unset (first visit) defaults to expanded. |
+
+Both are read/written directly via `localStorage.getItem`/`setItem` in `templates/index.html`;
+there is no server-side persistence of these preferences.
