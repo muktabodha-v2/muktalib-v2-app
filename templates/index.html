@@ -1094,7 +1094,7 @@
     const schemeSelect = document.getElementById('scheme-select');
     const fuzzyLabel = document.getElementById('fuzzy-label');
     const fuzzyLabelText = document.getElementById('fuzzy-label-text');
-    const savedScheme = sessionStorage.getItem('displayScheme') || 'IAST';
+    const savedScheme = localStorage.getItem('displayScheme') || 'IAST';
     schemeSelect.value = savedScheme;
 
     const transliterators = {};
@@ -1230,7 +1230,7 @@
     }
 
     schemeSelect.addEventListener('change', function() {
-        sessionStorage.setItem('displayScheme', this.value);
+        localStorage.setItem('displayScheme', this.value);
         applyScheme(this.value);
         updateFuzzyVisibility();
         // Clear search when switching schemes to avoid stale cross-scheme queries
