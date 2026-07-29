@@ -570,14 +570,14 @@
             const expandable = collapsedContent.closest(".expandable");
             if (expandable && !expandable.classList.contains('open')) {
                 expandable.classList.add('open');
-                sessionStorage.setItem('descriptionOpen', true);
+                localStorage.setItem('descriptionOpen', true);
             }
         };
 
         window.expandableHooks.onToggle = function(expandable, toggle) {
             if (expandable.id === 'descriptionSection') {
                 const isOpening = expandable.classList.contains('open');
-                sessionStorage.setItem('descriptionOpen', isOpening);
+                localStorage.setItem('descriptionOpen', isOpening);
             }
             if (expandable.classList.contains("open") && expandable.classList.contains("file-item")) {
                 const extraLinksUl = expandable.querySelector('.extra-links');
@@ -858,6 +858,12 @@
                 descriptionContent.innerHTML = fullHtml + '<div class="description-hide-link"><span>Hide</span></div>';
                 descriptionCaret.style.display = 'inline-flex';
                 descriptionContent.classList.add('description-collapsed');
+                // Fully expanded on a user's first-ever visit (no stored
+                // preference yet); afterward, remember whatever they leave it as.
+                const storedOpen = localStorage.getItem('descriptionOpen');
+                if (storedOpen === null || storedOpen === 'true') {
+                    descriptionDiv.classList.add('open');
+                }
             } else {
                 descriptionDiv.classList.remove('expandable');
                 headerLine.classList.remove('description-header-toggle');
