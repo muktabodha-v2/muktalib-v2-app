@@ -489,6 +489,14 @@ a.inline-link:hover,
     margin-left: 0.8em;
 }
 
+/* Enlarged only on list items, so the disclosure affordance reads at a glance.
+   Sidebar carets keep their original size. */
+.file-item .toggle-caret::after {
+    font-size: 1.5em;
+    line-height: 1;
+    font-weight: bold;
+}
+
 .caret-details {
     display: block;
     margin: 0;
@@ -1463,4 +1471,46 @@ a.inline-link:hover,
     .welcome-translation {
         font-size: 0.82em;
     }
+}
+
+/* ---- Disclosure hint ("Arrows ( > ) expand for more info.") ---- */
+.disclosure-hint {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5em;
+}
+
+/* Inline sample of the caret, shown mid-sentence. Non-interactive. */
+.disclosure-hint .hint-caret {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    vertical-align: middle;
+}
+
+.disclosure-hint .hint-caret::after {
+    content: "\276F"; /* ❯ */
+    display: inline-block;
+    color: #f9d36e;
+    font-size: 1.5em;
+    line-height: 1;
+    font-weight: bold;
+    padding: 0 0.15em;
+}
+
+.disclosure-hint .expand-all-link {
+    color: #4B0082;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.disclosure-hint .expand-all-link:hover {
+    text-decoration: underline;
+}
+
+.whats-new-hint {
+    margin-top: 0.25em;
 }
