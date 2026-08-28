@@ -63,11 +63,15 @@
             <div class="whats-new-section">
                 {% if new_items_by_date %}
                 <h3 class="whats-new-heading">What's New - E-Texts</h3>
+                <p class="disclosure-hint whats-new-hint">
+                    <span class="disclosure-hint-message"><em>Arrows</em>&nbsp;(<span class="hint-caret" aria-hidden="true"></span>)&nbsp;<em>expand for more info.</em></span>
+                    <a href="#" class="expand-all-link" data-scope=".whats-new-section">Expand All</a>
+                </p>
                 {% for group in new_items_by_date %}
                 <p class="whats-new-date">Added {{ group.date }}</p>
                 <ul class="whats-new-list">
                     {% for file in group.texts %}
-                    <li class="file-item expandable" data-genre="{{ file.genre }}" data-traditions='{{ file.traditions | tojson }}' data-subcollections='{{ ((["KSTS"] if file.ksts_vols else []) + (["IFP"] if file.catalog_number.startswith("I") else [])) | tojson }}'>
+                    <li class="file-item expandable" data-genre="{{ file.genre }}" data-traditions='{{ file.traditions | tojson }}' data-title="{{ file.title }}" data-author="{{ file.author }}" data-catalog="{{ file.catalog_number }}" data-subcollections='{{ ((["KSTS"] if file.ksts_vols else []) + (["IFP"] if file.catalog_number.startswith("I") else [])) | tojson }}'>
                         <div class="link-and-caret">
                             <a href="{{ url_for('view_text', scheme='IAST', catalog_number=file.catalog_number) }}" class="main-link" data-catalog="{{ file.catalog_number }}">
                                 {{ file.title | strip_brackets }}{% if file.author != 'Unknown' %} - {{ file.author | strip_brackets }}{% endif %} - {{ file.catalog_number }}
@@ -129,7 +133,10 @@
                     <button class="sort-btn" data-sort="catalog">Catalog #</button>
                 </div>
             </div>
-            <p id="e-texts-info-text">Click arrows beside items for more info.</p>
+            <p id="e-texts-info-text" class="disclosure-hint">
+                <span class="disclosure-hint-message"><em>Arrows</em>&nbsp;(<span class="hint-caret" aria-hidden="true"></span>)&nbsp;<em>expand for more info.</em></span>
+                <a href="#" class="expand-all-link" id="expand-all-etexts" data-scope="#e-texts">Expand All</a>
+            </p>
             <ul>
                 {% for file in file_data %}
                 <li class="file-item expandable" data-genre="{{ file.genre }}" data-traditions='{{ file.traditions | tojson }}' data-title="{{ file.title }}" data-author="{{ file.author }}" data-catalog="{{ file.catalog_number }}" data-subcollections='{{ ((["KSTS"] if file.ksts_vols else []) + (["IFP"] if file.catalog_number.startswith("I") else [])) | tojson }}'>
@@ -872,6 +879,11 @@
                 descriptionCaret.style.display = 'none';
                 descriptionContent.classList.remove('description-collapsed');
             }
+
+            // The What's New items above were just rebuilt from the pristine
+            // template, so they render in IAST. Re-apply the active scheme.
+            const scheme = window.getCurrentScheme();
+            if (scheme !== 'IAST' && window.applyScheme) window.applyScheme(scheme);
         }
 
         // Set initial E-Texts header count
@@ -1078,14 +1090,19 @@
 
             const infoTextElement = document.getElementById('e-texts-info-text');
             if (infoTextElement) {
+                const messageSpan = infoTextElement.querySelector('.disclosure-hint-message');
+                const expandAllLink = infoTextElement.querySelector('.expand-all-link');
                 if (visibleCount === 0) {
                     const scheme = window.getCurrentScheme();
                     const hint = (currentSearch.trim() && scheme !== 'IAST')
                         ? ` Tip: to search English text in a title, wrap it in angle brackets, e.g. <commentary>.`
                         : '';
-                    infoTextElement.textContent = "No items match." + hint;
+                    // Plain text here: no items means no arrows to describe.
+                    messageSpan.textContent = "No items match." + hint;
+                    if (expandAllLink) expandAllLink.style.display = 'none';
                 } else {
-                    infoTextElement.textContent = "Click arrows beside items for more info.";
+                    messageSpan.innerHTML = window.DISCLOSURE_HINT_HTML;
+                    if (expandAllLink) expandAllLink.style.display = '';
                 }
             }
 
@@ -1103,6 +1120,7 @@
             eTextsHeader.textContent = headerText;
 
             updateExpandedViews();
+            window.restoreExpandAllState('#e-texts');
             highlightActiveFilters();
             managePinnedFilters();
             updateTraditionCounts();
@@ -1123,6 +1141,10 @@
         // Activate default sort (title ↓) on load
         document.querySelector('.sort-btn[data-sort="title"]').classList.add('active-asc');
         applySortOrder();
+
+        // Re-apply a remembered "Expand All" choice. applyFiltersAndSearch() only
+        // runs on user interaction, so the initial load needs its own call.
+        window.restoreExpandAllState('#e-texts');
 
         sortButtons.forEach(btn => {
             btn.addEventListener('click', function() {
@@ -1249,7 +1271,10 @@
         return '/texts/' + scheme + '/' + catalog;
     }
 
-    function applyScheme(toScheme) {
+    // Exposed: the What's New block is re-rendered from its <template> whenever
+    // filters change, which resets those items to IAST. displayDescriptions()
+    // calls this afterward to re-apply the active scheme.
+    window.applyScheme = function applyScheme(toScheme) {
         const fileItems = document.querySelectorAll('#e-texts .file-item, .whats-new-list .file-item');
         const T = toScheme !== 'IAST' ? getTransliterator(toScheme) : null;
         fileItems.forEach(item => {
@@ -1290,7 +1315,7 @@
                 a.onclick = function() { downloadBundle(s); return false; };
             });
         }
-    }
+    };
 
     schemeSelect.addEventListener('change', function() {
         localStorage.setItem('displayScheme', this.value);

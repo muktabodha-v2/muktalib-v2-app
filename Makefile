@@ -29,3 +29,6 @@ run-official:
 
 ngrok:
 	ngrok http 5051
+
+free-server-port:
+	kill $$(lsof -ti tcp:5051)
