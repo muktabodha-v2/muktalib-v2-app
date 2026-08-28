@@ -71,7 +71,7 @@
                 <p class="whats-new-date">Added {{ group.date }}</p>
                 <ul class="whats-new-list">
                     {% for file in group.texts %}
-                    <li class="file-item expandable" data-genre="{{ file.genre }}" data-traditions='{{ file.traditions | tojson }}' data-subcollections='{{ ((["KSTS"] if file.ksts_vols else []) + (["IFP"] if file.catalog_number.startswith("I") else [])) | tojson }}'>
+                    <li class="file-item expandable" data-genre="{{ file.genre }}" data-traditions='{{ file.traditions | tojson }}' data-title="{{ file.title }}" data-author="{{ file.author }}" data-catalog="{{ file.catalog_number }}" data-subcollections='{{ ((["KSTS"] if file.ksts_vols else []) + (["IFP"] if file.catalog_number.startswith("I") else [])) | tojson }}'>
                         <div class="link-and-caret">
                             <a href="{{ url_for('view_text', scheme='IAST', catalog_number=file.catalog_number) }}" class="main-link" data-catalog="{{ file.catalog_number }}">
                                 {{ file.title | strip_brackets }}{% if file.author != 'Unknown' %} - {{ file.author | strip_brackets }}{% endif %} - {{ file.catalog_number }}
@@ -879,6 +879,11 @@
                 descriptionCaret.style.display = 'none';
                 descriptionContent.classList.remove('description-collapsed');
             }
+
+            // The What's New items above were just rebuilt from the pristine
+            // template, so they render in IAST. Re-apply the active scheme.
+            const scheme = window.getCurrentScheme();
+            if (scheme !== 'IAST' && window.applyScheme) window.applyScheme(scheme);
         }
 
         // Set initial E-Texts header count
@@ -1266,7 +1271,10 @@
         return '/texts/' + scheme + '/' + catalog;
     }
 
-    function applyScheme(toScheme) {
+    // Exposed: the What's New block is re-rendered from its <template> whenever
+    // filters change, which resets those items to IAST. displayDescriptions()
+    // calls this afterward to re-apply the active scheme.
+    window.applyScheme = function applyScheme(toScheme) {
         const fileItems = document.querySelectorAll('#e-texts .file-item, .whats-new-list .file-item');
         const T = toScheme !== 'IAST' ? getTransliterator(toScheme) : null;
         fileItems.forEach(item => {
@@ -1307,7 +1315,7 @@
                 a.onclick = function() { downloadBundle(s); return false; };
             });
         }
-    }
+    };
 
     schemeSelect.addEventListener('change', function() {
         localStorage.setItem('displayScheme', this.value);
