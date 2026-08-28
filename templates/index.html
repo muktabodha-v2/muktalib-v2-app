@@ -649,8 +649,7 @@
                 link.textContent = tradition + ' (' + abs + ')';
                 if (badge) {
                     if (hasActiveFilters && !isTraditionSelected(tradition)) {
-                        const filtered = countFiltered('tradition', tradition);
-                        badge.textContent = filtered !== abs ? filtered : '';
+                        badge.textContent = countFiltered('tradition', tradition);
                     } else {
                         badge.textContent = '';
                     }
@@ -668,8 +667,7 @@
                 link.textContent = genre + ' (' + abs + ')';
                 if (badge) {
                     if (hasActiveFilters && !isGenreSelected(genre)) {
-                        const filtered = countFiltered('genre', genre);
-                        badge.textContent = filtered !== abs ? filtered : '';
+                        badge.textContent = countFiltered('genre', genre);
                     } else {
                         badge.textContent = '';
                     }
