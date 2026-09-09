@@ -185,6 +185,7 @@ def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
             'ksts_vols': record['KSTS vols'] if 'KSTS vols' in record else None,
             'traditions': record['Traditions'] if 'Traditions' in record else None,
             'genre': record['Genre'] if 'Genre' in record else None,
+            'source_type': record.get('type') or None,
             'panditya_str': panditya_str,
             'panditya_url': panditya_url,
             'curator_overview': record.get('curator_overview', False),
