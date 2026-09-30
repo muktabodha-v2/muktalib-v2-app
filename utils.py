@@ -162,6 +162,12 @@ def _parse_new_timeframe(record: Dict):
     return m.group(1), start <= date.today() <= end
 
 
+def is_hidden(record: Dict) -> bool:
+    """Hidden records stay reachable by direct URL but are left off the
+    index page, the ZIP bundles, and the exported metadata CSV/JSON."""
+    return record.get('Hidden') is True
+
+
 def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
     """
     :param full_metadata: mapping with unique id (mostly = catalog num) to full record (~18 fields)
@@ -169,6 +175,8 @@ def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
     """
     metadata_subset = []
     for (key, record) in full_metadata.items():
+        if is_hidden(record):
+            continue
         cat_num = record['Catalog number']
         title = record['Uniform title']
         author = get_author(record)
@@ -414,6 +422,8 @@ def process_and_export_metadata(
     filtered_csv_records = []
 
     for key, record in data.items():
+        if is_hidden(record):
+            continue
         filtered_record = {field: record.get(field) for field in METADATA_FIELDS_TO_INCLUDE if record.get(field) is not None and record.get(field) != ''}
         filtered_json_data[key] = filtered_record
         filtered_csv_records.append(filtered_record)
