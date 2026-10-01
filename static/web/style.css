@@ -77,7 +77,8 @@ body {
 }
 
 
-a[target="_blank"]::after {
+/* .internal-link: same-site page opened in a new tab; no external-link arrow */
+a[target="_blank"]:not(.internal-link)::after {
     content: "";
     display: inline-block;
     width: 0.65em;

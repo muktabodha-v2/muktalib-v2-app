@@ -106,7 +106,7 @@
                             {% if file.curator_overview %}
                             <li>
                                 Curator's Overview:
-                                <a href="{{ url_for('view_curator_overview', catalog_number=file.catalog_number) }}">View</a>
+                                <a href="{{ url_for('view_curator_overview', catalog_number=file.catalog_number) }}" target="_blank" class="internal-link">View</a>
                             </li>
                             {% endif %}
                         </ul>
@@ -178,7 +178,7 @@
                         {% if file.curator_overview %}
                         <li>
                             Curator's Overview:
-                            <a href="{{ url_for('view_curator_overview', catalog_number=file.catalog_number) }}">View</a>
+                            <a href="{{ url_for('view_curator_overview', catalog_number=file.catalog_number) }}" target="_blank" class="internal-link">View</a>
                         </li>
                         {% endif %}
 
