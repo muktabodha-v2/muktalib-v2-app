@@ -15,7 +15,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from utils import (
     find_app_version, find_data_version, find_data_repo_code_version,
     get_geolocation, log_download,
-    load_metadata, get_custom_metadata_subset, get_normalized_filename, is_hidden,
+    load_metadata, get_custom_metadata_subset, get_normalized_filename,
     combine, load_curator_overview,
     get_tradition_counts, load_priority_traditions, load_tradition_descriptions, load_library_description,
     load_genre_descriptions, get_genres, get_genre_counts,
@@ -232,8 +232,6 @@ def download_bundle(**kwargs):
         memory_file = io.BytesIO()
         with zipfile.ZipFile(memory_file, 'w', zipfile.ZIP_DEFLATED) as zf:
             for record in FULL_METADATA.values():
-                if is_hidden(record):
-                    continue
                 try:
                     html_content = combine(record, scheme, for_download=True)
                     filename = record['filename']
