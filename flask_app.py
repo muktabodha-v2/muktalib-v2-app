@@ -15,7 +15,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from utils import (
     find_app_version, find_data_version, find_data_repo_code_version,
     get_geolocation, log_download,
-    load_metadata, get_custom_metadata_subset, get_normalized_filename,
+    load_metadata, get_custom_metadata_subset,
     combine, load_curator_overview,
     get_tradition_counts, load_priority_traditions, load_tradition_descriptions, load_library_description,
     load_genre_descriptions, get_genres, get_genre_counts,
@@ -28,6 +28,18 @@ CUSTOM_METADATA = get_custom_metadata_subset(FULL_METADATA)
 APP_VERSION = find_app_version()
 DATA_VERSION = find_data_version()
 DATA_REPO_CODE_VERSION = find_data_repo_code_version()
+
+# Metadata exports offered for download (format -> file in text_data/)
+METADATA_DOWNLOADS = {
+    'csv': 'muktabodha_metadata.csv',
+    'json': 'muktabodha_metadata.json',
+}
+
+
+def with_data_version(filename):
+    """'name.ext' -> 'name_<DATA_VERSION>.ext', so every data download records its version."""
+    stem, ext = os.path.splitext(filename)
+    return f"{stem}_{DATA_VERSION}{ext}"
 PRIORITY_TRADITIONS = load_priority_traditions()
 TRADITION_DESCRIPTIONS = load_tradition_descriptions()
 GENRE_DESCRIPTIONS = load_genre_descriptions()
@@ -160,16 +172,17 @@ def turnstile_verify():
     return redirect(url_for('welcome'))
 
 
-@app.route(f"/{STATIC_FILES_PATH}/<path:filename>")
+@app.route("/metadata/download/<fmt>")
 @log_request(logger)
-def serve_file(filename, **kwargs):
+def download_metadata(fmt, **kwargs):
     """
-    Serve ANY file under the /static/data/... URL, including subdirectories.
-    Logs the download details as needed.
+    Serves the full metadata export (CSV or JSON) under a data-version-stamped name.
     """
-    normalized_filename = get_normalized_filename(filename)
-    file_path = os.path.join(STATIC_FILES_PATH, normalized_filename)
+    filename = METADATA_DOWNLOADS.get(fmt.lower())
+    if filename is None:
+        abort(404, description="Unknown metadata format.")
 
+    file_path = os.path.join(STATIC_FILES_PATH, 'text_data', filename)
     if not os.path.isfile(file_path):
         logger.error(f"File not found: {file_path}")
         abort(404, description="File not found")
@@ -177,7 +190,7 @@ def serve_file(filename, **kwargs):
     file_size = os.path.getsize(file_path)
     processing_time = time.time() - kwargs['start_time']
     log_download(
-        normalized_filename,
+        filename,
         kwargs['client_ip'],
         kwargs['country'],
         kwargs['region'],
@@ -186,13 +199,11 @@ def serve_file(filename, **kwargs):
         processing_time
     )
     logger.info(
-        f"Served {normalized_filename} (size {file_size}) "
+        f"Served {filename} (size {file_size}) "
         f"to {kwargs['client_ip']} in {processing_time:.2f} seconds"
     )
 
-    as_attachment_flag = normalized_filename.lower().endswith(".zip")
-
-    return send_file(file_path, as_attachment=as_attachment_flag)
+    return send_file(file_path, as_attachment=True, download_name=with_data_version(filename))
 
 
 @app.route("/download", methods=['POST'])
