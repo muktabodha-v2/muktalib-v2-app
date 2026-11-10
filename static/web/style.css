@@ -77,7 +77,8 @@ body {
 }
 
 
-a[target="_blank"]::after {
+/* .internal-link: same-site page opened in a new tab; no external-link arrow */
+a[target="_blank"]:not(.internal-link)::after {
     content: "";
     display: inline-block;
     width: 0.65em;
@@ -184,7 +185,7 @@ ul li a:hover {
     line-height: 1.8;
 }
 
-.curator-overview-body p {
+.main .curator-overview-body p {
     margin: 0 0 1.2em;
 }
 

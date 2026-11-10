@@ -71,7 +71,7 @@
                 <p class="whats-new-date">Added {{ group.date }}</p>
                 <ul class="whats-new-list">
                     {% for file in group.texts %}
-                    <li class="file-item expandable" data-genre="{{ file.genre }}" data-source-type="{{ file.source_type }}" data-traditions='{{ file.traditions | tojson }}' data-title="{{ file.title }}" data-author="{{ file.author }}" data-catalog="{{ file.catalog_number }}" data-subcollections='{{ ((["KSTS"] if file.ksts_vols else []) + (["IFP"] if file.catalog_number.startswith("I") else [])) | tojson }}'>
+                    <li class="file-item expandable" data-genre="{{ file.genre }}" data-source-type="{{ file.source_type }}" data-traditions='{{ file.traditions | tojson }}' data-title="{{ file.title }}" data-author="{{ file.author }}" data-catalog="{{ file.catalog_number }}" data-subcollections='{{ ((["KSTS"] if file.ksts_vols else []) + (["IFP"] if file.catalog_number.startswith("I") else []) + (["HYP"] if file.catalog_number.startswith("Y") else [])) | tojson }}'>
                         <div class="link-and-caret">
                             <a href="{{ url_for('view_text', scheme='IAST', catalog_number=file.catalog_number) }}" class="main-link" data-catalog="{{ file.catalog_number }}">
                                 {{ file.title | strip_brackets }}{% if file.author != 'Unknown' %} - {{ file.author | strip_brackets }}{% endif %} - {{ file.catalog_number }}
@@ -106,7 +106,7 @@
                             {% if file.curator_overview %}
                             <li>
                                 Curator's Overview:
-                                <a href="{{ url_for('view_curator_overview', catalog_number=file.catalog_number) }}">View</a>
+                                <a href="{{ url_for('view_curator_overview', catalog_number=file.catalog_number) }}" target="_blank" class="internal-link">View</a>
                             </li>
                             {% endif %}
                         </ul>
@@ -139,7 +139,7 @@
             </p>
             <ul>
                 {% for file in file_data %}
-                <li class="file-item expandable" data-genre="{{ file.genre }}" data-source-type="{{ file.source_type }}" data-traditions='{{ file.traditions | tojson }}' data-title="{{ file.title }}" data-author="{{ file.author }}" data-catalog="{{ file.catalog_number }}" data-subcollections='{{ ((["KSTS"] if file.ksts_vols else []) + (["IFP"] if file.catalog_number.startswith("I") else [])) | tojson }}'>
+                <li class="file-item expandable" data-genre="{{ file.genre }}" data-source-type="{{ file.source_type }}" data-traditions='{{ file.traditions | tojson }}' data-title="{{ file.title }}" data-author="{{ file.author }}" data-catalog="{{ file.catalog_number }}" data-subcollections='{{ ((["KSTS"] if file.ksts_vols else []) + (["IFP"] if file.catalog_number.startswith("I") else []) + (["HYP"] if file.catalog_number.startswith("Y") else [])) | tojson }}'>
                     <div class="link-and-caret">
                         {% if file.is_new %}<span class="new-badge" title="added: {{ file.added_date }}">New</span>{% endif %}
                         <a href="{{ url_for('view_text', scheme='IAST', catalog_number=file.catalog_number) }}" class="main-link" data-catalog="{{ file.catalog_number }}">
@@ -178,7 +178,7 @@
                         {% if file.curator_overview %}
                         <li>
                             Curator's Overview:
-                            <a href="{{ url_for('view_curator_overview', catalog_number=file.catalog_number) }}">View</a>
+                            <a href="{{ url_for('view_curator_overview', catalog_number=file.catalog_number) }}" target="_blank" class="internal-link">View</a>
                         </li>
                         {% endif %}
 
