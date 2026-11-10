@@ -221,10 +221,6 @@ def custom_sort_key(word):
             for i in range(len(word))]
 
 
-def get_normalized_filename(filename, form='NFD'):
-    return unicodedata.normalize(form, filename)
-
-
 def combine(record, scheme, for_download=False, download_url=None):
     """
     :param record: metadata json blob loaded with records = json.load(json_file)

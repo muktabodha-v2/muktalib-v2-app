@@ -214,7 +214,7 @@
                 </li>
                 <li class="file-item expandable">
                     <div class="link-and-caret">
-                        <a href="{{ static_files_path }}/text_data/muktabodha_metadata.csv" download>All metadata in CSV</a>
+                        <a href="{{ url_for('download_metadata', fmt='csv') }}" download="muktabodha_metadata_{{ data_version }}.csv">All metadata in CSV</a>
                         <details class="caret-details">
                             <summary class="toggle-caret"></summary>
                         </details>
@@ -223,7 +223,7 @@
                     <ul class="extra-links">
                         <li>
                             Also available in:
-                            <a href="{{ static_files_path }}/text_data/muktabodha_metadata.json" download>JSON</a>
+                            <a href="{{ url_for('download_metadata', fmt='json') }}" download="muktabodha_metadata_{{ data_version }}.json">JSON</a>
                         </li>
                     </ul>
                     </div>

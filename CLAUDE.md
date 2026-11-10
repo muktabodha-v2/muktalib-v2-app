@@ -9,8 +9,6 @@ a local index) for how this repo relates to `muktalib-v2-data` and `KSTS_files`.
 Python 3.11 + Flask 3.1 + Gunicorn, containerized with Docker. No database — metadata lives
 in JSON files (loaded from the mounted data repo). Geolocation via `ipinfo.io`.
 
-**Version:** `VERSION` (currently `0.10.0`)
-
 ## Docker / Make Commands
 
 ```bash
@@ -18,7 +16,7 @@ in JSON files (loaded from the mounted data repo). Geolocation via `ipinfo.io`.
 make run     # builds Dockerfile.stg, exposes port 5051
 
 # Run an officially tagged image
-VERSION=0.10.0 make run-official   # exposes port 5050
+VERSION=X.Y.Z make run-official   # exposes port 5050
 
 # Build production image
 docker build -t muktabodha/mb-v2-app:VERSION .
@@ -53,7 +51,11 @@ data is in `static/data/`.
 | `POST /download` | Generate + serve ZIP bundle for a scheme (`DEV`/`HK`/`IAST`/`VH`) |
 | `GET /texts/<scheme>/<catalog_number>` | View single text inline |
 | `GET /texts/<scheme>/<catalog_number>/download` | Download single text as attachment |
-| `GET /static/data/<path>` | Serve any static file (with download logging) |
+| `GET /metadata/download/<csv\|json>` | Download full metadata export (with download logging) |
+| `GET /static/data/<path>` | Static files incl. KSTS PDFs, served by Flask's built-in `/static` handler (no download logging) |
+
+Bulk data downloads (ZIP bundles, metadata exports) carry `DATA_VERSION` in the filename
+(`with_data_version()` in `flask_app.py`); single-text downloads deliberately do not.
 
 ZIP bundles are cached in-memory keyed by `scheme + DATA_VERSION`.
 
