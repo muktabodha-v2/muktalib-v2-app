@@ -564,6 +564,13 @@ a.inline-link:hover,
     font-size: 17px;
 }
 
+/* Pāṇḍitya's icon (its favicon) before the "View Network on Pāṇḍitya" links. */
+.extra-links li .panditya-icon {
+    height: 20px;
+    width: auto;
+    flex: none;
+}
+
 .extra-links li a {
     display: inline-flex;
     align-items: center;

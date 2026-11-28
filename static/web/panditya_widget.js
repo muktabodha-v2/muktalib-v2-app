@@ -1,7 +1,7 @@
 /* Try out the Pāṇḍitya widget on MuktaLib (branch panditya-widget).
 
-   Loads Pāṇḍitya's embeddable widget (its /widget.js) and has the "View
-   Network on Pāṇḍitya" links open it over the page. */
+   Loads Pāṇḍitya's embeddable widget (its /widget.js), with no button of its
+   own, and has the "View Network on Pāṇḍitya" links open it over the page. */
 
 /* "Local" means this machine or this LAN (so a phone at 192.168.x.x works too). */
 const PRIVATE_IPV4 = /^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/;
@@ -39,11 +39,13 @@ function pandityaWidgetBase() {
   return DEFAULT_BASE();
 }
 
-/* Load the widget: a Pāṇḍitya button in the corner, and a panel over the page. */
+/* Load the widget. Nothing shows until a Pāṇḍitya link is clicked: then a
+   panel opens over the page (data-launcher="false": no button in the corner). */
 function loadPandityaWidget(base) {
   const script = document.createElement("script");
   script.src = base + "widget.js";
   script.async = true;
+  script.setAttribute("data-launcher", "false");
   document.head.appendChild(script);
 }
 
