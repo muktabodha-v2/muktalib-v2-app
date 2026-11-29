@@ -32,6 +32,12 @@
             This website is a new interface for the Muktabodha Digital Library, starting with the E-Text Library. The <a href="https://muktalib7.com/DL_CATALOG_ROOT/digital_library.htm" target="_blank">legacy Digital Library site</a> will remain online and fully functional while we gradually migrate the library's other collections to this new infrastructure.
         </p>
 
+        <h2 id="panditya">Pāṇḍitya Network Visualizations</h2>
+        <p>
+            Each e-text in the KSTS subcollection is registered in <a href="https://panditya.info/seti" target="_blank">SETI</a> and linked to the relevant work and author records in the <a href="https://www.panditproject.org" target="_blank">Pandit Project</a>. The <a href="https://panditya.info" target="_blank">Pāṇḍitya</a> web app can then visualize the authorial and commentarial relationships among them. Here it opens over the page, from each text's "View Network on Pāṇḍitya" link, or for the whole subcollection:
+            <a href="https://panditya.info/view?collection=Muktabodha%20KSTS&amp;hops=0" target="_blank" class="panditya-link">View the entire KSTS network</a>.
+        </p>
+
         <h2 id="license">Data Licenses</h2>
         <ul>
             <li id="license-etext" class="file-item expandable">
@@ -93,6 +99,7 @@
 </button>
 
 <script src="{{ url_for('static', filename='web/site-ui.js') }}"></script>
+<script src="{{ url_for('static', filename='web/panditya_widget.js') }}" defer></script>
 <script>
     (function () {
         function openForHash() {
