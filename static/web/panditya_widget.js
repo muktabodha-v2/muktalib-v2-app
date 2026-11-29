@@ -3,14 +3,20 @@
    Loads Pāṇḍitya's embeddable widget (its /widget.js), with no button of its
    own, and has the "View Network on Pāṇḍitya" links open it over the page. */
 
-/* "Local" means this machine or this LAN (so a phone at 192.168.x.x works too). */
+/* "Local" means this machine or this LAN (so a phone at 192.168.x.x works
+   too), or any page on an explicit port, such as 0.0.0.0:5051 from Docker:
+   the deployed site is served on the standard ports. */
 const PRIVATE_IPV4 = /^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/;
-function isLocalHost(hostname) {
-  return hostname === "localhost" || hostname === "[::1]" || hostname === "::1"
+function isLocalHost(hostname, port = "") {
+  return Boolean(port)
+      || hostname === "localhost" || hostname === "0.0.0.0"
+      || hostname === "[::1]" || hostname === "::1" || hostname === "[::]"
+      || !hostname.includes(".")   // a bare machine name
       || hostname.endsWith(".localhost") || hostname.endsWith(".local")
       || PRIVATE_IPV4.test(hostname);
 }
-const DEFAULT_BASE = () => (isLocalHost(location.hostname) ? PANDITYA_CHOICES.local : PANDITYA_CHOICES.prod);
+const DEFAULT_BASE = () =>
+  (isLocalHost(location.hostname, location.port) ? PANDITYA_CHOICES.local : PANDITYA_CHOICES.prod);
 
 /* Pick which Pāṇḍitya to load the widget from.
 
