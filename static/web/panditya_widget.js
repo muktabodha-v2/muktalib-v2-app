@@ -49,10 +49,27 @@ function loadPandityaWidget(base) {
   document.head.appendChild(script);
 }
 
-/* "View network on Pāṇḍitya" links (/view?works=...&authors=...) open the
-   widget in place of a new tab, while the widget has loaded. Ctrl/Cmd/Shift-click
-   still opens the tab, and if the widget didn't load the link works as before.
-   One listener on the document, so links drawn later (table rows) work too. */
+/* What a Pāṇḍitya link shows, as a start for Panditya.open(), or null:
+     /view?works=...&authors=...                a work and/or author
+     /view?collection=Muktabodha%20KSTS          a SETI collection
+     /seti/by_collection/<name>/visualize        the same (Pāṇḍitya's older address) */
+function pandityaStart(url) {
+  if (url.pathname === "/view") {
+    const works = url.searchParams.get("works") || "";
+    const authors = url.searchParams.get("authors") || "";
+    const collection = url.searchParams.get("collection") || "";
+    if (works || authors) return { works, authors };
+    if (collection) return { collections: collection.split(",") };
+    return null;
+  }
+  const older = /^\/seti\/by_collection\/([^/]+)\/visualize$/.exec(url.pathname);
+  return older ? { collections: [decodeURIComponent(older[1])] } : null;
+}
+
+/* "View Network on Pāṇḍitya" links open the widget in place of a new tab,
+   while the widget has loaded. Ctrl/Cmd/Shift-click still opens the tab, and if
+   the widget didn't load the link works as before. One listener on the
+   document, so links drawn later work too. */
 function openPandityaLinksInWidget() {
   const origins = new Set(Object.values(PANDITYA_CHOICES).map(url => new URL(url).origin));
   document.addEventListener("click", event => {
@@ -61,12 +78,10 @@ function openPandityaLinksInWidget() {
     const link = event.target instanceof Element && event.target.closest("a[href]");
     if (!link || !window.Panditya) return;
     const url = new URL(link.href, location.href);
-    if (!origins.has(url.origin) || url.pathname !== "/view") return;
-    const works = url.searchParams.get("works") || "";
-    const authors = url.searchParams.get("authors") || "";
-    if (!works && !authors) return;  // e.g. a whole collection: the full page shows that best
+    const start = origins.has(url.origin) ? pandityaStart(url) : null;
+    if (!start) return;
     event.preventDefault();
-    window.Panditya.open({ works, authors });
+    window.Panditya.open(start);
   });
 }
 
