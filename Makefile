@@ -27,18 +27,13 @@ run-official:
 	  -v $(LOCAL_PDF_PATH):/app/static/data/PDFs/KSTS \
 	  muktabodha/mb-v2-app:$(VERSION)
 
-# serve-lan: run the dev server where other devices can reach it (a phone on the
-# same Wi-Fi, or a Parallels VM), and print the addresses to open there.
-# It listens on every interface, so the interactive debugger is off: anyone on
-# the network could otherwise run code through it. Reload on save stays on
-# (FLASK_DEBUG=1 is needed for templates to reload too).
-# Like launch.sh, it serves the dummy data in static/data.
-# macOS may ask once whether Python may accept incoming connections: allow it.
-LAN_PORT ?= 5052
+# serve-lan: `make run`, but first print the addresses where other devices can reach
+# it (a phone on the same Wi-Fi, or a Parallels VM). Docker publishes the port on
+# every interface.
 serve-lan:
-	@echo "Open on a phone (same Wi-Fi):  http://$$(ipconfig getifaddr en0 || ipconfig getifaddr en1):$(LAN_PORT)/"
-	@echo "Open in a Parallels VM:        http://10.211.55.2:$(LAN_PORT)/"
-	FLASK_APP=flask_app.py FLASK_DEBUG=1 python -m flask run --host=0.0.0.0 --port=$(LAN_PORT) --reload --no-debugger
+	@echo "Open on a phone (same Wi-Fi):  http://$$(ipconfig getifaddr en0 || ipconfig getifaddr en1):5052/"
+	@echo "Open in a Parallels VM:        http://10.211.55.2:5052/"
+	@$(MAKE) run
 
 free-server-port:
 	kill $$(lsof -ti tcp:5052)
