@@ -32,6 +32,18 @@
             This website is a new interface for the Muktabodha Digital Library, starting with the E-Text Library. The <a href="https://muktalib7.com/DL_CATALOG_ROOT/digital_library.htm" target="_blank">legacy Digital Library site</a> will remain online and fully functional while we gradually migrate the library's other collections to this new infrastructure.
         </p>
 
+        {% if tour_video_url %}
+        <h2 id="video-tour">Video Tour</h2>
+        <p>
+            A short walk through the E-Text Library: finding and reading texts, switching scripts, the KSTS page images, Pāṇḍitya, browsing by tradition and genre, and downloading.
+        </p>
+        <video class="tour-video" controls preload="metadata" playsinline
+               {% if tour_video_poster_url %}poster="{{ tour_video_poster_url }}"{% endif %}>
+            <source src="{{ tour_video_url }}" type="video/mp4">
+            Your browser can't play this video. <a href="{{ tour_video_url }}">Download it (MP4)</a>.
+        </video>
+        {% endif %}
+
         <h2 id="panditya">Pāṇḍitya Network Visualizations</h2>
         <p>
             Each e-text in the KSTS subcollection is registered in <a href="https://panditya.info/seti" target="_blank">SETI</a> and linked to the relevant work and author records in the <a href="https://www.panditproject.org" target="_blank">Pandit Project</a>. The <a href="https://panditya.info" target="_blank">Pāṇḍitya</a> web app can then visualize the authorial and commentarial relationships among them. Here it opens over the page, from each text's "View Network on Pāṇḍitya" link, or for the whole subcollection:

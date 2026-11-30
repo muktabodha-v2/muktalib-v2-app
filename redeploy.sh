@@ -110,6 +110,7 @@ case "$APP" in
         RUN_OPTS+=(
           -v "/home/tyler/muktalib-v2-data${SUFFIX}:/app/static/data/text_data"
           -v /home/tyler/muktalib-v2-PDFs:/app/static/data/PDFs
+          -v /home/tyler/muktalib-v2-video:/app/static/data/video
           -v "/home/tyler/logging/muktalib-v2${SUFFIX}:/app/logging"
           -e TURNSTILE_SITE_KEY="$TS_SITE_KEY"
           -e TURNSTILE_SECRET_KEY="$TS_SECRET_KEY"

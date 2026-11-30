@@ -442,12 +442,29 @@ def handle_exception(e):
     return "Internal Server Error", 500
 
 
+# The video tour on the About page. Like the KSTS PDFs, video files are not in
+# the repo or the image: a host folder is mounted at static/data/video (see the
+# Makefile and redeploy.sh). The section only shows when the file is there, so
+# a run without the mount (or before the video is copied up) just omits it.
+TOUR_VIDEO = 'video/muktabodha-tour.mp4'
+TOUR_VIDEO_POSTER = 'video/muktabodha-tour-poster.jpg'   # optional
+
+
+def static_data_url_if_present(relative_path):
+    """URL of a file under static/data, or None if it isn't there (checked per request)."""
+    if os.path.isfile(os.path.join(STATIC_FILES_PATH, relative_path)):
+        return url_for('static', filename=f'data/{relative_path}')
+    return None
+
+
 @app.route("/about")
 def about():
     return render_template(
         "about.html",
         app_version=APP_VERSION,
         data_version=DATA_VERSION,
+        tour_video_url=static_data_url_if_present(TOUR_VIDEO),
+        tour_video_poster_url=static_data_url_if_present(TOUR_VIDEO_POSTER),
     )
 
 # @app.route("/history/etext-library")

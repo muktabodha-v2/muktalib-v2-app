@@ -212,6 +212,17 @@ h2 + ul {
     margin-top: 0.75rem;
 }
 
+/* ---- Video tour (About page) ---- */
+.tour-video {
+    display: block;
+    width: 100%;
+    max-width: 960px;
+    aspect-ratio: 16 / 9;
+    margin: 0.75rem 0 1.25rem;
+    background: #000;
+    border-radius: 4px;
+}
+
 /* ---- Links ---- */
 ul {
     list-style: none;
