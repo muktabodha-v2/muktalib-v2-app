@@ -77,8 +77,10 @@ body {
 }
 
 
-/* .internal-link: same-site page opened in a new tab; no external-link arrow */
-a[target="_blank"]:not(.internal-link)::after {
+/* No external-link arrow on:
+   .internal-link: same-site page opened in a new tab
+   .panditya-link: opens the Pāṇḍitya widget over this page (a new tab only as a fallback) */
+a[target="_blank"]:not(.internal-link):not(.panditya-link)::after {
     content: "";
     display: inline-block;
     width: 0.65em;
@@ -562,6 +564,13 @@ a.inline-link:hover,
     white-space: nowrap;
     color: #252b29;
     font-size: 17px;
+}
+
+/* Pāṇḍitya's icon (its favicon) before the "View Network on Pāṇḍitya" links. */
+.extra-links li .panditya-icon {
+    height: 20px;
+    width: auto;
+    flex: none;
 }
 
 .extra-links li a {
