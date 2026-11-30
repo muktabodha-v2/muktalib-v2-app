@@ -12,8 +12,8 @@ in JSON files (loaded from the mounted data repo). Geolocation via `ipinfo.io`.
 ## Docker / Make Commands
 
 ```bash
-# Build staging image and run with local data mounted (dev workflow)
-make run     # builds Dockerfile.stg, exposes port 5051
+# Build dev image and run with local data mounted (dev workflow)
+make run     # builds Dockerfile.dev, exposes port 5052
 
 # Run an officially tagged image
 VERSION=X.Y.Z make run-official   # exposes port 5050
@@ -25,7 +25,7 @@ docker build -t muktabodha/mb-v2-app:VERSION .
 Local data paths default to sibling directories (`../muktalib-v2-data`, `../KSTS_files`).
 Override with `LOCAL_DATA_PATH` / `LOCAL_PDF_PATH` env vars.
 
-Local dev without Docker: `./launch.sh` — runs Flask on port 5051 using whatever dummy
+Local dev without Docker: `./launch.sh` — runs Flask on port 5052 using whatever dummy
 data is in `static/data/`.
 
 ## Application Structure

@@ -4,7 +4,7 @@
    own, and has the "View Network on Pāṇḍitya" links open it over the page. */
 
 /* "Local" means this machine or this LAN (so a phone at 192.168.x.x works
-   too), or any page on an explicit port, such as 0.0.0.0:5051 from Docker:
+   too), or any page on an explicit port, such as 0.0.0.0:5052 from Docker:
    the deployed site is served on the standard ports. */
 const PRIVATE_IPV4 = /^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/;
 function isLocalHost(hostname, port = "") {

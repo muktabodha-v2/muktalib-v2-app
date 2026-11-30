@@ -78,7 +78,7 @@ Once dependencies are installed and data is linked, the app may be run locally w
 ./launch.sh
 ```
 
-The app will be available at `http://localhost:5051`.
+The app will be available at `http://localhost:5052`.
 
 ### Option B: Docker
 
@@ -100,10 +100,10 @@ make run
 ```
 
 This command:
-1. Builds the image using `Dockerfile.stg`.
+1. Builds the image using `Dockerfile.dev`.
 2. Mounts `../muktalib-v2-data` to `/app/static/data/text_data`.
 3. Mounts `../KSTS_files` to `/app/static/data/PDFs/KSTS`.
-4. Exposes the app on port `5051`.
+4. Exposes the app on port `5052`.
 
 ## Deployment
 
