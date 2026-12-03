@@ -555,9 +555,12 @@ a.inline-link:hover,
     margin: 0;
 }
 
+/* max-height is only the ceiling the open/close transition animates to; it
+   must clear the longest paragraph at phone widths (the About page's CC
+   license paragraph runs to ~25 lines there), or the text gets cut off. */
 .file-item.open > .item-body,
 .file-item:has(.caret-details[open]) > .item-body {
-    max-height: 250px;
+    max-height: 1500px;
     margin: 0.4em 0;
     transition: max-height 0.25s ease, margin 0.25s ease;
 }
