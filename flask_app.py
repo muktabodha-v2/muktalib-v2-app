@@ -75,6 +75,20 @@ app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 app.secret_key = os.getenv("SECRET_KEY", "dev-only-insecure-key")
 app.cache = {}  # In-memory cache for generated zip files
 
+# Self-hosted web fonts (static/fonts/*.woff2) may be cached by browsers for a
+# year: their names carry a version tag (see scripts/fetch_fonts.py), so a
+# changed font gets a new URL. Everything else keeps Flask's default.
+_default_send_file_max_age = app.get_send_file_max_age
+
+
+def _send_file_max_age(filename):
+    if filename and filename.startswith('fonts/') and filename.endswith('.woff2'):
+        return 365 * 24 * 3600
+    return _default_send_file_max_age(filename)
+
+
+app.get_send_file_max_age = _send_file_max_age
+
 
 @app.template_filter('strip_brackets')
 def strip_brackets(value):

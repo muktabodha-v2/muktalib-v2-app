@@ -62,5 +62,21 @@
 </div>
 
 <script src="{{ url_for('static', filename='web/site-ui.js') }}"></script>
+<script>
+    // Warm the font cache. The welcome page itself needs only a few faces, so
+    // once it has loaded and the browser is idle, ask for every face in
+    // fonts.css (all families, weights and scripts, about 550 KB). They are
+    // served with a year-long cache lifetime, so the library pages that follow
+    // render in their own fonts at once instead of flashing a fallback.
+    window.addEventListener('load', function () {
+        if (!document.fonts || !document.fonts.forEach) return;
+        var idle = window.requestIdleCallback || function (f) { setTimeout(f, 500); };
+        idle(function () {
+            document.fonts.forEach(function (face) {
+                if (face.status === 'unloaded') face.load().catch(function () {});
+            });
+        });
+    });
+</script>
 </body>
 </html>

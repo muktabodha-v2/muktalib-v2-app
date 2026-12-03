@@ -3,8 +3,8 @@
    Visual styling aligned with muktabodha.org
    ======================================== */
 
-/* Google Fonts matching muktabodha.org */
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Upright:wght@400;500;600;700&family=Cormorant+SC:wght@400;500&family=Cabin:wght@400;500;600&family=Martel+Sans:wght@300;400;600;700&family=Noto+Sans:wght@300;400;500;600;700&display=swap');
+/* Fonts (matching muktabodha.org) are self-hosted: static/fonts/fonts.css,
+   linked from templates/components/shared_head.html. */
 
 /* ---- Base ---- */
 body {
