@@ -230,6 +230,11 @@ h2 + ul {
     color: #6b6f6d;
 }
 
+.tour-video-credit summary {
+    cursor: pointer;
+    width: fit-content;
+}
+
 /* ---- Links ---- */
 ul {
     list-style: none;
