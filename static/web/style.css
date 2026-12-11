@@ -218,9 +218,16 @@ h2 + ul {
     width: 100%;
     max-width: 960px;
     aspect-ratio: 16 / 9;
-    margin: 0.75rem 0 1.25rem;
+    margin: 0.75rem 0 0.25rem;
     background: #000;
     border-radius: 4px;
+}
+
+.tour-video-credit {
+    max-width: 960px;
+    margin: 0 0 1.25rem;
+    font-size: 0.75rem;
+    color: #6b6f6d;
 }
 
 /* ---- Links ---- */
