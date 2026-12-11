@@ -230,9 +230,20 @@ h2 + ul {
     color: #6b6f6d;
 }
 
+/* Click "Music credit" and the credit replaces it on the same line. */
 .tour-video-credit summary {
     cursor: pointer;
     width: fit-content;
+    list-style: none;
+    text-decoration: underline dotted;
+}
+
+.tour-video-credit summary::-webkit-details-marker {
+    display: none;
+}
+
+.tour-video-credit[open] summary {
+    display: none;
 }
 
 /* ---- Links ---- */
