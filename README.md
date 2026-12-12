@@ -91,6 +91,7 @@ muktalib-v2/
 ├── KSTS_files
 ├── muktalib-v2-app
 ├── muktalib-v2-data   
+├── muktalib-v2-video     (optional: muktabodha-tour.mp4 for the About page)
 ```
 
 Then build and run the development container:
@@ -103,7 +104,8 @@ This command:
 1. Builds the image using `Dockerfile.dev`.
 2. Mounts `../muktalib-v2-data` to `/app/static/data/text_data`.
 3. Mounts `../KSTS_files` to `/app/static/data/PDFs/KSTS`.
-4. Exposes the app on port `5052`.
+4. Mounts `../muktalib-v2-video` to `/app/static/data/video` (the About page's video tour; the section is hidden if `muktabodha-tour.mp4` isn't there).
+5. Exposes the app on port `5052`.
 
 ## Deployment
 

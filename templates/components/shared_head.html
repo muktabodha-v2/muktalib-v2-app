@@ -7,5 +7,7 @@
     <title>{{ title }}</title>
     <link href="{{ url_for('static', filename='web/style.css') }}" rel="stylesheet" type="text/css">
     <link rel="icon" href="{{ url_for('static', filename='web/logo_left.png') }}" type="image/png">
+    {% set og_title = title %}
+    {% include 'components/social_meta.html' %}
 </head>
 {% endmacro %}

@@ -23,7 +23,7 @@ docker build -t muktabodha/mb-v2-app:VERSION .
 ```
 
 Local data paths default to sibling directories (`../muktalib-v2-data`, `../KSTS_files`).
-Override with `LOCAL_DATA_PATH` / `LOCAL_PDF_PATH` env vars.
+Override with `LOCAL_DATA_PATH` / `LOCAL_PDF_PATH` / `LOCAL_VIDEO_PATH` env vars.
 
 Local dev without Docker: `./launch.sh` — runs Flask on port 5052 using whatever dummy
 data is in `static/data/`.
@@ -40,6 +40,9 @@ data is in `static/data/`.
 - `static/web/logo_left.png` / `logo_right.png` / `logo.png` — Split logo assets
 - `static/data/text_data/` — Mount point for `muktalib-v2-data`
 - `static/data/PDFs/KSTS/` — Mount point for `KSTS_files`
+- `static/data/video/` — Mount point for `muktalib-v2-video` (About page video tour,
+  `muktabodha-tour.mp4` and optional `muktabodha-tour-poster.jpg`; on the server
+  `/home/tyler/muktalib-v2-video`, see `redeploy.sh`). Not in the repo or the image.
 - `logging/app.log` — Application log
 - `logging/downloads.json` — Structured download stats (JSON array)
 

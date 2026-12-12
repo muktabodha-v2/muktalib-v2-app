@@ -60,3 +60,6 @@ static/data/text_data/muktabodha_metadata*
 
 # claude
 settings.local.json
+# About page video tour: served from a host mount, never committed
+static/data/video/*
+!static/data/video/README.md

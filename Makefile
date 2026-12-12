@@ -1,6 +1,7 @@
 LOCAL_DATA_PATH = $(shell realpath $(dir $(lastword $(MAKEFILE_LIST)))../muktalib-v2-data)
 LOCAL_PDF_PATH = $(shell realpath $(dir $(lastword $(MAKEFILE_LIST)))../KSTS_files)
-# (or export LOCAL_DATA_PATH and LOCAL_PDF_PATH env vars if different from above)
+LOCAL_VIDEO_PATH = $(shell realpath $(dir $(lastword $(MAKEFILE_LIST)))../muktalib-v2-video)
+# (or export LOCAL_DATA_PATH, LOCAL_PDF_PATH and LOCAL_VIDEO_PATH env vars if different from above)
 
 # for temporary local builds with full data
 # to use: docker build . -t muktalib-v2:debug && make run
@@ -12,6 +13,7 @@ run:
 	  -p 5052:5052 \
 	  -v $(LOCAL_DATA_PATH):/app/static/data/text_data \
 	  -v $(LOCAL_PDF_PATH):/app/static/data/PDFs/KSTS \
+	  -v $(LOCAL_VIDEO_PATH):/app/static/data/video \
 	  --name muktalib-v2-dev \
 	  muktalib-v2:debug
 
@@ -25,6 +27,7 @@ run-official:
 	  -p 5050:5050 \
 	  -v $(LOCAL_DATA_PATH):/app/static/data/text_data \
 	  -v $(LOCAL_PDF_PATH):/app/static/data/PDFs/KSTS \
+	  -v $(LOCAL_VIDEO_PATH):/app/static/data/video \
 	  muktabodha/mb-v2-app:$(VERSION)
 
 # serve-lan: `make run`, but first print the addresses where other devices can reach
