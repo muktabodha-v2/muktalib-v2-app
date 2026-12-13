@@ -127,6 +127,11 @@ esac
 ########################################
 # 4. Pull, stop, remove, run
 ########################################
+# Publish the container port on loopback only, so nginx on the host must proxy to
+# 127.0.0.1:PORT or localhost:PORT. Binding 0.0.0.0 would also expose the container on
+# the droplet's public IP, and Docker's own iptables rules bypass ufw.
+local BIND_ADDR="127.0.0.1"
+
 echo "➤ Pulling ${IMAGE}:${VER}"
 docker pull "${IMAGE}:${VER}"
 
@@ -136,13 +141,13 @@ docker rm    "$CONTAINER" 2>/dev/null || true
 
 echo "➤ Final docker run command:"
 echo docker run --name "$CONTAINER" -d \
-     -p "${PORT}:${INTERNAL_PORT}" \
+     -p "${BIND_ADDR}:${PORT}:${INTERNAL_PORT}" \
      "${RUN_OPTS[@]}" \
      "${IMAGE}:${VER}"
 
 echo "➤ Running ${CONTAINER} on port ${PORT}"
 docker run --name "$CONTAINER" -d \
-          -p "${PORT}:${INTERNAL_PORT}" \
+          -p "${BIND_ADDR}:${PORT}:${INTERNAL_PORT}" \
           "${RUN_OPTS[@]}" \
           "${IMAGE}:${VER}"
 
