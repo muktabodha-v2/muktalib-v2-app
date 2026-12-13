@@ -1,3 +1,4 @@
+{% from "components/source_scans.html" import source_scans_line %}
 {% from 'components/shared_head.html' import shared_head %}
 {{ shared_head('Muktabodha - E-Texts') }}
 <body>
@@ -85,17 +86,7 @@
                         <ul class="extra-links">
                             <li class="dynamic-traditions"></li>
                             <li class="dynamic-genre"></li>
-                            {% if file.ksts_vols %}
-                            <li>
-                                KSTS PDFs:
-                                {% for vol in file.ksts_vols %}
-                                <a href="{{ static_files_path }}/PDFs/KSTS/KSTS{{ '%03d'|format(vol) }}.pdf">
-                                    {{ vol }}
-                                </a>
-                                {% if not loop.last %}, {% endif %}
-                                {% endfor %}
-                            </li>
-                            {% endif %}
+                            {{ source_scans_line(file, static_files_path) }}
                             {% if file.panditya_url %}
                             <li>
                                 <img src="{{ url_for('static', filename='web/panditya.png') }}" alt="" class="panditya-icon">
@@ -155,17 +146,7 @@
                         <li class="dynamic-traditions"></li>
                         <li class="dynamic-genre"></li>
 
-                        {% if file.ksts_vols %}
-                        <li>
-                            KSTS PDFs:
-                            {% for vol in file.ksts_vols %}
-                            <a href="{{ static_files_path }}/PDFs/KSTS/KSTS{{ '%03d'|format(vol) }}.pdf">
-                                {{ vol }}
-                            </a>
-                            {% if not loop.last %}, {% endif %}
-                            {% endfor %}
-                        </li>
-                        {% endif %}
+                        {{ source_scans_line(file, static_files_path) }}
 
                         {% if file.panditya_url %}
                         <li>

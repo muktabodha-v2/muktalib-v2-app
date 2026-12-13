@@ -1,6 +1,6 @@
 # v2 Muktabodha E-Text Library: Application Repository
 
-The **v2 Muktabodha E-Text Library Application** is a Flask-based web service designed to host and serve the Muktabodha E-Text Library. It provides an interface for browsing, viewing, and downloading Muktabodha's e-texts in multiple transliteration schemes (Devanagari, Harvard-Kyoto, IAST, Velthuis) as well as associated images (e.g., PDFs for the Kashmir Series of Texts and Studies, or KSTS).
+The **v2 Muktabodha E-Text Library Application** is a Flask-based web service designed to host and serve the Muktabodha E-Text Library. It provides an interface for browsing, viewing, and downloading Muktabodha's e-texts in multiple transliteration schemes (Devanagari, Harvard-Kyoto, IAST, Velthuis) as well as associated images (e.g., PDFs for the Kashmir Series of Texts and Studies, or KSTS). Each e-text's expandable info also links to scans of its source held elsewhere, such as archive.org.
 
 ## Relation to v1 E-Text Library Application
 

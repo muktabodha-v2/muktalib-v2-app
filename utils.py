@@ -162,6 +162,29 @@ def _parse_new_timeframe(record: Dict):
     return m.group(1), start <= date.today() <= end
 
 
+def parse_source_scans(record: Dict) -> List[Dict[str, str]]:
+    """
+    Parse a record's "Source scans" field: links to online scans of the manuscript or
+    printed edition the e-text was made from.
+
+    Each entry is one string, "confidence | URL | label", e.g.
+    "high | https://archive.org/details/... | eGangotri, Raghunath Temple ms 4966".
+
+    :param record: full metadata record
+    :return: list of dicts with keys confidence, url, label (in the field's order);
+        entries that don't have that shape, or whose URL isn't http(s), are logged and skipped
+    """
+    scans = []
+    for entry in record.get('Source scans', []):
+        parts = [part.strip() for part in entry.split('|', 2)]
+        if len(parts) != 3 or not parts[1].startswith(('https://', 'http://')):
+            logging.warning(f"Skipping malformed source scan in {record.get('Catalog number')}: {entry!r}")
+            continue
+        confidence, url, label = parts
+        scans.append({'confidence': confidence, 'url': url, 'label': label})
+    return scans
+
+
 def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
     """
     :param full_metadata: mapping with unique id (mostly = catalog num) to full record (~18 fields)
@@ -183,6 +206,8 @@ def get_custom_metadata_subset(full_metadata: Dict[str, Dict]) -> List[Dict]:
             'author': author,
             'catalog_number': cat_num,
             'ksts_vols': record['KSTS vols'] if 'KSTS vols' in record else None,
+            'devakottai_vols': record['Devakottai vols'] if 'Devakottai vols' in record else None,
+            'source_scans': parse_source_scans(record),
             'traditions': record['Traditions'] if 'Traditions' in record else None,
             'genre': record['Genre'] if 'Genre' in record else None,
             'source_type': record.get('type') or None,
@@ -385,6 +410,8 @@ METADATA_FIELDS_TO_INCLUDE = [
     'Publisher',
     'Alternate name',
     'KSTS vols',
+    'Devakottai vols',
+    'Source scans',
     'Commentator',
 ]
 

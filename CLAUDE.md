@@ -39,7 +39,12 @@ data is in `static/data/`.
 - `static/web/style.css` — All CSS (redesigned to match muktabodha.org)
 - `static/web/logo_left.png` / `logo_right.png` / `logo.png` — Split logo assets
 - `static/data/text_data/` — Mount point for `muktalib-v2-data`
-- `static/data/PDFs/KSTS/` — Mount point for `KSTS_files`
+- `templates/components/source_scans.html` — The "Source scans:" line of each e-text: own PDFs of
+  KSTS and Devakottai volumes (metadata fields `KSTS vols`, `Devakottai vols`) plus links to scans
+  held elsewhere (`Source scans`, parsed by `parse_source_scans()` in `utils.py`)
+- `static/data/PDFs/KSTS/` — Mount point for `KSTS_files` (`KSTSNNN.pdf`)
+- `static/data/PDFs/Devakottai/` — Devakottai series PDFs (`DevakottaiNNN.pdf`), in a folder beside
+  `KSTS` on the server. `make run` mounts only `KSTS_files`, so these links are dead locally.
 - `static/data/video/` — Mount point for `muktalib-v2-video` (About page video tour,
   `muktabodha-tour.mp4` and optional `muktabodha-tour-poster.jpg`; on the server
   `/home/tyler/muktalib-v2-video`, see `redeploy.sh`). Not in the repo or the image.
@@ -55,7 +60,7 @@ data is in `static/data/`.
 | `GET /texts/<scheme>/<catalog_number>` | View single text inline |
 | `GET /texts/<scheme>/<catalog_number>/download` | Download single text as attachment |
 | `GET /metadata/download/<csv\|json>` | Download full metadata export (with download logging) |
-| `GET /static/data/<path>` | Static files incl. KSTS PDFs, served by Flask's built-in `/static` handler (no download logging) |
+| `GET /static/data/<path>` | Static files incl. KSTS and Devakottai PDFs, served by Flask's built-in `/static` handler (no download logging) |
 
 Bulk data downloads (ZIP bundles, metadata exports) carry `DATA_VERSION` in the filename
 (`with_data_version()` in `flask_app.py`); single-text downloads deliberately do not.

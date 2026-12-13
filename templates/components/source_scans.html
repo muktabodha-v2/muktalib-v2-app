@@ -1,0 +1,35 @@
+{#
+  "Source scans:" line of an e-text's expandable info (used by both lists in index.html).
+
+  Combines, in this order:
+    - Muktabodha's own PDFs of KSTS and Devakottai series volumes, whose URLs are built
+      from the volume numbers in the metadata fields "KSTS vols" / "Devakottai vols"
+    - links to scans held elsewhere, from the metadata field "Source scans"
+      (parsed by parse_source_scans() in utils.py)
+
+  Renders nothing if the e-text has none of these.
+
+  :param file: one per-item dict from get_custom_metadata_subset() in utils.py
+  :param static_files_path: base URL path of the served data files
+#}
+{% macro source_scans_line(file, static_files_path) %}
+{% if file.ksts_vols or file.devakottai_vols or file.source_scans %}
+<li class="source-scans-line">
+    Source scans:
+    <span class="source-scans">
+        {%- for vol in file.ksts_vols or [] %}
+        <span class="source-scan"><a href="{{ static_files_path }}/PDFs/KSTS/KSTS{{ '%03d'|format(vol) }}.pdf" target="_blank" class="internal-link">KSTS {{ vol }}</a></span>
+        {%- endfor %}
+        {%- for vol in file.devakottai_vols or [] %}
+        <span class="source-scan"><a href="{{ static_files_path }}/PDFs/Devakottai/Devakottai{{ '%03d'|format(vol) }}.pdf" target="_blank" class="internal-link">Devakottai {{ vol }}</a></span>
+        {%- endfor %}
+        {%- for scan in file.source_scans or [] %}
+        <span class="source-scan"><a href="{{ scan.url }}" target="_blank" rel="noopener">{{ scan.label }}</a>
+            {#- To stop showing the confidence rating on the site, delete the next line. #}
+            <span class="scan-confidence">({{ scan.confidence }} confidence)</span>
+        </span>
+        {%- endfor %}
+    </span>
+</li>
+{% endif %}
+{% endmacro %}
