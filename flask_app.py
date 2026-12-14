@@ -129,6 +129,33 @@ if not TURNSTILE_ENABLED:
 if not app.secret_key:
     logger.warning("SECRET_KEY not set — Flask sessions will error if used")
 
+@app.after_request
+def add_security_headers(response):
+    """Add standard browser security headers to every response.
+
+    These live in the app rather than in the server's nginx config, so they are
+    under version control and come along with any server move.
+
+    - Strict-Transport-Security: browsers that have reached the site over HTTPS
+      use HTTPS only for the next year. Browsers ignore it on plain HTTP, so local
+      dev is unaffected. No includeSubDomains, so other subdomains are left alone.
+    - X-Content-Type-Options: browsers trust our Content-Type instead of guessing,
+      so a served text file can't be run as a script.
+    - X-Frame-Options: only our own pages may show these pages in a frame
+      (protects against clickjacking). This does not affect our own frames of
+      other sites, such as the Pāṇḍitya widget.
+    - Referrer-Policy: other sites see only our domain, not full paths, when a
+      visitor follows a link out.
+
+    setdefault leaves alone any header a route has already set on purpose.
+    """
+    response.headers.setdefault('Strict-Transport-Security', 'max-age=31536000')
+    response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+    response.headers.setdefault('X-Frame-Options', 'SAMEORIGIN')
+    response.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
+    return response
+
+
 @app.before_request
 def require_turnstile():
     if not TURNSTILE_ENABLED:
